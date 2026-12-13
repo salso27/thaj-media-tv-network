@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080812">
+<title>ThaJ_Media | TV Network</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root{
+ --bg:#080812;--panel:#111122;--purple:#9365ff;
+ --blue:#32baff;--white:#f7f7ff;--muted:#aaaabd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+button,input{font:inherit}
+a{color:inherit;text-decoration:none}
+header{height:76px;position:fixed;top:0;left:0;width:100%;z-index:100;
+display:flex;align-items:center;justify-content:space-between;padding:0 6%;
+background:#080812df;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff12}
+.brand{font-family:'Space Grotesk';font-size:23px;font-weight:700}
+.brand span{color:var(--purple)}
+nav{display:flex;gap:26px;align-items:center}
+nav a{font-size:12px;color:#c5c4d5;transition:.3s}
+nav a:hover{color:var(--blue)}
+.menu{display:none;background:none;color:white;border:0;font-size:26px}
+.hero{min-height:100vh;padding:160px 9% 100px;display:flex;align-items:center;
+background:radial-gradient(ellipse at 78% 45%,#6538a744,transparent 36%),
+radial-gradient(ellipse at 20% 90%,#174c8c35,transparent 40%),
+linear-gradient(120deg,#080812,#111126)}
+.hero-content{max-width:900px}
+.eyebrow{font-size:11px;letter-spacing:5px;color:#b69aff;margin-bottom:26px}
+.hero h1{font-family:'Space Grotesk';font-size:clamp(55px,9vw,112px);line-height:.96;letter-spacing:-5px}
+.gradient{background:linear-gradient(90deg,#a77cff,#42c4ff);background-clip:text;color:transparent}
+.hero p{color:#b9b9cb;line-height:1.9;max-width:570px;margin-top:27px;font-size:15px}
+.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:32px}
+.btn{border:1px solid #ffffff28;background:#ffffff08;padding:14px 22px;border-radius:5px;color:white;cursor:pointer;display:inline-block;font-size:12px;font-weight:700;transition:.3s}
+.btn.primary{background:linear-gradient(110deg,#7448dc,#387edc);border:0}
+.btn:hover{transform:translateY(-4px);box-shadow:0 10px 30px #8055ee40}
+.clock{margin-top:55px;color:#aaaabd;font-size:12px;letter-spacing:1px}
+.clock strong{color:white;font-size:16px;display:block;margin-top:8px}
+section{padding:100px 8%}
+.section-top{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:38px}
+.section-title{font-family:'Space Grotesk';font-size:clamp(32px,5vw,53px);letter-spacing:-2px}
+.section-description{color:var(--muted);font-size:14px;line-height:1.8;margin-top:12px;max-width:570px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:19px}
+.card{background:linear-gradient(145deg,#19182e,#10101c);border:1px solid #ffffff12;border-radius:9px;overflow:hidden;transition:.4s}
+.card:hover{transform:translateY(-8px);border-color:#9365ff88}
+.poster{height:190px;display:flex;align-items:center;justify-content:center;font-size:49px;background:radial-gradient(circle at 50% 30%,#7345aa88,transparent 60%),linear-gradient(145deg,#292045,#111124)}
+.poster.blue{background:radial-gradient(circle,#266b9b88,transparent 65%),#101a2c}
+.poster.pink{background:radial-gradient(circle,#963c7888,transparent 65%),#241326}
+.poster.gold{background:radial-gradient(circle,#9d7a3988,transparent 65%),#292115}
+.card-body{padding:20px}
+.card-body small{color:#a78bff;font-size:10px;letter-spacing:2px}
+.card-body h3{font-family:'Space Grotesk';font-size:20px;margin:12px 0 9px}
+.card-body p{font-size:13px;color:#aaaabd;line-height:1.7}
+.card-body .btn{margin-top:17px}
+.searchbar{width:100%;max-width:420px;padding:14px 16px;border-radius:5px;background:#151526;color:white;border:1px solid #ffffff20;outline:none}
+.searchbar:focus{border-color:var(--purple)}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}
+.category{padding:10px 17px;border:1px solid #ffffff20;background:transparent;color:#bbb;border-radius:30px;cursor:pointer;font-size:12px}
+.category.active,.category:hover{background:#8055ee;color:white;border-color:#8055ee}
+.empty{display:none;color:#aaa;padding:30px 0}
+.news{background:linear-gradient(120deg,#121225,#0a0a15)}
+.news-card{padding:25px;border-left:2px solid var(--purple);background:#ffffff06;border-radius:4px}
+.news-card h3{font-size:19px;margin:12px 0}
+.news-card p{font-size:13px;color:#aaa;line-height:1.8}
+.founder{background:radial-gradient(ellipse at 80% 50%,#57378a33,transparent 45%),#0b0b16}
+.founder-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:55px;align-items:center}
+.founder-art{height:390px;border-radius:12px;border:1px solid #ffffff20;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#30234b,#101526);font-size:85px}
+.founder-copy p{color:#b4b4c6;line-height:1.9;margin-top:20px;font-size:14px}
+.request{background:linear-gradient(120deg,#17122b,#101629);text-align:center}
+.request .section-description{margin:15px auto}
+footer{padding:35px 8%;border-top:1px solid #ffffff15;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#999;font-size:12px}
+footer strong{color:white}
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .8s,transform .8s}
+.reveal.show{opacity:1;transform:translateY(0)}
+@media(max-width:760px){
+ header{padding:0 5%}
+ .menu{display:block}
+ nav{display:none;position:absolute;top:76px;left:0;width:100%;padding:25px;background:#10101c;flex-direction:column;align-items:flex-start}
+ nav.open{display:flex}
+ .hero{padding:145px 7% 80px}
+ .hero h1{letter-spacing:-3px}
+ section{padding:75px 6%}
+ .section-top{align-items:flex-start;flex-direction:column}
+ .founder-layout{grid-template-columns:1fr}
+ .founder-art{height:260px}
+ footer{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <a class="brand" href="#home">ThaJ<span>_Media</span></a>
+ <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
+ <nav id="navigation">
+  <a href="#home">HOME</a>
+  <a href="#movies">MOVIES</a>
+  <a href="#news">NEWS</a>
+  <a href="#founder">FOUNDER</a>
+  <a href="#request">REQUEST MOVIE</a>
+ </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="hero-content">
+  <div class="eyebrow">THAJ_MEDIA TV NETWORK / EST. 2026</div>
+  <h1>ENTERTAINMENT<br>WITHOUT <span class="gradient">LIMITS.</span></h1>
+  <p>Your digital destination for Nigerian cinema, Korean dramas, celebrity stories and global entertainment. Discover more than movies. Experience the stories.</p>
+  <div class="actions">
+   <a class="btn primary" href="#movies">EXPLORE MOVIES ↗</a>
+   <a class="btn" href="#news">LATEST STORIES</a>
+  </div>
+  <div class="clock">
+   TANZANIA / EAST AFRICA TIME
+   <strong id="clock">Loading...</strong>
+   <span id="date"></span>
+  </div>
+ </div>
+</section>
+
+<section id="movies">
+ <div class="section-top reveal">
+  <div>
+   <div class="eyebrow">YOUR ENTERTAINMENT DESTINATION</div>
+   <h2 class="section-title">Explore the screen.</h2>
+   <p class="section-description">Discover our entertainment categories and request the movies you want to watch.</p>
+  </div>
+  <input class="searchbar" id="movieSearch" placeholder="Search entertainment categories...">
+ </div>
+ <div class="categories reveal">
+  <button class="category active" data-filter="all">All</button>
+  <button class="category" data-filter="nollywood">Nollywood</button>
+  <button class="category" data-filter="korean">Korean Cinema</button>
+  <button class="category" data-filter="celebrity">Celebrities</button>
+ </div>
+ <div class="cards" id="movieCards">
+  <article class="card reveal" data-category="nollywood">
+   <div class="poster">🎬</div>
+   <div class="card-body"><small>NIGERIAN CINEMA</small><h3>Nollywood Movies</h3><p>Explore Nigerian films, new releases and the stars behind them.</p><a class="btn" href="#request">REQUEST A MOVIE</a></div>
+  </article>
+  <article class="card reveal" data-category="korean">
+   <div class="poster blue">🎥</div>
+   <div class="card-body"><small>KOREAN ENTERTAINMENT</small><h3>Korean Dramas</h3><p>Discover Korean movies, drama series and entertainment culture.</p><a class="btn" href="#request">EXPLORE</a></div>
+  </article>
+  <article class="card reveal" data-category="celebrity">
+   <div class="poster pink">🌟</div>
+   <div class="card-body"><small>THE PEOPLE</small><h3>Celebrity Stories</h3><p>Read about actors, artists, personalities and their journeys.</p><a class="btn" href="#news">READ STORIES</a></div>
+  </article>
+  <article class="card reveal" data-category="nollywood">
+   <div class="poster gold">📺</div>
+   <div class="card-body"><small>EDITOR'S CORNER</small><h3>Movie Discoveries</h3><p>Find your next favourite movie through our entertainment updates.</p><a class="btn" href="#news">DISCOVER</a></div>
+  </article>
+ </div>
+ <p class="empty" id="empty">No matching category found.</p>
+</section>
+
+<section class="news" id="news">
+ <div class="reveal">
+  <div class="eyebrow">THE LATEST FROM OUR WORLD</div>
+  <h2 class="section-title">Stories & entertainment.</h2>
+  <p class="section-description">A space for entertainment news, celebrity features and cinema updates.</p>
+ </div>
+ <div class="cards" style="margin-top:38px">
+  <article class="news-card reveal"><small>01 / ENTERTAINMENT</small><h3>What's happening in Nollywood?</h3><p>Discover the people, films and stories shaping Nigerian entertainment.</p></article>
+  <article class="news-card reveal"><small>02 / KOREAN CINEMA</small><h3>Inside Korean entertainment.</h3><p>Explore the drama, talent and creativity behind Korean cinema.</p></article>
+  <article class="news-card reveal"><small>03 / CELEBRITY</small><h3>Beyond the spotlight.</h3><p>Stories and profiles celebrating the people behind the screen.</p></article>
+ </div>
+ <p style="color:#777;font-size:12px;margin-top:25px">Editorial articles will appear here as the network's publishing system is developed.</p>
+</section>
+
+<section class="request" id="request">
+ <div class="reveal">
+  <div class="eyebrow">YOUR MOVIE. YOUR CHOICE.</div>
+  <h2 class="section-title">Can't find your movie?</h2>
+  <p class="section-description">Send us the title of the Nigerian movie you want. Our movie request service is TZS 1,000 per movie. Confirm availability and payment details with our team before payment.</p>
+  <div style="max-width:440px;margin:30px auto 0">
+   <input class="searchbar" id="requestTitle" placeholder="Enter movie title..." style="max-width:100%">
+   <button class="btn primary" id="requestBtn" style="width:100%;margin-top:13px">SEND MOVIE REQUEST ↗</button>
+   <p id="requestStatus" style="font-size:12px;color:#aaa;margin-top:15px"></p>
+  </div>
+ </div>
+</section>
+
+<section class="founder" id="founder">
+ <div class="founder-layout">
+  <div class="founder-art reveal">✦</div>
+  <div class="founder-copy reveal">
+   <div class="eyebrow">THE VISION BEHIND THE NETWORK</div>
+   <h2 class="section-title">Meet the founder.</h2>
+   <p>Frank Dilla John is the founder of ThaJ_Media TV Network, a creative project bringing technology, storytelling and entertainment together.</p>
+   <p>With a background in Information and Communication Technology and ongoing legal studies at St. Augustine University of Tanzania, his vision is to build a distinctive digital media platform.</p>
+   <a class="btn primary" href="https://wa.me/255682992091" target="_blank" rel="noopener">CONNECT WITH THE NETWORK ↗</a>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div><strong class="brand">ThaJ<span>_Media</span></strong><p style="margin-top:10px">Entertainment. Culture. Stories.</p></div>
+ <div>© <span id="year"></span> ThaJ_Media TV Network. All rights reserved.</div>
+</footer>
+
+<script>
+// Mobile navigation
+const menuBtn=document.getElementById('menuBtn');
+const navigation=document.getElementById('navigation');
+menuBtn.addEventListener('click',()=>{
+ navigation.classList.toggle('open');
+ menuBtn.textContent=navigation.classList.contains('open')?'✕':'☰';
+});
+navigation.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+ navigation.classList.remove('open');menuBtn.textContent='☰';
+}));
+
+// Tanzania clock and date
+function updateClock(){
+ const now=new Date();
+ document.getElementById('clock').textContent=new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Africa/Dar_es_Salaam',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+ }).format(now);
+ document.getElementById('date').textContent=new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Africa/Dar_es_Salaam',weekday:'long',day:'2-digit',month:'long',year:'numeric'
+ }).format(now);
+ document.getElementById('year').textContent=new Intl.DateTimeFormat('en',{
+  timeZone:'Africa/Dar_es_Salaam',year:'numeric'
+ }).format(now);
+}
+updateClock();setInterval(updateClock,1000);
+
+// Movie category filters
+let activeFilter='all';
+const cards=[...document.querySelectorAll('#movieCards .card')];
+function filterMovies(){
+ const query=document.getElementById('movieSearch').value.toLowerCase();
+ let visible=0;
+ cards.forEach(card=>{
+  const matchesCategory=activeFilter==='all'||card.dataset.category===activeFilter;
+  const matchesText=card.textContent.toLowerCase().includes(query);
+  const show=matchesCategory&&matchesText;
+  card.style.display=show?'':'none';
+  if(show)visible++;
+ });
+ document.getElementById('empty').style.display=visible?'none':'block';
+}
+document.querySelectorAll('.category').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');activeFilter=button.dataset.filter;filterMovies();
+ });
+});
+document.getElementById('movieSearch').addEventListener('input',filterMovies);
+
+// WhatsApp movie request
+document.getElementById('requestBtn').addEventListener('click',()=>{
+ const title=document.getElementById('requestTitle').value.trim();
+ const status=document.getElementById('requestStatus');
+ if(!title){status.textContent='Please enter the movie title first.';return;}
+ const message=`Hello ThaJ_Media! I would like to request this Nigerian movie: ${title}. Please confirm availability and payment details.`;
+ window.open('https://wa.me/255682992091?text='+encodeURIComponent(message),'_blank','noopener');
+ status.textContent='Your WhatsApp request is ready.';
+});
+
+// Scroll reveal animations
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add('show');observer.unobserve(entry.target);}
+ });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
