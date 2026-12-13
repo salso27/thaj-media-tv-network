@@ -4,736 +4,935 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080d20">
-<meta name="description" content="ThaJ_Media TV Network — Movies, entertainment, stories and digital media.">
-<title>ThaJ_Media TV Network</title>
+<meta name="theme-color" content="#080b18">
+<meta name="description" content="ThaJ_Media TV Network — Stories, cinema, entertainment and culture.">
+<title>ThaJ_Media TV Network | Stories Beyond Screens</title>
 
 <style>
 :root{
-  --bg:#080d20;
-  --bg2:#101a36;
-  --panel:#121e3d;
-  --blue:#438bff;
-  --purple:#8b5cf6;
-  --white:#f5f8ff;
-  --muted:#9eaccb;
-  --line:rgba(255,255,255,.1);
+  --bg:#080b18;
+  --bg2:#0d1225;
+  --panel:#111a31;
+  --blue:#315cff;
+  --purple:#a855f7;
+  --cyan:#55d9ff;
+  --white:#f5f7ff;
+  --muted:#a4aec5;
+  --line:rgba(255,255,255,.11);
+  --radius:22px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  font-family:Tahoma,Arial,sans-serif;
   background:var(--bg);
   color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
   overflow-x:hidden;
 }
 a{text-decoration:none;color:inherit}
-button,input,textarea{font:inherit}
+button{font:inherit}
 img{max-width:100%;display:block}
 .container{width:min(1160px,90%);margin:auto}
-.glow{
-  position:fixed;width:400px;height:400px;border-radius:50%;
-  filter:blur(130px);opacity:.13;pointer-events:none;z-index:-1;
+.section{padding:105px 0;position:relative}
+.section-heading{max-width:700px;margin-bottom:42px}
+.eyebrow{
+  color:var(--cyan);font-size:11px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:17px
 }
-.glow.one{background:#346dff;top:5%;left:-180px}
-.glow.two{background:#963cff;right:-200px;top:55%}
-#progress{
-  position:fixed;top:0;left:0;height:3px;width:0;
-  background:linear-gradient(90deg,var(--blue),var(--purple));
-  z-index:1000;
+.section-heading h2{
+  font-size:clamp(34px,5vw,58px);line-height:1.05;
+  letter-spacing:-2px;margin-bottom:17px
 }
+.section-heading p,.muted{color:var(--muted);line-height:1.8}
+.gradient-text{
+  background:linear-gradient(100deg,#fff,#8c9cff 48%,#c58aff);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+
+/* NAVIGATION */
 header{
-  position:fixed;top:0;left:0;width:100%;z-index:100;
-  background:rgba(8,13,32,.82);
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid transparent;
-  transition:.3s;
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  background:rgba(8,11,24,.76);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line)
 }
-header.scrolled{border-color:var(--line);background:rgba(8,13,32,.96)}
 .nav{
-  height:82px;display:flex;align-items:center;
-  justify-content:space-between;gap:25px;
+  min-height:78px;display:flex;align-items:center;
+  justify-content:space-between;gap:25px
 }
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand img{width:52px;height:52px;object-fit:contain}
-.brand-name{font-size:17px;font-weight:900;letter-spacing:.5px}
-.brand-name span{color:#70a8ff}
-nav{display:flex;align-items:center;gap:27px}
-nav a{font-size:12px;color:#c4cee5;transition:.3s}
-nav a:hover{color:#70a8ff}
-.nav-cta,.primary-btn{
-  padding:13px 20px;border-radius:30px;
-  background:linear-gradient(110deg,var(--blue),var(--purple));
-  color:white;font-size:12px;font-weight:bold;
+.brand img{width:48px;height:48px;object-fit:contain}
+.brand-name{font-weight:900;font-size:16px;letter-spacing:1px}
+.brand-name small{
+  display:block;font-size:9px;letter-spacing:2px;
+  color:var(--muted);margin-top:5px
+}
+.nav-links{display:flex;align-items:center;gap:25px}
+.nav-links a{
+  color:#d6dced;font-size:12px;font-weight:700;
+  transition:.25s
+}
+.nav-links a:hover{color:var(--cyan)}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.lang-btn,.menu-btn{
+  border:1px solid var(--line);background:transparent;
+  color:white;border-radius:30px;padding:10px 14px;cursor:pointer
+}
+.menu-btn{display:none;font-size:21px}
+.btn{
   display:inline-flex;align-items:center;justify-content:center;
-  border:0;cursor:pointer;transition:.3s;
+  gap:10px;padding:15px 23px;border-radius:40px;
+  background:linear-gradient(110deg,var(--blue),var(--purple));
+  color:white;font-size:12px;font-weight:800;
+  border:0;cursor:pointer;transition:.3s
 }
-.nav-cta:hover,.primary-btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px #438bff40}
-.menu-btn{
-  display:none;background:none;color:white;border:0;
-  font-size:27px;cursor:pointer;
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px #315cff55}
+.btn-outline{
+  background:transparent;border:1px solid rgba(255,255,255,.3)
 }
+
+/* HERO */
 .hero{
-  min-height:760px;display:flex;align-items:center;
-  padding:150px 0 100px;position:relative;
+  min-height:780px;height:100vh;max-height:950px;
+  display:flex;align-items:center;position:relative;
+  overflow:hidden;padding-top:80px;
   background:
-    radial-gradient(ellipse at 75% 40%,rgba(80,80,255,.2),transparent 45%),
-    linear-gradient(120deg,#080d20 20%,#111d40 100%);
+  radial-gradient(ellipse at 78% 45%,#34208055,transparent 43%),
+  radial-gradient(ellipse at 20% 80%,#124f8c33,transparent 40%),
+  var(--bg)
 }
 .hero-grid{
-  display:grid;grid-template-columns:1.05fr .95fr;
-  gap:55px;align-items:center;
+  position:absolute;inset:0;opacity:.16;
+  background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+  background-size:65px 65px;
+  mask-image:linear-gradient(to bottom,black,transparent)
 }
-.eyebrow{
-  display:inline-flex;align-items:center;gap:9px;
-  color:#8ab6ff;font-size:11px;letter-spacing:3px;
-  text-transform:uppercase;margin-bottom:24px;
+.hero-orb{
+  position:absolute;width:470px;height:470px;border-radius:50%;
+  right:5%;top:17%;
+  background:linear-gradient(135deg,#315cff,#9a40ed);
+  filter:blur(100px);opacity:.22;animation:float 8s ease-in-out infinite
 }
-.eyebrow:before{content:"";width:25px;height:1px;background:#70a8ff}
+.hero-content{position:relative;z-index:2;max-width:760px}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 15px;border:1px solid var(--line);
+  border-radius:40px;color:#dce6ff;font-size:11px;
+  letter-spacing:2px;margin-bottom:30px
+}
+.hero-tag span{
+  width:7px;height:7px;background:var(--cyan);
+  border-radius:50%;box-shadow:0 0 15px var(--cyan)
+}
 .hero h1{
-  font-size:clamp(42px,6vw,76px);line-height:1.08;
-  letter-spacing:-3px;margin-bottom:25px;
+  font-size:clamp(48px,8vw,100px);line-height:.98;
+  letter-spacing:-5px;max-width:900px;margin-bottom:27px
 }
-.hero h1 span{
-  background:linear-gradient(100deg,#72b6ff,#a78bfa);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
+.hero-copy{font-size:16px;line-height:1.9;color:#b7c1d9;max-width:590px}
+.hero-buttons{display:flex;gap:14px;flex-wrap:wrap;margin-top:35px}
+.hero-bottom{
+  position:absolute;bottom:35px;left:0;width:100%;
+  display:flex;justify-content:space-between;align-items:center;
+  color:#8995ae;font-size:10px;letter-spacing:2px
 }
-.hero p{max-width:510px;color:var(--muted);font-size:14px;line-height:2}
-.hero-actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
-.secondary-btn{
-  padding:13px 21px;border:1px solid var(--line);
-  border-radius:30px;font-size:12px;color:#d9e3ff;
-  transition:.3s;
+.scroll-indicator{display:flex;align-items:center;gap:12px}
+.scroll-line{width:50px;height:1px;background:var(--cyan)}
+.hero-decoration{
+  position:absolute;right:8%;top:25%;width:280px;height:350px;
+  border:1px solid #ffffff18;border-radius:150px;
+  transform:rotate(28deg)
 }
-.secondary-btn:hover{border-color:var(--blue);color:white}
-.hero-art{position:relative;min-height:440px}
-.art-main{
-  position:absolute;inset:20px 20px 20px 35px;
-  border-radius:35px;
-  background:
-    linear-gradient(145deg,rgba(82,131,255,.23),rgba(139,92,246,.1)),
-    linear-gradient(45deg,#162954,#11162f);
-  border:1px solid rgba(255,255,255,.13);
-  overflow:hidden;transform:rotate(3deg);
+.hero-decoration:before,.hero-decoration:after{
+  content:"";position:absolute;border:1px solid #ffffff20;
+  border-radius:50%
 }
-.art-main:before{
-  content:"";position:absolute;width:300px;height:300px;
-  border-radius:50%;background:#527dff;filter:blur(100px);
-  top:20%;left:20%;opacity:.35;
-}
-.art-content{
-  position:absolute;inset:0;display:flex;flex-direction:column;
-  justify-content:flex-end;padding:40px;
-}
-.art-content small{color:#9cc5ff;letter-spacing:4px;font-size:10px}
-.art-content strong{font-size:clamp(30px,4vw,49px);line-height:1.1;margin:15px 0}
-.art-content span{font-size:12px;color:#b7c5e5}
-.floating-card{
-  position:absolute;top:15px;right:-8px;
-  background:#17264b;border:1px solid var(--line);
-  border-radius:18px;padding:17px 21px;
-  box-shadow:0 20px 50px #0005;
-}
-.floating-card b{display:block;font-size:14px}
-.floating-card small{color:var(--muted);font-size:10px}
-.art-orbit{
-  position:absolute;width:100px;height:100px;border-radius:50%;
-  border:1px solid #7b9eff50;right:0;bottom:10px;
-}
+.hero-decoration:before{inset:25px}
+.hero-decoration:after{inset:55px}
+
+/* MARQUEE */
 .marquee{
-  border-block:1px solid var(--line);overflow:hidden;
-  padding:20px 0;background:#0c1430;
+  overflow:hidden;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:19px 0;background:#0c1122
 }
 .marquee-track{
-  display:flex;width:max-content;gap:55px;
-  animation:marquee 28s linear infinite;
-  color:#9aabd0;font-size:11px;letter-spacing:3px;
+  display:flex;gap:55px;width:max-content;
+  animation:marquee 30s linear infinite
 }
-.marquee-track span:before{content:"✦";color:#76aaff;margin-right:15px}
-@keyframes marquee{to{transform:translateX(-50%)}}
-section{padding:105px 0}
-.section-head{margin-bottom:42px}
-.section-head .eyebrow{margin-bottom:15px}
-.section-head h2{font-size:clamp(30px,4vw,47px);letter-spacing:-1.5px}
-.section-head p{color:var(--muted);font-size:13px;line-height:1.8;margin-top:13px;max-width:580px}
-.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.feature{
-  padding:30px;border:1px solid var(--line);border-radius:22px;
-  background:linear-gradient(145deg,#142346,#0e1730);
-  min-height:210px;transition:.35s;
+.marquee span{
+  color:#9aa8c5;font-size:11px;font-weight:800;
+  letter-spacing:3px;white-space:nowrap
 }
-.feature:hover{transform:translateY(-8px);border-color:#568cff80}
-.feature-icon{
-  width:45px;height:45px;border-radius:14px;
-  display:grid;place-items:center;font-size:21px;
-  background:#438bff20;margin-bottom:25px;
+.marquee b{color:var(--cyan);margin-right:55px}
+
+/* FEATURED */
+.featured-grid{
+  display:grid;grid-template-columns:1.25fr .75fr;
+  gap:20px
 }
-.feature h3{font-size:17px;margin-bottom:12px}
-.feature p{font-size:12px;color:var(--muted);line-height:1.8}
-.discover{background:#0b1228}
-.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.feature-card{
+  min-height:410px;border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden;position:relative;
+  padding:35px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:
+  radial-gradient(circle at 80% 25%,#7a49ff55,transparent 35%),
+  linear-gradient(145deg,#18264b,#111528 65%,#080b18)
+}
+.feature-card.secondary{
+  background:
+  radial-gradient(circle at 70% 20%,#1d9cc955,transparent 35%),
+  linear-gradient(145deg,#102a42,#10162a 70%,#080b18)
+}
+.feature-number{
+  position:absolute;right:25px;top:20px;
+  font-size:90px;font-weight:900;color:#ffffff0c
+}
+.feature-card h3{font-size:35px;max-width:450px;margin-bottom:12px}
+.feature-card p{color:#b5bfd5;line-height:1.7;max-width:430px}
+.feature-label{
+  color:var(--cyan);font-size:10px;letter-spacing:3px;
+  font-weight:800;margin-bottom:15px
+}
+
+/* CATEGORIES */
+.category-list{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
 .filter{
   border:1px solid var(--line);background:transparent;
-  color:#b6c5e5;padding:10px 17px;border-radius:25px;
-  cursor:pointer;font-size:11px;
+  color:#bac4dc;border-radius:30px;padding:11px 18px;
+  font-size:11px;font-weight:700;cursor:pointer;transition:.25s
 }
-.filter.active,.filter:hover{background:#438bff;color:white;border-color:#438bff}
-.search{
-  width:100%;max-width:370px;padding:13px 17px;
-  border:1px solid var(--line);border-radius:30px;
-  background:#111d3a;color:white;outline:none;margin-bottom:28px;
+.filter:hover,.filter.active{
+  background:linear-gradient(100deg,var(--blue),var(--purple));
+  color:white;border-color:transparent
 }
-.search:focus{border-color:var(--blue)}
-.movie-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.movie-card{
-  border:1px solid var(--line);border-radius:20px;
-  overflow:hidden;background:#111c38;transition:.35s;
+.movie-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px
 }
-.movie-card:hover{transform:translateY(-6px);border-color:#568cff80}
+.movie{
+  border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;background:#10172a;transition:.3s
+}
+.movie:hover{transform:translateY(-7px);border-color:#718cff88}
 .movie-art{
-  height:180px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#1d3971,#3a276d);
-  font-size:36px;position:relative;overflow:hidden;
+  height:220px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#182d60,#49277a)
 }
-.movie-art:after{
-  content:"";position:absolute;width:160px;height:160px;
-  border:1px solid #ffffff20;border-radius:50%;
+.movie:nth-child(2) .movie-art{background:linear-gradient(145deg,#3c174d,#172e59)}
+.movie:nth-child(3) .movie-art{background:linear-gradient(145deg,#123e51,#20204c)}
+.movie:nth-child(4) .movie-art{background:linear-gradient(145deg,#4b263d,#171c3d)}
+.movie:nth-child(5) .movie-art{background:linear-gradient(145deg,#182c54,#17636b)}
+.movie:nth-child(6) .movie-art{background:linear-gradient(145deg,#4d2b62,#172342)}
+.movie:nth-child(7) .movie-art{background:linear-gradient(145deg,#263c67,#5c326a)}
+.movie:nth-child(8) .movie-art{background:linear-gradient(145deg,#143b53,#29204c)}
+.movie-art:before{
+  content:"";position:absolute;width:170px;height:170px;
+  border:1px solid #ffffff28;border-radius:50%;
+  box-shadow:0 0 0 25px #ffffff08,0 0 0 50px #ffffff05
 }
-.movie-info{padding:22px}
-.movie-info small{color:#83b2ff;font-size:9px;letter-spacing:2px;text-transform:uppercase}
-.movie-info h3{font-size:17px;margin:10px 0}
-.movie-info p{font-size:11px;color:var(--muted);line-height:1.8}
-.request{
-  background:linear-gradient(130deg,#142c5a,#21194c);
-  border:1px solid #ffffff18;border-radius:28px;padding:45px;
-  display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;
+.movie-art span{
+  position:relative;font-size:54px;font-weight:900;
+  color:#ffffffd9;letter-spacing:-4px
 }
-.request h2{font-size:36px;line-height:1.2;margin-bottom:17px}
-.request p{font-size:13px;color:#c0cbe3;line-height:1.9}
-.request-form{display:grid;gap:12px}
-.request-form input,.request-form textarea{
-  width:100%;padding:14px 16px;border:1px solid #ffffff20;
-  background:#0a1430;color:white;border-radius:12px;outline:none;
+.movie-info{padding:18px}
+.movie-info small{
+  color:var(--cyan);font-size:9px;letter-spacing:2px;
+  font-weight:800;text-transform:uppercase
 }
-.request-form textarea{min-height:95px;resize:vertical}
-.request-form input:focus,.request-form textarea:focus{border-color:#79aaff}
-.founder{background:#0b1228}
-.founder-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:65px;align-items:center}
-.founder-photo{
-  min-height:440px;border-radius:28px;overflow:hidden;
-  background:linear-gradient(145deg,#1a3970,#28204f);
-  border:1px solid var(--line);position:relative;
+.movie-info h3{font-size:17px;margin:9px 0}
+.movie-info p{color:var(--muted);font-size:12px;line-height:1.6}
+.movie-request{
+  display:inline-block;margin-top:15px;color:#b5a6ff;
+  font-size:11px;font-weight:800
 }
-.founder-photo img{
-  width:100%;height:100%;min-height:440px;
+.catalogue-note{
+  margin-top:24px;color:var(--muted);font-size:12px;line-height:1.8
+}
+
+/* CULTURE */
+.culture-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.culture-card{
+  padding:28px;border:1px solid var(--line);
+  border-radius:20px;background:linear-gradient(145deg,#121c35,#0c1121);
+  min-height:230px;transition:.3s
+}
+.culture-card:hover{transform:translateY(-5px);border-color:#8c83ff77}
+.culture-icon{
+  width:45px;height:45px;border-radius:14px;
+  background:#315cff25;display:grid;place-items:center;
+  font-size:21px;margin-bottom:25px
+}
+.culture-card h3{font-size:19px;margin-bottom:12px}
+.culture-card p{font-size:13px;color:var(--muted);line-height:1.8}
+
+/* REQUEST */
+.request-section{
+  background:
+  radial-gradient(ellipse at 80% 50%,#4530a833,transparent 40%),
+  #0d1225
+}
+.request-box{
+  border:1px solid #ffffff20;border-radius:28px;
+  padding:clamp(28px,6vw,65px);
+  display:grid;grid-template-columns:1fr 1fr;gap:40px;
+  background:#11182b
+}
+.request-box h2{font-size:clamp(35px,5vw,55px);line-height:1.1;margin-bottom:18px}
+.request-box p{color:var(--muted);line-height:1.8}
+.price{
+  margin-top:25px;font-size:40px;font-weight:900;
+  color:var(--cyan)
+}
+.price small{font-size:12px;color:var(--muted);font-weight:500}
+.request-form{display:grid;gap:14px}
+.request-form input,.request-form select,.request-form textarea{
+  width:100%;padding:15px 16px;border-radius:12px;
+  border:1px solid var(--line);background:#0b1020;
+  color:white;outline:none;font-size:13px
+}
+.request-form input:focus,.request-form select:focus,.request-form textarea:focus{
+  border-color:var(--cyan)
+}
+.request-form textarea{min-height:100px;resize:vertical}
+.request-form option{background:#0b1020}
+.form-note{font-size:11px!important;color:#8f9bb5!important}
+
+/* CEO */
+.ceo-grid{
+  display:grid;grid-template-columns:.85fr 1.15fr;
+  align-items:center;gap:75px
+}
+.ceo-photo{
+  position:relative;max-width:420px;margin:auto
+}
+.ceo-photo:before{
+  content:"";position:absolute;inset:-15px;
+  border:1px solid #718cff66;border-radius:25px;
+  transform:rotate(-4deg)
+}
+.ceo-photo img{
+  position:relative;width:100%;height:520px;
   object-fit:cover;object-position:center top;
+  border-radius:20px;background:#e8eaf0
 }
-.photo-placeholder{
-  position:absolute;inset:0;display:flex;
-  align-items:center;justify-content:center;flex-direction:column;
-  gap:12px;color:#b9caff;text-align:center;padding:20px;
-  background:radial-gradient(circle at center,#294b87,#111b39);
+.portrait-label{
+  position:absolute;bottom:18px;left:18px;
+  background:#080b18dd;padding:12px 16px;
+  border-radius:30px;font-size:9px;letter-spacing:2px;
+  font-weight:800
 }
-.photo-placeholder strong{font-size:22px}
-.photo-placeholder span{font-size:11px;color:#aab9d9}
-.founder-copy h2{font-size:clamp(32px,4vw,48px);margin-bottom:8px}
-.founder-copy h3{color:#83b2ff;font-size:14px;font-weight:normal;margin-bottom:25px}
-.founder-copy p{color:var(--muted);font-size:13px;line-height:2;margin-bottom:16px}
-.founder-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}
-.founder-tags span{
-  padding:9px 13px;border:1px solid var(--line);
-  border-radius:25px;color:#b9c8e8;font-size:10px;
+.ceo-copy h2{
+  font-size:clamp(38px,5vw,62px);line-height:1.05;
+  margin-bottom:12px
 }
-footer{padding:55px 0 25px;border-top:1px solid var(--line)}
-.footer-top{display:flex;justify-content:space-between;gap:35px;flex-wrap:wrap;padding-bottom:35px}
-.footer-about{max-width:360px}
-.footer-about p{font-size:12px;color:var(--muted);line-height:1.9;margin-top:15px}
-.footer-links h4{font-size:12px;margin-bottom:18px}
-.footer-links a{display:block;font-size:11px;color:var(--muted);margin:12px 0}
-.footer-links a:hover{color:#83b2ff}
+.ceo-role{
+  color:var(--cyan);font-size:11px;font-weight:800;
+  letter-spacing:2px;margin-bottom:25px
+}
+.ceo-copy p{color:var(--muted);line-height:1.9;margin-bottom:17px}
+.credentials{display:flex;flex-wrap:wrap;gap:9px;margin:25px 0}
+.credential{
+  border:1px solid var(--line);border-radius:30px;
+  padding:10px 13px;font-size:10px;color:#d3ddf4
+}
+
+/* CONTACT AND FOOTER */
+.contact{
+  padding:85px 0;
+  background:linear-gradient(110deg,#17295c,#39236b);
+}
+.contact-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:25px
+}
+.contact h2{font-size:clamp(30px,5vw,49px);margin-bottom:12px}
+.contact p{color:#d1d8ee;line-height:1.7}
+.footer{padding:55px 0 25px;background:#070a14}
+.footer-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:30px;padding-bottom:35px;border-bottom:1px solid var(--line)
+}
+.footer-top p{font-size:12px;color:var(--muted);line-height:1.8}
 .footer-bottom{
-  border-top:1px solid var(--line);padding-top:22px;
-  display:flex;justify-content:space-between;gap:15px;
-  color:#8291b2;font-size:10px;flex-wrap:wrap;
+  padding-top:25px;display:flex;justify-content:space-between;
+  gap:15px;flex-wrap:wrap;color:#77839c;font-size:10px
 }
-.whatsapp{
-  position:fixed;right:23px;bottom:23px;width:55px;height:55px;
-  border-radius:50%;display:grid;place-items:center;
-  background:#1fc878;color:white;font-size:23px;
-  box-shadow:0 10px 35px #1fc87850;z-index:90;
-}
+.footer-bottom a{color:#c6d1e8}
+
+/* ANIMATIONS */
 .reveal{opacity:0;transform:translateY(35px);transition:opacity .8s,transform .8s}
 .reveal.visible{opacity:1;transform:translateY(0)}
-#loader{
-  position:fixed;inset:0;background:#080d20;z-index:2000;
-  display:grid;place-items:center;transition:opacity .5s,visibility .5s;
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-35px)}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.toast{
+  position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+  background:#17233e;border:1px solid var(--line);
+  padding:13px 20px;border-radius:30px;font-size:12px;
+  opacity:0;pointer-events:none;transition:.3s;z-index:2000
 }
-#loader.hide{opacity:0;visibility:hidden}
-.loader-inner{text-align:center}
-.loader-logo{font-size:25px;font-weight:bold;letter-spacing:2px}
-.loader-logo span{color:#78aaff}
-.loader-line{width:130px;height:2px;background:#1d2b50;margin:20px auto;overflow:hidden}
-.loader-line:after{content:"";display:block;height:100%;width:45%;background:#78aaff;animation:load 1s infinite}
-@keyframes load{to{transform:translateX(300%)}}
-@media(max-width:850px){
-  nav{
-    display:none;position:absolute;top:82px;left:0;width:100%;
-    padding:25px 5%;background:#0b1430;
-    flex-direction:column;align-items:flex-start;gap:23px;
-    border-bottom:1px solid var(--line);
-  }
-  nav.open{display:flex}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:900px){
+  .nav-links{gap:13px}
+  .nav-links a{font-size:10px}
+  .movie-grid{grid-template-columns:repeat(2,1fr)}
+  .featured-grid{grid-template-columns:1fr 1fr}
+  .ceo-grid{gap:35px}
+}
+@media(max-width:700px){
+  .section{padding:75px 0}
+  .nav{min-height:68px}
+  .brand img{width:42px;height:42px}
+  .brand-name{font-size:13px}
   .menu-btn{display:block}
-  .nav-cta{display:none}
-  .hero-grid,.founder-grid{grid-template-columns:1fr}
-  .hero{padding-top:140px}
-  .hero-art{min-height:350px}
-  .feature-grid,.movie-grid{grid-template-columns:repeat(2,1fr)}
-  .request{grid-template-columns:1fr;padding:30px}
+  .nav-links{
+    display:none;position:absolute;top:68px;left:0;width:100%;
+    padding:25px 5%;background:#0c1122;
+    border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:flex-start;gap:22px
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{font-size:13px}
+  .nav-actions .btn{display:none}
+  .hero{min-height:750px;height:auto;padding:150px 0 110px}
+  .hero h1{letter-spacing:-3px}
+  .hero-decoration{right:-140px;top:30%;opacity:.5}
+  .hero-orb{right:-180px}
+  .hero-bottom{bottom:25px}
+  .featured-grid,.request-box,.ceo-grid{grid-template-columns:1fr}
+  .feature-card{min-height:330px;padding:25px}
+  .culture-grid{grid-template-columns:1fr}
+  .ceo-photo{max-width:360px}
+  .ceo-photo img{height:450px}
+  .contact-inner{align-items:flex-start;flex-direction:column}
+  .footer-top{align-items:flex-start;flex-direction:column}
 }
-@media(max-width:560px){
-  .nav{height:72px}
-  .brand img{width:43px;height:43px}
-  .brand-name{font-size:14px}
-  nav{top:72px}
-  .hero{min-height:auto;padding:125px 0 75px}
-  .hero h1{letter-spacing:-1.8px}
-  .hero-art{min-height:300px}
-  .art-content{padding:25px}
-  section{padding:75px 0}
-  .feature-grid,.movie-grid{grid-template-columns:1fr}
-  .founder-photo,.founder-photo img{min-height:350px}
-  .request h2{font-size:29px}
-  .footer-bottom{flex-direction:column}
+@media(max-width:420px){
+  .movie-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .movie-art{height:165px}
+  .movie-art span{font-size:42px}
+  .movie-info{padding:13px}
+  .movie-info h3{font-size:14px}
+  .movie-info p{font-size:11px}
+  .hero h1{font-size:49px}
+  .hero-copy{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
 }
 </style>
 </head>
 
 <body>
-<div id="progress"></div>
-<div class="glow one"></div>
-<div class="glow two"></div>
 
-<div id="loader">
-  <div class="loader-inner">
-    <div class="loader-logo">ThaJ<span>_Media</span></div>
-    <div class="loader-line"></div>
-    <small style="color:#9eaccb;font-size:10px;letter-spacing:3px">TV NETWORK</small>
-  </div>
-</div>
-
-<header id="header">
+<header>
   <div class="container nav">
-    <a class="brand" href="#home">
-      <img id="brandLogo" alt="ThaJ Media Logo" hidden>
-      <span class="brand-name">ThaJ<span>_Media</span></span>
+    <a href="#home" class="brand">
+      <img id="brandLogo" src="assets/logo.webp" alt="ThaJ_Media logo">
+      <span class="brand-name">THAJ_MEDIA
+        <small>TV NETWORK</small>
+      </span>
     </a>
-    <nav id="navigation">
-      <a href="#home">Home</a>
-      <a href="#about">About</a>
-      <a href="#discover">Discover</a>
-      <a href="#request">Request a Movie</a>
-      <a href="#founder">Founder</a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#home" data-en="HOME" data-sw="NYUMBANI">HOME</a>
+      <a href="#about" data-en="ABOUT" data-sw="KUHUSU">ABOUT</a>
+      <a href="#movies" data-en="CINEMA" data-sw="SINEMA">CINEMA</a>
+      <a href="#culture" data-en="CULTURE" data-sw="UTAMADUNI">CULTURE</a>
+      <a href="#founder" data-en="FOUNDER" data-sw="MWANZILISHI">FOUNDER</a>
+      <a href="#contact" data-en="CONTACT" data-sw="WASILIANA">CONTACT</a>
     </nav>
-    <a class="nav-cta" href="#discover">Explore Network ↗</a>
-    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+
+    <div class="nav-actions">
+      <button class="lang-btn" id="langBtn">EN / SW</button>
+      <a href="#request" class="btn" data-en="REQUEST A MOVIE" data-sw="OMBA MOVIE">REQUEST A MOVIE</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+    </div>
   </div>
 </header>
 
 <main>
+
 <section class="hero" id="home">
-  <div class="container hero-grid">
-    <div class="reveal">
-      <div class="eyebrow">A new dimension of entertainment</div>
-      <h1>Stories that<br>move <span>the world.</span></h1>
-      <p>
-        Welcome to ThaJ_Media TV Network — your digital destination
-        for movies, series, entertainment stories and a world of
-        unforgettable experiences.
-      </p>
-      <div class="hero-actions">
-        <a class="primary-btn" href="#discover">Explore the Network ↗</a>
-        <a class="secondary-btn" href="#about">Discover Our Vision</a>
-      </div>
+  <div class="hero-grid"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-decoration"></div>
+
+  <div class="container hero-content">
+    <div class="hero-tag">
+      <span></span>
+      STORIES · STARS · CINEMA
     </div>
-    <div class="hero-art reveal">
-      <div class="art-main">
-        <div class="art-content">
-          <small>ENTERTAINMENT • CULTURE • STORIES</small>
-          <strong>Beyond<br>the Screen.</strong>
-          <span>Discover. Experience. Connect.</span>
-        </div>
-      </div>
-      <div class="floating-card"><b>ThaJ_Media</b><small>TV Network</small></div>
-      <div class="art-orbit"></div>
+
+    <h1>
+      Stories<br>
+      <span class="gradient-text">Beyond</span><br>
+      Screens.
+    </h1>
+
+    <p class="hero-copy"
+       data-en="A new space for entertainment, cinema, culture and the stories that connect us. Discover a world of movies, talent and creativity with ThaJ_Media TV Network."
+       data-sw="Jukwaa jipya la burudani, sinema, utamaduni na simulizi zinazotuunganisha. Gundua ulimwengu wa filamu, vipaji na ubunifu kupitia ThaJ_Media TV Network.">
+      A new space for entertainment, cinema, culture and the stories that connect us. Discover a world of movies, talent and creativity with ThaJ_Media TV Network.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="#movies" class="btn">EXPLORE CINEMA ↗</a>
+      <a href="#about" class="btn btn-outline">DISCOVER THAJ_MEDIA</a>
+    </div>
+  </div>
+
+  <div class="container hero-bottom">
+    <span>INDEPENDENT DIGITAL ENTERTAINMENT PLATFORM</span>
+    <div class="scroll-indicator">
+      <span>SCROLL TO EXPLORE</span>
+      <span class="scroll-line"></span>
     </div>
   </div>
 </section>
 
 <div class="marquee">
   <div class="marquee-track">
-    <span>NOLLYWOOD</span><span>KOREAN DRAMA</span><span>GLOBAL CINEMA</span>
-    <span>ENTERTAINMENT</span><span>DIGITAL STORIES</span>
-    <span>NOLLYWOOD</span><span>KOREAN DRAMA</span><span>GLOBAL CINEMA</span>
-    <span>ENTERTAINMENT</span><span>DIGITAL STORIES</span>
+    <span>CINEMA <b>✦</b> ENTERTAINMENT <b>✦</b> CULTURE <b>✦</b> STORIES <b>✦</b> GLOBAL TALENT <b>✦</b></span>
+    <span>CINEMA <b>✦</b> ENTERTAINMENT <b>✦</b> CULTURE <b>✦</b> STORIES <b>✦</b> GLOBAL TALENT <b>✦</b></span>
   </div>
 </div>
 
-<section id="about">
+<section class="section" id="about">
   <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Who we are</div>
-      <h2>Entertainment with<br><span style="color:#83b2ff">a digital vision.</span></h2>
+    <div class="section-heading reveal">
+      <div class="eyebrow">01 / THE PLATFORM</div>
+      <h2>More than entertainment.<br><span class="gradient-text">A world of stories.</span></h2>
       <p>
-        We bring entertainment closer to people through digital media,
-        storytelling, discovery and creative innovation.
+        ThaJ_Media TV Network is an independent digital entertainment platform
+        built to bring audiences closer to movies, creative talent, culture
+        and the stories shaping the entertainment world.
       </p>
     </div>
-    <div class="feature-grid">
-      <article class="feature reveal">
-        <div class="feature-icon">🎬</div>
-        <h3>Movie Discovery</h3>
-        <p>Explore Nollywood, Korean dramas and international films in one digital destination.</p>
-      </article>
-      <article class="feature reveal">
-        <div class="feature-icon">🌍</div>
-        <h3>Global Entertainment</h3>
-        <p>Connect with stories, artists, cultures and entertainment from around the world.</p>
-      </article>
-      <article class="feature reveal">
-        <div class="feature-icon">✨</div>
-        <h3>Digital Innovation</h3>
-        <p>Using technology and creativity to shape a more connected entertainment experience.</p>
-      </article>
-    </div>
-  </div>
-</section>
 
-<section class="discover" id="discover">
-  <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow">Explore our world</div>
-      <h2>Find your next <span style="color:#83b2ff">experience.</span></h2>
-      <p>Explore different entertainment categories and discover what you love.</p>
-    </div>
-
-    <input class="search reveal" id="searchInput" type="search" placeholder="Search entertainment categories...">
-
-    <div class="filter-row reveal">
-      <button class="filter active" data-filter="all">All</button>
-      <button class="filter" data-filter="nollywood">Nollywood</button>
-      <button class="filter" data-filter="korean">Korean</button>
-      <button class="filter" data-filter="international">International</button>
-      <button class="filter" data-filter="news">Entertainment News</button>
-    </div>
-
-    <div class="movie-grid" id="movieGrid">
-      <article class="movie-card reveal" data-category="nollywood">
-        <div class="movie-art">🎥</div>
-        <div class="movie-info"><small>Nollywood</small><h3>African Cinema</h3><p>Discover African storytelling, actors and memorable productions.</p></div>
-      </article>
-      <article class="movie-card reveal" data-category="korean">
-        <div class="movie-art">🌸</div>
-        <div class="movie-info"><small>Korean</small><h3>Korean Dramas</h3><p>Explore Korean films, series, culture and entertainment.</p></div>
-      </article>
-      <article class="movie-card reveal" data-category="international">
-        <div class="movie-art">🌌</div>
-        <div class="movie-info"><small>International</small><h3>Global Cinema</h3><p>Discover films and series from across the world.</p></div>
-      </article>
-      <article class="movie-card reveal" data-category="news">
-        <div class="movie-art">📰</div>
-        <div class="movie-info"><small>Entertainment News</small><h3>What's Happening</h3><p>Stay connected with entertainment developments and stories.</p></div>
-      </article>
-      <article class="movie-card reveal" data-category="nollywood">
-        <div class="movie-art">⭐</div>
-        <div class="movie-info"><small>Artists</small><h3>Celebrity Spotlight</h3><p>Meet the actors, artists and personalities shaping entertainment.</p></div>
-      </article>
-      <article class="movie-card reveal" data-category="international">
-        <div class="movie-art">🎞️</div>
-        <div class="movie-info"><small>Coming Soon</small><h3>More Experiences</h3><p>More entertainment discoveries and digital experiences are on the way.</p></div>
-      </article>
-    </div>
-    <p id="noResults" style="display:none;color:#9eaccb;font-size:13px;margin-top:20px">No matching category found.</p>
-  </div>
-</section>
-
-<section id="request">
-  <div class="container">
-    <div class="request reveal">
-      <div>
-        <div class="eyebrow">Your choice matters</div>
-        <h2>Can't find the movie you're looking for?</h2>
+    <div class="featured-grid">
+      <article class="feature-card reveal">
+        <span class="feature-number">01</span>
+        <div class="feature-label">OUR VISION</div>
+        <h3>Connecting people through stories.</h3>
         <p>
-          Send us your movie or series request. Our team will receive
-          your details through WhatsApp and guide you on the next steps.
-          Movie request service fee: TZS 1,000 per movie.
+          We believe that stories have the power to inspire, entertain,
+          educate and bring different cultures together.
+        </p>
+      </article>
+
+      <article class="feature-card secondary reveal">
+        <span class="feature-number">02</span>
+        <div class="feature-label">OUR MISSION</div>
+        <h3>Celebrating creativity without borders.</h3>
+        <p>
+          Creating a digital space for entertainment discovery,
+          talent recognition and meaningful connections.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="movies">
+  <div class="container">
+    <div class="section-heading reveal">
+      <div class="eyebrow">02 / CINEMA UNIVERSE</div>
+      <h2>Find your next<br><span class="gradient-text">favourite story.</span></h2>
+      <p>
+        Explore entertainment categories from different parts of the world.
+        Discover titles and send us a movie request.
+      </p>
+    </div>
+
+    <div class="category-list reveal">
+      <button class="filter active" data-filter="all">ALL</button>
+      <button class="filter" data-filter="nollywood">NOLLYWOOD</button>
+      <button class="filter" data-filter="korean">KOREAN</button>
+      <button class="filter" data-filter="international">INTERNATIONAL</button>
+      <button class="filter" data-filter="series">SERIES</button>
+    </div>
+
+    <div class="movie-grid">
+
+      <article class="movie reveal" data-category="nollywood">
+        <div class="movie-art"><span>N</span></div>
+        <div class="movie-info">
+          <small>Nollywood</small>
+          <h3>African Stories</h3>
+          <p>Discover African cinema, actors and memorable storytelling.</p>
+          <a href="#request" class="movie-request">REQUEST A TITLE ↗</a>
+        </div>
+      </article>
+
+      <article class="movie reveal" data-category="korean">
+        <div class="movie-art"><span>K</span></div>
+        <div class="movie-info">
+          <small>Korean</small>
+          <h3>K-Drama Universe</h3>
+          <p>Explore Korean drama, film and entertainment culture.</p>
+          <a href="#request" class="movie-request">REQUEST A TITLE ↗</a>
+        </div>
+      </article>
+
+      <article class="movie reveal" data-category="international">
+        <div class="movie-art"><span>G</span></div>
+        <div class="movie-info">
+          <small>International</small>
+          <h3>Global Cinema</h3>
+          <p>Stories and film discoveries from around the world.</p>
+          <a href="#request" class="movie-request">REQUEST A TITLE ↗</a>
+        </div>
+      </article>
+
+      <article class="movie reveal" data-category="series">
+        <div class="movie-art"><span>S</span></div>
+        <div class="movie-info">
+          <small>Series</small>
+          <h3>Series Collection</h3>
+          <p>Discover television series and stories worth following.</p>
+          <a href="#request" class="movie-request">REQUEST A TITLE ↗</a>
+        </div>
+      </article>
+
+      <article class="movie reveal" data-category="nollywood">
+        <div class="movie-art"><span>A</span></div>
+        <div class="movie-info">
+          <small>African Entertainment</small>
+          <h3>Talent Spotlight</h3>
+          <p>Meet creative personalities and emerging African talent.</p>
+          <a href="#request" class="movie-request">EXPLORE ↗</a>
+        </div>
+      </article>
+
+      <article class="movie reveal" data-category="korean">
+        <div class="movie-art"><span>♡</span></div>
+        <div class="movie-info">
+          <small>Korean Entertainment</small>
+          <h3>K-Culture</h3>
+          <p>Explore the people and culture behind Korean entertainment.</p>
+          <a href="#request" class="movie-request">EXPLORE ↗</a>
+        </div>
+      </article>
+
+      <article class="movie reveal" data-category="international">
+        <div class="movie-art"><span>W</span></div>
+        <div class="movie-info">
+          <small>World Cinema</small>
+          <h3>Beyond Borders</h3>
+          <p>Discover international film industries and their stories.</p>
+          <a href="#request" class="movie-request">EXPLORE ↗</a>
+        </div>
+      </article>
+
+      <article class="movie reveal" data-category="series">
+        <div class="movie-art"><span>TV</span></div>
+        <div class="movie-info">
+          <small>Entertainment</small>
+          <h3>Screen Stories</h3>
+          <p>Stay connected to the world of television and series.</p>
+          <a href="#request" class="movie-request">EXPLORE ↗</a>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="catalogue-note">
+      Note: These are category previews, not a catalogue of playable films.
+      ThaJ_Media does not claim ownership of third-party movies or series.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="culture">
+  <div class="container">
+    <div class="section-heading reveal">
+      <div class="eyebrow">03 / BEYOND THE SCREEN</div>
+      <h2>Entertainment is<br><span class="gradient-text">a whole universe.</span></h2>
+      <p>
+        We look beyond movies to the personalities, ideas and creative
+        industries that make entertainment meaningful.
+      </p>
+    </div>
+
+    <div class="culture-grid">
+      <article class="culture-card reveal">
+        <div class="culture-icon">✦</div>
+        <h3>Entertainment News</h3>
+        <p>Stories, updates and developments from the entertainment world.</p>
+      </article>
+
+      <article class="culture-card reveal">
+        <div class="culture-icon">◈</div>
+        <h3>Celebrity Profiles</h3>
+        <p>Discover the journeys, achievements and influence of creative personalities.</p>
+      </article>
+
+      <article class="culture-card reveal">
+        <div class="culture-icon">◎</div>
+        <h3>Artist Spotlight</h3>
+        <p>Recognising actors, filmmakers, musicians and emerging talent.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section request-section" id="request">
+  <div class="container">
+    <div class="request-box reveal">
+      <div>
+        <div class="eyebrow">04 / MOVIE REQUEST SERVICE</div>
+        <h2>Can't find your movie?<br><span class="gradient-text">Let us know.</span></h2>
+        <p>
+          Send us the name of the movie or series you are looking for.
+          Our team will receive your request through WhatsApp.
+        </p>
+        <div class="price">TZS 1,000 <small>/ movie request</small></div>
+        <p style="margin-top:10px;font-size:12px">
+          The request fee is for submitting a movie request.
+          Availability and fulfilment are subject to confirmation.
         </p>
       </div>
-      <form class="request-form" id="requestForm">
-        <input id="customerName" type="text" placeholder="Your name" required>
-        <input id="movieName" type="text" placeholder="Movie or series title" required>
-        <textarea id="movieDetails" placeholder="Additional details (optional)"></textarea>
-        <button class="primary-btn" type="submit">Send Movie Request ↗</button>
+
+      <form class="request-form" id="movieForm">
+        <input type="text" id="customerName" placeholder="Your full name" required>
+        <input type="text" id="movieName" placeholder="Movie or series title" required>
+
+        <select id="movieCategory" required>
+          <option value="">Select category</option>
+          <option>Nollywood</option>
+          <option>Korean</option>
+          <option>International</option>
+          <option>Series</option>
+          <option>Other</option>
+        </select>
+
+        <textarea id="movieDetails" placeholder="Additional information (optional)"></textarea>
+
+        <button type="submit" class="btn">
+          SEND REQUEST VIA WHATSAPP ↗
+        </button>
+
+        <p class="form-note">
+          Your request will open WhatsApp. You can review the message before sending it.
+        </p>
       </form>
     </div>
   </div>
 </section>
 
-<section class="founder" id="founder">
-  <div class="container founder-grid">
-    <div class="founder-photo reveal">
-      <div class="photo-placeholder" id="ceoPlaceholder">
-        <strong>Frank Dilla John</strong>
-        <span>Founder & Chief Executive Officer</span>
-        <span style="font-size:10px">CEO portrait will appear here when the image file is found.</span>
-      </div>
-      <img id="ceoImage" alt="Frank Dilla John, Founder and CEO of ThaJ_Media" hidden>
+<section class="section" id="founder">
+  <div class="container ceo-grid">
+
+    <div class="ceo-photo reveal">
+      <img
+        id="ceoPortrait"
+        src="assets/ceo.jpg"
+        alt="Frank Dilla John, Founder and CEO of ThaJ_Media"
+        loading="lazy"
+      >
+      <div class="portrait-label">THE FOUNDER · THAJ_MEDIA</div>
     </div>
-    <div class="founder-copy reveal">
-      <div class="eyebrow">The vision behind the network</div>
-      <h2>Frank Dilla John</h2>
-      <h3>Founder & Chief Executive Officer — ThaJ_Media TV Network</h3>
+
+    <div class="ceo-copy reveal">
+      <div class="eyebrow">05 / LEADERSHIP</div>
+      <h2>Meet the<br><span class="gradient-text">Founder.</span></h2>
+
+      <div class="ceo-role">FRANK DILLA JOHN · FOUNDER & CEO</div>
+
       <p>
-        Frank Dilla John is a technology and media enthusiast with a
-        Diploma in Information and Communication Technology from
-        African College of Education and Technology.
+        I believe entertainment is more than what we watch.
+        It is culture, creativity, connection and the stories
+        that bring people together.
       </p>
+
       <p>
-        He is currently pursuing a Bachelor of Laws (LL.B) at
-        St. Augustine University of Tanzania. His vision is to bring
-        technology, media and storytelling together through digital innovation.
+        With a background in Information and Communication Technology
+        and a growing journey in law, I am passionate about exploring
+        the relationship between technology, innovation and media.
       </p>
-      <p>
-        Through ThaJ_Media, he aims to build a modern digital platform
-        that connects audiences with entertainment, creativity and stories
-        from different parts of the world.
-      </p>
-      <div class="founder-tags">
-        <span>Technology</span><span>Digital Media</span>
-        <span>Storytelling</span><span>Innovation</span>
+
+      <div class="credentials">
+        <span class="credential">Diploma in ICT · ACET</span>
+        <span class="credential">LL.B Candidate · SAUT</span>
+        <span class="credential">Digital Media & Innovation</span>
       </div>
+
+      <p>
+        My vision is to bring technology, media and storytelling together
+        through digital innovation, while creating a platform where
+        entertainment, talent and audiences can connect.
+      </p>
+
+      <a class="btn btn-outline" href="#contact">CONNECT WITH THAJ_MEDIA ↗</a>
     </div>
+
   </div>
 </section>
+
+<section class="contact" id="contact">
+  <div class="container contact-inner">
+    <div>
+      <div class="eyebrow">06 / LET'S CONNECT</div>
+      <h2>Have a story to share?</h2>
+      <p>Request a movie, suggest a celebrity or connect with ThaJ_Media.</p>
+    </div>
+
+    <a class="btn" href="https://wa.me/255682992091?text=Hello%20ThaJ_Media%2C%20I%20would%20like%20to%20make%20an%20inquiry."
+       target="_blank" rel="noopener">
+      CHAT ON WHATSAPP ↗
+    </a>
+  </div>
+</section>
+
 </main>
 
-<footer>
+<footer class="footer">
   <div class="container">
     <div class="footer-top">
-      <div class="footer-about">
-        <div class="brand">
-          <span class="brand-name">ThaJ<span>_Media</span></span>
-        </div>
-        <p>
-          A digital entertainment network connecting stories,
-          cinema, culture and technology.
-        </p>
-      </div>
-      <div class="footer-links">
-        <h4>Explore</h4>
-        <a href="#home">Home</a><a href="#about">About Us</a>
-        <a href="#discover">Discover</a><a href="#request">Movie Request</a>
-      </div>
-      <div class="footer-links">
-        <h4>Connect</h4>
-        <a href="https://wa.me/255682992091" target="_blank" rel="noopener">WhatsApp</a>
-        <a href="#founder">Meet the Founder</a>
-      </div>
+      <a class="brand" href="#home">
+        <img id="footerLogo" src="assets/logo.webp" alt="ThaJ_Media logo">
+        <span class="brand-name">
+          THAJ_MEDIA
+          <small>TV NETWORK · STORIES · STARS · CINEMA</small>
+        </span>
+      </a>
+
+      <p>
+        An independent entertainment and culture platform.<br>
+        Made with intention. Built for stories.
+      </p>
     </div>
+
     <div class="footer-bottom">
       <span>© <span id="year"></span> ThaJ_Media TV Network. All rights reserved.</span>
-      <span>Designed with vision. Powered by creativity.</span>
+      <span>CREATIVITY · CULTURE · CONNECTION</span>
+      <a href="#home">BACK TO TOP ↑</a>
     </div>
   </div>
 </footer>
 
-<a class="whatsapp" href="https://wa.me/255682992091" target="_blank" rel="noopener" aria-label="Contact ThaJ Media on WhatsApp">✆</a>
+<div class="toast" id="toast">Language updated</div>
 
 <script>
-/* IMAGE LOADER: checks common filenames and locations automatically */
-function tryImage(element, candidates, onSuccess, onFailure){
-  let index = 0;
-  function attempt(){
-    if(index >= candidates.length){
-      if(onFailure) onFailure();
-      return;
-    }
-    const path = candidates[index++];
-    const test = new Image();
-    test.onload = function(){
-      element.src = path;
-      element.hidden = false;
-      if(onSuccess) onSuccess(path);
-    };
-    test.onerror = attempt;
-    test.src = path + "?v=" + Date.now();
-  }
-  attempt();
-}
-
-const logoCandidates = [
-  "./assets/logo.png",
-  "./assets/LOGO.png",
-  "./assets/Logo.png",
-  "./assets/logo.jpg",
-  "./assets/LOGO.jpg",
-  "./assets/Logo.jpg",
-  "./images/logo.png",
-  "./images/LOGO.jpg",
-  "./logo.png",
-  "./LOGO.jpg",
-  "./logo.jpg"
-];
-
-const ceoCandidates = [
-  "./assets/ceo.jpg",
-  "./assets/CEO.jpg",
-  "./assets/Ceo.jpg",
-  "./assets/ceo.png",
-  "./assets/CEO.png",
-  "./assets/frank.jpg",
-  "./assets/Frank.jpg",
-  "./assets/founder.jpg",
-  "./assets/founder.png",
-  "./images/ceo.jpg",
-  "./images/CEO.jpg",
-  "./images/frank.jpg",
-  "./ceo.jpg",
-  "./CEO.jpg",
-  "./founder.jpg"
-];
-
-const logo = document.getElementById("brandLogo");
-tryImage(
-  logo,
-  logoCandidates,
-  function(){ logo.hidden = false; },
-  function(){ logo.hidden = true; }
-);
-
-const ceo = document.getElementById("ceoImage");
-const placeholder = document.getElementById("ceoPlaceholder");
-tryImage(
-  ceo,
-  ceoCandidates,
-  function(){
-    ceo.hidden = false;
-    placeholder.style.display = "none";
-  },
-  function(){
-    ceo.hidden = true;
-    placeholder.style.display = "flex";
-  }
-);
-
-/* Navigation */
-const header = document.getElementById("header");
+/* MOBILE NAVIGATION */
 const menuBtn = document.getElementById("menuBtn");
-const navigation = document.getElementById("navigation");
+const navLinks = document.getElementById("navLinks");
 
-menuBtn.addEventListener("click", function(){
-  navigation.classList.toggle("open");
-  menuBtn.textContent = navigation.classList.contains("open") ? "×" : "☰";
+menuBtn.addEventListener("click", function () {
+  navLinks.classList.toggle("open");
 });
 
-navigation.querySelectorAll("a").forEach(function(link){
-  link.addEventListener("click", function(){
-    navigation.classList.remove("open");
-    menuBtn.textContent = "☰";
+navLinks.querySelectorAll("a").forEach(function (link) {
+  link.addEventListener("click", function () {
+    navLinks.classList.remove("open");
   });
 });
 
-/* Scroll effects */
-function scrollEffects(){
-  const scrollTop = window.scrollY;
-  const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-  document.getElementById("progress").style.width =
-    (scrollHeight > 0 ? scrollTop / scrollHeight * 100 : 0) + "%";
-  header.classList.toggle("scrolled", scrollTop > 30);
-}
-window.addEventListener("scroll", scrollEffects);
-scrollEffects();
-
-/* Reveal animations */
-const observer = new IntersectionObserver(function(entries){
-  entries.forEach(function(entry){
-    if(entry.isIntersecting){
-      entry.target.classList.add("visible");
-      observer.unobserve(entry.target);
-    }
-  });
-},{threshold:.12});
-
-document.querySelectorAll(".reveal").forEach(function(item){
-  observer.observe(item);
-});
-
-/* Category filters and search */
-let activeFilter = "all";
+/* MOVIE CATEGORY FILTERS */
 const filterButtons = document.querySelectorAll(".filter");
-const cards = document.querySelectorAll(".movie-card");
-const searchInput = document.getElementById("searchInput");
-const noResults = document.getElementById("noResults");
+const movieCards = document.querySelectorAll(".movie");
 
-function updateCards(){
-  const searchTerm = searchInput.value.toLowerCase().trim();
-  let visibleCount = 0;
+filterButtons.forEach(function (button) {
+  button.addEventListener("click", function () {
+    filterButtons.forEach(function (item) {
+      item.classList.remove("active");
+    });
 
-  cards.forEach(function(card){
-    const category = card.dataset.category;
-    const text = card.innerText.toLowerCase();
-    const matchesCategory = activeFilter === "all" || category === activeFilter;
-    const matchesSearch = text.includes(searchTerm);
-    const show = matchesCategory && matchesSearch;
-
-    card.style.display = show ? "" : "none";
-    if(show) visibleCount++;
-  });
-
-  noResults.style.display = visibleCount ? "none" : "block";
-}
-
-filterButtons.forEach(function(button){
-  button.addEventListener("click",function(){
-    filterButtons.forEach(function(item){item.classList.remove("active")});
     button.classList.add("active");
-    activeFilter = button.dataset.filter;
-    updateCards();
+
+    const selectedCategory = button.dataset.filter;
+
+    movieCards.forEach(function (card) {
+      if (
+        selectedCategory === "all" ||
+        card.dataset.category === selectedCategory
+      ) {
+        card.style.display = "block";
+      } else {
+        card.style.display = "none";
+      }
+    });
   });
 });
-searchInput.addEventListener("input",updateCards);
 
-/* WhatsApp movie request */
-document.getElementById("requestForm").addEventListener("submit",function(event){
+/* MOVIE REQUEST VIA WHATSAPP */
+document.getElementById("movieForm").addEventListener("submit", function (event) {
   event.preventDefault();
+
   const name = document.getElementById("customerName").value.trim();
   const movie = document.getElementById("movieName").value.trim();
+  const category = document.getElementById("movieCategory").value;
   const details = document.getElementById("movieDetails").value.trim();
 
-  if(!name || !movie) return;
+  if (!name || !movie || !category) {
+    alert("Please complete the required fields.");
+    return;
+  }
 
   const message =
     "Hello ThaJ_Media TV Network.%0A%0A" +
-    "Movie Request%0A" +
+    "MOVIE REQUEST%0A" +
     "Name: " + encodeURIComponent(name) + "%0A" +
     "Movie/Series: " + encodeURIComponent(movie) + "%0A" +
-    "Details: " + encodeURIComponent(details) + "%0A%0A" +
-    "I understand the movie request service fee is TZS 1,000 per movie.";
+    "Category: " + encodeURIComponent(category) + "%0A" +
+    "Additional details: " + encodeURIComponent(details) + "%0A%0A" +
+    "Request fee: TZS 1,000";
 
-  window.open("https://wa.me/255682992091?text=" + message,"_blank");
+  const whatsappURL = "https://wa.me/255682992091?text=" + message;
+
+  window.open(whatsappURL, "_blank");
 });
 
-/* Footer year and loader */
+/* ENGLISH / KISWAHILI SWITCH */
+let currentLanguage = "en";
+
+document.getElementById("langBtn").addEventListener("click", function () {
+  currentLanguage = currentLanguage === "en" ? "sw" : "en";
+
+  document.querySelectorAll("[data-en]").forEach(function (element) {
+    const translatedText = element.dataset[currentLanguage];
+
+    if (translatedText) {
+      element.textContent = translatedText;
+    }
+  });
+
+  document.documentElement.lang = currentLanguage;
+
+  const toast = document.getElementById("toast");
+  toast.textContent =
+    currentLanguage === "sw"
+      ? "Lugha imebadilishwa"
+      : "Language updated";
+
+  toast.classList.add("show");
+
+  setTimeout(function () {
+    toast.classList.remove("show");
+  }, 1800);
+});
+
+/* SCROLL REVEAL ANIMATIONS */
+const observer = new IntersectionObserver(
+  function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.12 }
+);
+
+document.querySelectorAll(".reveal").forEach(function (element) {
+  observer.observe(element);
+});
+
+/* AUTOMATIC COPYRIGHT YEAR */
 document.getElementById("year").textContent = new Date().getFullYear();
-
-window.addEventListener("load",function(){
-  setTimeout(function(){
-    document.getElementById("loader").classList.add("hide");
-  },500);
-});
-setTimeout(function(){
-  document.getElementById("loader").classList.add("hide");
-},3500);
 </script>
+
 </body>
 </html>
