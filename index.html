@@ -4,86 +4,827 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080914">
-<meta name="description" content="ThaJ_Media TV Network — movies, entertainment, stories and digital culture.">
-<title>ThaJ_Media TV Network</title>
+<meta name="theme-color" content="#080b1d">
+<meta name="description" content="ThaJ_Media TV Network — movies, Korean dramas, Nollywood and entertainment from around the world.">
+<title>ThaJ_Media TV Network | Stories Without Borders</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-:root{--bg:#080914;--panel:#111326;--muted:#a8acc5;--blue:#315bff;--cyan:#42d7ff;--purple:#9a4dff;--line:rgba(255,255,255,.12)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f6f7ff;font-family:Inter,Segoe UI,Arial,sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
-header{height:76px;position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 6vw;background:rgba(8,9,20,.84);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.06em}.brand img{width:54px;height:54px;object-fit:contain}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.22em;margin-top:3px}
-nav{display:flex;gap:25px}nav a{font-size:10px;font-weight:800;letter-spacing:.13em;color:#d8d9e8}nav a:hover{color:var(--cyan)}.menu{display:none;background:none;color:white;border:0;font-size:25px}
-.hero{min-height:100vh;display:flex;align-items:center;padding:145px 8vw 80px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 35%,rgba(90,49,255,.3),transparent 40%),radial-gradient(ellipse at 15% 75%,rgba(0,172,255,.15),transparent 36%),linear-gradient(120deg,#080914,#10112a 60%,#090a18)}
-.hero:after{content:"";position:absolute;width:440px;height:440px;border:1px solid rgba(90,130,255,.2);border-radius:50%;right:5%;top:20%;box-shadow:0 0 0 45px rgba(90,130,255,.025),0 0 0 90px rgba(90,130,255,.02)}
-.hero-content{max-width:790px;position:relative;z-index:1}.eyebrow{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.3em;text-transform:uppercase}.hero h1{font-size:clamp(48px,8vw,102px);line-height:.96;letter-spacing:-.065em;margin:22px 0}.hero h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#9c9bff 55%,#49dfff);-webkit-background-clip:text;color:transparent}.hero p{max-width:570px;color:#b9bdd3;line-height:1.8;font-size:15px}
-.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:4px;background:linear-gradient(100deg,var(--blue),var(--purple));font-weight:900;font-size:10px;letter-spacing:.13em;text-transform:uppercase;border:1px solid transparent;cursor:pointer;color:white}.btn.outline{background:transparent;border-color:rgba(255,255,255,.3)}.clock{margin-top:40px;color:#9298b6;font-size:11px;letter-spacing:.1em}
-section.content{padding:95px 8vw}.head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:32px}.head h2{font-size:clamp(32px,5vw,58px);letter-spacing:-.05em;margin:10px 0 0}.head p{max-width:420px;color:var(--muted);line-height:1.7;font-size:13px}
-.categories{background:#0c0d1b}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.tile{min-height:240px;padding:24px;position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(145deg,#1a1c39,#101222);transition:.35s;display:flex;flex-direction:column;justify-content:end}.tile:hover{transform:translateY(-7px);border-color:#568cff}.tile:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-55px;top:-55px;background:radial-gradient(circle,rgba(89,93,255,.45),transparent 70%)}.tile .num{position:absolute;top:20px;left:23px;color:#858bac;font-size:10px;letter-spacing:.2em}.tile h3{font-size:22px;margin:0 0 8px;position:relative}.tile p{color:var(--muted);font-size:12px;line-height:1.6;margin:0;position:relative}
-.tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:25px}.tools input{flex:1;min-width:210px;background:#121428;border:1px solid var(--line);color:white;padding:13px}.filter{border:1px solid var(--line);background:#121428;color:#d8d9e8;padding:11px 15px;cursor:pointer;font-size:10px;font-weight:800}.filter.active{background:var(--blue)}.movie-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.movie{padding:23px;background:var(--panel);border:1px solid var(--line);min-height:155px}.movie .tag{color:var(--cyan);font-size:9px;letter-spacing:.18em;font-weight:900}.movie h3{margin:13px 0 8px;font-size:19px}.movie p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}.movie[hidden]{display:none}
-.news{background:#0d0f20}.news-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:15px}.news-card{padding:24px;background:linear-gradient(145deg,#191c36,#111326);border:1px solid var(--line);min-height:200px}.news-card strong{color:#9c8cff;font-size:9px;letter-spacing:.2em}.news-card h3{font-size:21px;line-height:1.2;margin:20px 0 9px}.news-card p{font-size:12px;color:var(--muted);line-height:1.65}
-.founder{position:relative;min-height:230vh;padding:0;overflow:clip;background:#070812;isolation:isolate}
-.ceo-sticky{position:sticky;top:0;height:100vh;min-height:650px;overflow:hidden;display:flex;align-items:center;justify-content:center;isolation:isolate}
-.ceo-bg{position:absolute;inset:-18%;z-index:-3;background:radial-gradient(circle at 25% 35%,rgba(47,47,180,.75),transparent 38%),radial-gradient(circle at 80% 70%,rgba(0,120,180,.45),transparent 42%),linear-gradient(130deg,#080914,#17102f,#071c32);filter:blur(28px);transform:scale(1.12);will-change:transform,filter}
-.ceo-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(3,4,12,.35),rgba(3,4,12,.12) 55%,rgba(3,4,12,.55))}
-.ceo-orb{position:absolute;width:min(70vw,780px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(90,100,255,.23),transparent 68%);filter:blur(24px);z-index:-1;pointer-events:none}
-.ceo-watermark{position:absolute;left:4%;bottom:3%;font-size:clamp(55px,11vw,145px);font-weight:950;letter-spacing:-.09em;color:rgba(255,255,255,.035);white-space:nowrap;pointer-events:none}
-.ceo-stage{width:min(1240px,90%);height:88%;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%}
-.ceo-photo-wrap{height:100%;min-height:440px;display:flex;align-items:center;justify-content:center;transform-origin:center;will-change:transform;position:relative}
-.ceo-photo-wrap:before{content:"";position:absolute;width:90%;height:82%;border-radius:50%;background:radial-gradient(circle,rgba(82,95,255,.35),transparent 70%);filter:blur(35px)}
-.ceo-photo{position:relative;z-index:1;width:100%;height:100%;max-height:790px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 30px 70px rgba(0,0,0,.55));will-change:filter}
-.ceo-copy{max-width:560px;padding:25px 0;opacity:0;transform:translate3d(0,65px,0);will-change:opacity,transform}
-.ceo-kicker{color:#64ddff;font-size:10px;font-weight:900;letter-spacing:.34em}.ceo-copy h2{font-size:clamp(42px,6vw,78px);line-height:.94;letter-spacing:-.065em;margin:18px 0 14px}.ceo-position{color:#b49aff;font-size:11px;font-weight:900;letter-spacing:.19em}.ceo-copy p{color:#c2c5d8;font-size:13px;line-height:1.85;margin:22px 0}
-.ceo-facts{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:22px}.ceo-fact{padding:15px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)}.ceo-fact b{display:block;font-size:11px;margin-bottom:7px}.ceo-fact span{display:block;color:#b9bdd0;font-size:11px;line-height:1.6}.ceo-vision{padding:16px 18px;margin-top:17px;border-left:2px solid #9b67ff;background:rgba(85,75,190,.13);color:#e6e7ff;font-size:12px;line-height:1.75}
-.ceo-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.3em;color:#c0c4da;animation:pulse 1.8s infinite}@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
-.request{background:#111326}.request-wrap{display:grid;grid-template-columns:1fr 1fr;gap:6vw}.request h2{font-size:clamp(34px,5vw,58px);letter-spacing:-.05em;margin:10px 0}.request p{color:var(--muted);line-height:1.8;font-size:13px}.form{display:grid;gap:12px}.form input,.form textarea,.form select{width:100%;padding:15px;background:#090b19;border:1px solid var(--line);color:white;outline:none}.form textarea{min-height:100px;resize:vertical}footer{padding:30px 8vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:11px}.footer-brand{color:white;font-weight:900;letter-spacing:.1em}
-.reveal{opacity:0;transform:translateY(25px);transition:opacity .8s ease,transform .8s ease}.reveal.visible{opacity:1;transform:none}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.movie-grid{grid-template-columns:repeat(2,1fr)}.news-grid{grid-template-columns:1fr 1fr}.ceo-stage{width:92%}.ceo-copy p{font-size:11px}.ceo-fact{padding:10px}.ceo-fact span{font-size:10px}}
-@media(max-width:650px){header{height:68px;padding:0 5vw}.brand img{width:46px;height:46px}.menu{display:block}nav{display:none;position:absolute;top:68px;left:0;right:0;background:#0d0f20;padding:22px 6vw;flex-direction:column;gap:20px}nav.open{display:flex}.hero{padding:125px 6vw 70px}.hero h1{font-size:53px}section.content{padding:70px 6vw}.head{display:block}.grid,.movie-grid,.news-grid{grid-template-columns:1fr}.tile{min-height:200px}.founder{min-height:205vh}.ceo-sticky{height:100svh;min-height:650px}.ceo-stage{height:94%;display:flex;flex-direction:column;justify-content:center;gap:0}.ceo-photo-wrap{width:100%;height:47%;min-height:255px;margin-top:8px}.ceo-copy{width:100%;text-align:center;padding:0 0 22px}.ceo-copy h2{font-size:clamp(37px,9vw,55px);margin:9px 0}.ceo-copy p{font-size:10px;line-height:1.55;margin:10px 0}.ceo-facts{gap:7px;margin-top:11px}.ceo-fact{padding:9px}.ceo-fact b{font-size:9px}.ceo-fact span{font-size:9px}.ceo-vision{font-size:10px;padding:10px;margin-top:10px}.ceo-hint{bottom:7px}.request-wrap{grid-template-columns:1fr}footer{padding:25px 6vw;flex-direction:column}}
+:root {
+  --bg:#080b1d;
+  --bg2:#0c1128;
+  --panel:#111832;
+  --white:#f5f7ff;
+  --muted:#9ba6c3;
+  --purple:#8c67ff;
+  --blue:#36baff;
+  --line:rgba(174,190,255,.14);
+  --font:"DM Sans",sans-serif;
+  --display:"Space Grotesk",sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--white);font-family:var(--font);overflow-x:hidden}
+body.menu-open{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+::selection{background:var(--purple);color:white}
+
+.page-loader{
+ position:fixed;inset:0;z-index:9999;background:#080b1d;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+ transition:opacity .65s,visibility .65s
+}
+.page-loader.loaded{opacity:0;visibility:hidden}
+.loader-mark{font:700 38px var(--display);letter-spacing:-4px}
+.loader-mark span{color:var(--blue)}
+.loader-line{width:130px;height:2px;background:#242a49;overflow:hidden}
+.loader-line span{display:block;width:45%;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));animation:loading 1s infinite}
+.page-loader p{color:#8792b5;font-size:9px;letter-spacing:3px}
+@keyframes loading{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+
+.scroll-progress{position:fixed;z-index:1001;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--purple),var(--blue))}
+
+.site-header{
+ position:fixed;z-index:1000;top:0;left:0;width:100%;height:82px;padding:0 7%;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid transparent;transition:.35s
+}
+.site-header.scrolled{height:70px;background:rgba(8,11,29,.9);backdrop-filter:blur(18px);border-color:var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:220px}
+.brand-logo{width:44px;height:44px;object-fit:contain}
+.brand-divider{width:1px;height:29px;background:rgba(255,255,255,.25)}
+.brand-network{color:#b4bdd7;font-size:9px;letter-spacing:2px}
+.main-nav{display:flex;align-items:center;gap:34px}
+.main-nav a{color:#aeb8d1;font-size:12px;transition:color .25s}
+.main-nav a:hover,.main-nav a.active{color:white}
+.main-nav .nav-cta{color:white;padding:12px 17px;border:1px solid rgba(142,112,255,.6);border-radius:4px}
+.nav-cta span{color:var(--blue);margin-left:8px}
+.menu-toggle{display:none}
+
+.hero{
+ position:relative;min-height:760px;height:min(900px,100svh);
+ display:grid;grid-template-columns:1.05fr .95fr;align-items:center;
+ padding:100px 9% 70px;overflow:hidden;isolation:isolate
+}
+.hero-grid{
+ position:absolute;inset:0;z-index:-3;opacity:.25;
+ background-image:linear-gradient(rgba(130,150,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(130,150,255,.08) 1px,transparent 1px);
+ background-size:70px 70px;mask-image:linear-gradient(to right,black,transparent 90%)
+}
+.hero-noise{position:absolute;z-index:-2;inset:0;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.hero-orb{position:absolute;z-index:-2;border-radius:50%;filter:blur(100px);pointer-events:none}
+.hero-orb-one{width:420px;height:420px;top:10%;right:12%;background:rgba(88,51,213,.23)}
+.hero-orb-two{width:260px;height:260px;bottom:5%;left:20%;background:rgba(0,152,255,.12)}
+.hero-content{position:relative;z-index:2;max-width:620px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#a9b5d6;font-size:9px;font-weight:700;letter-spacing:2.6px}
+.eyebrow-dot,.live-dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:var(--blue);box-shadow:0 0 14px var(--blue)}
+.hero h1,.section-heading h2,.statement-inner h2,.request-content h2,.closing-content h2{font:600 clamp(48px,6.2vw,88px)/.99 var(--display);letter-spacing:-5px}
+.hero h1{margin:30px 0 25px}
+.gradient-text{background:linear-gradient(100deg,#a58aff 5%,#63bfff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-description{max-width:470px;color:var(--muted);font-size:15px;line-height:1.9}
+.hero-actions{display:flex;align-items:center;gap:25px;margin-top:35px}
+.button{display:inline-flex;justify-content:center;align-items:center;gap:22px;min-height:49px;padding:0 20px;border:1px solid transparent;border-radius:3px;font-size:11px;font-weight:700;transition:transform .3s,box-shadow .3s}
+.button:hover{transform:translateY(-3px)}
+.button-primary{color:white;background:linear-gradient(105deg,#7552e8,#258edb);box-shadow:0 9px 35px rgba(90,80,230,.18)}
+.button-primary:hover{box-shadow:0 12px 40px rgba(65,142,255,.32)}
+.button-primary span{font-size:16px}
+.button-quiet{color:#c2cbe0;border-color:var(--line)}
+.hero-meta{display:flex;align-items:center;gap:22px;margin-top:65px}
+.meta-item{display:flex;flex-direction:column;gap:6px}
+.meta-item strong{font:600 10px var(--display);letter-spacing:1.5px}
+.meta-item span{color:#8490b0;font-size:10px}
+.meta-separator{height:30px;width:1px;background:var(--line)}
+
+.hero-art{position:relative;height:500px;display:grid;place-items:center}
+.hero-ring{position:absolute;border:1px solid rgba(143,129,255,.25);border-radius:50%;transform:rotate(-22deg)}
+.ring-large{width:420px;height:420px;border-style:dashed;animation:spin 45s linear infinite}
+.ring-small{width:330px;height:330px;border-color:rgba(50,181,255,.3);animation:spin 35s linear infinite reverse}
+@keyframes spin{to{transform:rotate(338deg)}}
+.hero-art-core{
+ position:relative;width:245px;height:245px;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;border:1px solid rgba(165,153,255,.45);
+ border-radius:50%;background:radial-gradient(circle,rgba(79,64,174,.4),rgba(13,18,45,.88) 65%);
+ box-shadow:0 0 100px rgba(92,67,240,.25),inset 0 0 50px rgba(70,148,255,.1);
+ animation:coreFloat 6s ease-in-out infinite
+}
+@keyframes coreFloat{50%{transform:translateY(-13px)}}
+.core-glow{position:absolute;inset:15px;border:1px solid rgba(255,255,255,.1);border-radius:50%}
+.core-letter{font:700 85px/.9 var(--display);letter-spacing:-12px;padding-right:12px}
+.core-letter span{color:var(--blue)}
+.core-caption{margin-top:17px;font-size:9px;text-align:center;letter-spacing:3px;line-height:1.8}
+.core-caption small{color:#94a0c2;font-size:7px}
+.floating-chip{position:absolute;padding:12px 16px;border:1px solid rgba(173,185,255,.2);border-radius:4px;background:rgba(13,19,46,.78);backdrop-filter:blur(12px);color:#cbd5f2;font-size:8px;letter-spacing:1.5px;box-shadow:0 15px 40px rgba(0,0,0,.2)}
+.chip-top{top:85px;right:-5px}
+.chip-icon{color:var(--blue);margin-right:8px}
+.chip-bottom{bottom:85px;left:-10px}
+.chip-bottom .live-dot{display:inline-block;margin-right:8px;width:6px;height:6px}
+.hero-coordinate{position:absolute;right:0;bottom:12px;color:#6f7a9e;font-size:8px;line-height:1.8;letter-spacing:1.5px;text-align:right}
+.hero-bottom-line{position:absolute;bottom:24px;left:9%;display:flex;align-items:center;gap:13px;color:#7582a5;font-size:8px;letter-spacing:2px}
+.scroll-arrow{color:var(--blue);font-size:17px;animation:arrowDown 1.5s infinite}
+@keyframes arrowDown{50%{transform:translateY(5px)}}
+
+.intro-strip{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0c1127}
+.strip-track{display:flex;align-items:center;justify-content:space-around;gap:38px;width:max-content;padding:22px 0;animation:marquee 30s linear infinite}
+.strip-track span{color:#9ba8c9;font:600 10px var(--display);letter-spacing:3px;white-space:nowrap}
+.strip-track i{color:var(--blue);font-size:10px;font-style:normal}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+.section{padding:125px 9%}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:50px;margin-bottom:55px}
+.section-heading h2{margin-top:23px;font-size:clamp(42px,5vw,65px);letter-spacing:-3.5px}
+.section-intro{max-width:350px;color:var(--muted);font-size:13px;line-height:1.9;padding-bottom:7px}
+.discovery-tools{display:flex;justify-content:space-between;align-items:center;gap:25px;margin-bottom:28px}
+.filter-list{display:flex;gap:8px;flex-wrap:wrap}
+.filter-button{padding:10px 15px;border:1px solid var(--line);border-radius:3px;background:transparent;color:#9ca8c5;font-size:10px;transition:.25s}
+.filter-button:hover,.filter-button.active{color:white;border-color:#8064ef;background:rgba(123,91,235,.15)}
+.search-box{display:flex;align-items:center;gap:10px;width:220px;padding:0 13px;border:1px solid var(--line);border-radius:3px}
+.search-box span{color:var(--blue);font-size:22px}
+.search-box input{width:100%;height:39px;border:0;outline:0;background:transparent;color:white;font-size:10px}
+.search-box input::placeholder{color:#7581a2}
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.category-card{position:relative;min-height:360px;padding:18px;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:linear-gradient(145deg,#141b3a,#0c1127);transition:transform .4s,border-color .4s,box-shadow .4s}
+.category-card:hover{transform:translateY(-9px);border-color:rgba(127,112,255,.65);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.category-number{position:relative;z-index:2;color:#8390b1;font-size:8px;letter-spacing:2px}
+.category-art{position:relative;height:190px;margin:8px -18px 15px;display:grid;place-items:center;overflow:hidden}
+.category-art:before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;filter:blur(40px);opacity:.55}
+.art-africa{background:linear-gradient(135deg,rgba(167,80,255,.15),transparent)}
+.art-africa:before{background:#713edb}
+.art-korea{background:linear-gradient(135deg,rgba(32,178,255,.15),transparent)}
+.art-korea:before{background:#1687e8}
+.art-movies{background:linear-gradient(135deg,rgba(255,104,181,.13),transparent)}
+.art-movies:before{background:#a53d9d}
+.art-series{background:linear-gradient(135deg,rgba(65,218,209,.12),transparent)}
+.art-series:before{background:#168eaa}
+.art-symbol{position:relative;z-index:1;font:700 112px/.9 var(--display);color:rgba(255,255,255,.83);text-shadow:0 10px 35px rgba(0,0,0,.3)}
+.art-orbit{position:absolute;width:155px;height:155px;border:1px solid rgba(255,255,255,.25);border-radius:50%;transform:rotate(35deg) scaleX(1.5)}
+.category-info{display:flex;justify-content:space-between;align-items:center}
+.category-kicker{color:#8d9abc;font-size:8px;letter-spacing:1.5px}
+.category-info h3{margin-top:7px;font:600 21px var(--display)}
+.round-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--blue);transition:.3s}
+.category-card:hover .round-arrow{background:var(--purple);color:white;transform:rotate(45deg)}
+.category-card p{margin-top:13px;color:#8f9aba;font-size:10px;line-height:1.7}
+.empty-search{padding:30px 0;color:var(--muted);font-size:13px}
+
+.statement-section{position:relative;padding:125px 9%;overflow:hidden;background:#0c1128;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.statement-glow{position:absolute;width:500px;height:500px;top:-240px;right:10%;border-radius:50%;background:rgba(87,69,220,.2);filter:blur(100px)}
+.statement-inner{position:relative;max-width:900px}
+.statement-inner h2{margin-top:30px;font-size:clamp(38px,5.4vw,70px);line-height:1.1;letter-spacing:-3px}
+.statement-inner p{max-width:600px;margin-top:25px;color:var(--muted);font-size:13px;line-height:1.9}
+.statement-index{position:absolute;right:9%;bottom:30px;color:#596584;font-size:8px;letter-spacing:2px}
+
+.entertainment-section{background:var(--bg)}
+.news-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:17px}
+.news-card{overflow:hidden;border:1px solid var(--line);background:#0d132b;transition:transform .35s,border-color .35s}
+.news-card:hover{transform:translateY(-7px);border-color:rgba(115,117,255,.5)}
+.news-visual{position:relative;height:210px;display:grid;place-items:center;overflow:hidden}
+.news-feature .news-visual{height:250px}
+.news-visual:before,.news-visual:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:50%}
+.news-visual:before{width:190px;height:190px;transform:scaleX(1.5) rotate(25deg)}
+.news-visual:after{width:120px;height:120px;transform:scaleX(1.6) rotate(-30deg)}
+.news-visual-one{background:radial-gradient(circle at 50% 50%,#5332a2,#111a3a 65%)}
+.news-visual-two{background:radial-gradient(circle at 50% 50%,#176e9d,#111a3a 65%)}
+.news-visual-three{background:radial-gradient(circle at 50% 50%,#793a89,#111a3a 65%)}
+.news-visual-word{position:relative;z-index:1;font:700 37px var(--display);letter-spacing:5px;color:rgba(255,255,255,.85)}
+.news-corner{position:absolute;top:17px;right:17px;color:#c2c9e0;font-size:8px;letter-spacing:1px}
+.news-copy{padding:22px}
+.news-type{color:#8d9abc;font-size:8px;letter-spacing:1.8px}
+.news-copy h3{margin-top:12px;font:600 19px/1.35 var(--display)}
+.news-copy p{margin-top:10px;color:var(--muted);font-size:11px;line-height:1.8}
+.news-read{display:inline-block;margin-top:22px;color:#a9b6d6;font-size:8px;letter-spacing:1.5px}
+.news-read b{margin-left:8px;color:var(--blue);font-size:14px}
+.content-note{margin-top:25px;color:#6f7b9b;font-size:8px;letter-spacing:1.8px}
+
+.request-section{position:relative;padding:120px 9%;overflow:hidden;background:#0c1128;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.request-background{position:absolute;inset:0;opacity:.5;background:radial-gradient(ellipse at 80% 40%,rgba(76,56,190,.28),transparent 45%),radial-gradient(ellipse at 15% 80%,rgba(0,142,224,.12),transparent 35%)}
+.request-content{position:relative;z-index:1;max-width:720px}
+.request-content h2{margin-top:25px;font-size:clamp(42px,5.5vw,72px);letter-spacing:-4px}
+.request-content>p{max-width:560px;margin-top:20px;color:var(--muted);font-size:13px;line-height:1.9}
+.request-content>p strong{color:white}
+.request-price{display:flex;align-items:baseline;gap:10px;margin:30px 0}
+.price-currency{color:var(--blue);font-size:11px;letter-spacing:2px}
+.request-price strong{font:700 40px var(--display)}
+.request-price>span:last-child{color:#8995b6;font-size:8px;letter-spacing:2px}
+.request-form{max-width:600px;display:grid;gap:17px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.request-form label{display:grid;gap:8px;color:#aab5d1;font-size:10px}
+.request-form input,.request-form select{width:100%;min-height:46px;padding:0 13px;border:1px solid rgba(173,190,255,.2);border-radius:3px;outline:none;background:rgba(6,10,27,.65);color:white;font-size:11px}
+.request-form input:focus,.request-form select:focus{border-color:var(--purple)}
+.request-form input::placeholder{color:#697594}
+.request-form select option{color:white;background:#10162f}
+.request-submit{width:fit-content;margin-top:5px}
+.form-note{color:#7f8bab;font-size:9px}
+.request-side-mark{position:absolute;right:7%;top:50%;transform:translateY(-50%);font:700 clamp(70px,12vw,170px)/.8 var(--display);letter-spacing:-12px;color:rgba(125,112,255,.07);pointer-events:none}
+.request-side-mark span{color:rgba(54,186,255,.08)}
+
+.founder-section{overflow:hidden}
+.founder-layout{display:grid;grid-template-columns:.95fr 1.05fr;align-items:center;gap:9%}
+.founder-visual{position:relative;min-height:560px;display:grid;place-items:center;overflow:hidden;isolation:isolate;border:1px solid rgba(151,133,255,.18);border-radius:7px;background:radial-gradient(circle at 50% 40%,#28245e 0%,#111832 50%,#090e21 100%)}
+.founder-glow{position:absolute;z-index:-1;width:280px;height:280px;border-radius:50%;background:#623dff;filter:blur(100px);opacity:.5;animation:founderGlow 5s ease-in-out infinite alternate}
+@keyframes founderGlow{from{transform:scale(.8);opacity:.3}to{transform:scale(1.2);opacity:.65}}
+.founder-orbit{position:absolute;z-index:-1;width:390px;height:390px;border:1px solid rgba(151,133,255,.22);border-radius:50%;animation:spin 35s linear infinite}
+.orbit-two{width:460px;height:460px;border-color:rgba(35,180,255,.16);animation-direction:reverse;animation-duration:48s}
+.founder-image-frame{position:relative;width:72%;height:420px;overflow:hidden;border-radius:180px 180px 8px 8px;border:1px solid rgba(170,155,255,.5);box-shadow:0 20px 80px rgba(71,45,220,.3)}
+.ceo-image{width:100%;height:100%;display:block;object-fit:cover;object-position:center top;transition:transform .2s;will-change:transform}
+.image-overlay{position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(8,11,29,.38));pointer-events:none}
+.ceo-label{position:absolute;z-index:3;left:22px;bottom:23px;padding:13px 17px;border:1px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(9,12,34,.82);backdrop-filter:blur(14px)}
+.ceo-label span{color:#a995ff;font-size:8px;letter-spacing:2px}
+.ceo-label h3{margin-top:6px;font:600 17px var(--display)}
+.founder-image-index{position:absolute;top:20px;left:20px;color:#a0aaca;font-size:8px;letter-spacing:1.5px}
+.founder-copy{padding:20px 0}
+.founder-tag{color:var(--blue);font-size:9px;letter-spacing:2px}
+.founder-copy h3{margin:18px 0 8px;font:600 clamp(35px,4vw,52px) var(--display);letter-spacing:-2px}
+.founder-role{margin-bottom:25px;color:#a9b6d5;font-size:11px}
+.founder-copy>p:not(.founder-role){margin-top:15px;color:var(--muted);font-size:12px;line-height:1.95}
+.founder-values{display:flex;gap:25px;margin-top:30px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.founder-values div{display:flex;flex-direction:column;gap:7px}
+.founder-values span{color:var(--blue);font-size:8px}
+.founder-values strong{font:500 12px var(--display)}
+.founder-signature{margin-top:25px;color:#a995ff;font:italic 14px var(--display)}
+
+.closing-section{position:relative;min-height:450px;display:grid;place-items:center;overflow:hidden;text-align:center;background:#0c1128;border-top:1px solid var(--line)}
+.closing-glow{position:absolute;width:450px;height:450px;border-radius:50%;background:rgba(90,62,222,.2);filter:blur(100px)}
+.closing-content{position:relative;z-index:1;padding:80px 20px}
+.closing-content .eyebrow{justify-content:center}
+.closing-content h2{margin:25px 0 30px;font-size:clamp(50px,7vw,82px)}
+.closing-decoration{position:absolute;right:5%;bottom:-80px;font:700 300px var(--display);letter-spacing:-30px;color:rgba(140,103,255,.035)}
+
+.site-footer{padding:55px 9% 20px;background:#070a18}
+.footer-main{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:start;gap:30px;padding-bottom:45px}
+.footer-main>p{color:#8e9ab9;font-size:11px;line-height:1.9}
+.footer-links{display:flex;flex-wrap:wrap;gap:17px 20px}
+.footer-links a{color:#aab5d1;font-size:10px;transition:color .2s}
+.footer-links a:hover{color:var(--blue)}
+.footer-bottom{display:flex;justify-content:space-between;gap:20px;padding-top:18px;border-top:1px solid var(--line);color:#65718f;font-size:8px;letter-spacing:1px}
+.whatsapp-float{position:fixed;z-index:900;right:24px;bottom:24px;width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:#159d70;color:white;font-size:23px;box-shadow:0 8px 30px rgba(0,0,0,.3);transition:transform .25s}
+.whatsapp-float:hover{transform:translateY(-5px) scale(1.05)}
+
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.category-card:nth-child(2),.news-card:nth-child(2){transition-delay:.08s}
+.category-card:nth-child(3),.news-card:nth-child(3){transition-delay:.16s}
+.category-card:nth-child(4){transition-delay:.24s}
+
+@media(max-width:1050px){
+ .site-header{padding:0 5%}
+ .main-nav{gap:20px}
+ .hero{padding-left:7%;padding-right:7%}
+ .hero-art{transform:scale(.85)}
+ .section,.request-section,.statement-section{padding-left:7%;padding-right:7%}
+ .category-grid{grid-template-columns:repeat(2,1fr)}
+ .founder-layout{gap:5%}
+ .founder-visual{min-height:500px}
+ .founder-image-frame{height:380px}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:75px}
+ .site-header{height:70px;padding:0 5%}
+ .site-header.scrolled{height:65px}
+ .brand{gap:9px;min-width:0}
+ .brand-logo{width:38px;height:38px}
+ .brand-network{font-size:8px}
+ .menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:6px;width:42px;height:42px;border:1px solid var(--line);background:transparent;border-radius:3px}
+ .menu-toggle span{width:18px;height:1px;margin:0 auto;background:white;transition:transform .25s}
+ .menu-toggle.active span:first-child{transform:translateY(3.5px) rotate(45deg)}
+ .menu-toggle.active span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+ .main-nav{position:fixed;top:70px;left:0;right:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:15px 6% 25px;background:rgba(8,11,29,.98);border-bottom:1px solid var(--line);transform:translateY(-130%);opacity:0;visibility:hidden;transition:.3s}
+ .main-nav.open{transform:translateY(0);opacity:1;visibility:visible}
+ .main-nav a{padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}
+ .main-nav .nav-cta{margin-top:15px;padding:13px;text-align:center;border:1px solid rgba(142,112,255,.6)}
+ .hero{min-height:auto;height:auto;padding:145px 7% 90px;grid-template-columns:1fr}
+ .hero h1{font-size:clamp(55px,13vw,82px);letter-spacing:-4px}
+ .hero-description{font-size:13px}
+ .hero-art{height:360px;margin-top:20px;transform:none}
+ .ring-large{width:310px;height:310px}
+ .ring-small{width:250px;height:250px}
+ .hero-art-core{width:190px;height:190px}
+ .core-letter{font-size:65px}
+ .chip-top{top:25px;right:0}
+ .chip-bottom{bottom:30px;left:0}
+ .hero-coordinate{right:0;bottom:-5px}
+ .hero-bottom-line{left:7%;bottom:20px}
+ .hero-meta{margin-top:40px}
+ .section,.request-section,.statement-section{padding:85px 7%}
+ .section-heading{display:block;margin-bottom:35px}
+ .section-heading h2{font-size:clamp(40px,10vw,58px)}
+ .section-intro{margin-top:20px;max-width:500px}
+ .discovery-tools{align-items:stretch;flex-direction:column}
+ .search-box{width:100%}
+ .category-grid{gap:12px}
+ .category-card{min-height:325px;padding:14px}
+ .category-art{height:160px;margin-left:-14px;margin-right:-14px}
+ .art-symbol{font-size:90px}
+ .category-info h3{font-size:18px}
+ .category-card p{font-size:9px}
+ .statement-inner h2{font-size:clamp(36px,9vw,55px);letter-spacing:-2px}
+ .news-grid{grid-template-columns:1fr}
+ .news-visual,.news-feature .news-visual{height:210px}
+ .request-content h2{font-size:clamp(40px,10vw,58px);letter-spacing:-3px}
+ .request-side-mark{right:0;top:auto;bottom:0;transform:none}
+ .founder-layout{grid-template-columns:1fr;gap:35px}
+ .founder-visual{min-height:500px}
+ .founder-image-frame{height:390px;width:72%}
+ .founder-copy{padding:0}
+ .footer-main{grid-template-columns:1fr 1fr}
+ .footer-main>p{grid-column:1/-1;grid-row:2}
+ .footer-links{grid-column:1/-1}
+ .footer-bottom{flex-direction:column;line-height:1.7}
+}
+@media(max-width:430px){
+ .brand-network{letter-spacing:1px}
+ .hero-actions{align-items:flex-start;flex-direction:column;gap:12px}
+ .hero-art{height:320px}
+ .floating-chip{font-size:7px;padding:10px}
+ .category-grid{grid-template-columns:1fr}
+ .category-card{min-height:330px}
+ .category-art{height:175px}
+ .form-row{grid-template-columns:1fr}
+ .request-submit{width:100%}
+ .founder-visual{min-height:440px}
+ .founder-image-frame{height:340px;width:76%}
+ .founder-values{gap:15px;justify-content:space-between}
+ .founder-values strong{font-size:10px}
+ .footer-main{grid-template-columns:1fr}
+ .footer-main>p,.footer-links{grid-column:auto;grid-row:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .reveal{opacity:1;transform:none}
+}
 </style>
 </head>
+
 <body>
-<header>
-<a class="brand" href="#home"><img src="data:image/webp;base64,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" alt="ThaJ_Media logo"><span>THAJ_MEDIA<small>TV NETWORK</small></span></a>
-<button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
-<nav id="nav"><a href="#home">HOME</a><a href="#categories">CATEGORIES</a><a href="#movies">MOVIES</a><a href="#news">NEWS</a><a href="#founder">FOUNDER</a><a href="#request">REQUEST</a></nav>
+
+<div class="page-loader" id="pageLoader">
+ <div class="loader-mark">T<span>M</span></div>
+ <div class="loader-line"><span></span></div>
+ <p>THAJ_MEDIA TV NETWORK</p>
+</div>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header class="site-header" id="siteHeader">
+ <a class="brand" href="#home" aria-label="ThaJ Media home">
+  <img src="assets/logo.png" alt="ThaJ Media logo" class="brand-logo"
+   onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+  <span class="brand-fallback" style="display:none">THAJ<span>_MEDIA</span></span>
+  <span class="brand-divider"></span>
+  <span class="brand-network">TV NETWORK</span>
+ </a>
+
+ <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
+  <span></span><span></span>
+ </button>
+
+ <nav class="main-nav" id="mainNav">
+  <a href="#home" class="active">Home</a>
+  <a href="#discover">Discover</a>
+  <a href="#entertainment">Entertainment</a>
+  <a href="#founder">About us</a>
+  <a href="#request" class="nav-cta">Request a movie <span>↗</span></a>
+ </nav>
 </header>
+
 <main>
-<section class="hero" id="home"><div class="hero-content reveal"><div class="eyebrow">A new wave of entertainment</div><h1>ENTERTAINMENT<br><em>WITHOUT LIMITS.</em></h1><p>Discover movies, stories, celebrity culture and entertainment from across the world. Welcome to ThaJ_Media TV Network — where every story finds its audience.</p><div class="actions"><a class="btn" href="#movies">Explore content</a><a class="btn outline" href="#request">Request a movie</a></div><div class="clock" id="clock">TANZANIA · EAST AFRICA</div></div></section>
-<section class="content categories" id="categories"><div class="head reveal"><div><div class="eyebrow">Explore our world</div><h2>More than just movies.</h2></div><p>Entertainment, personalities and discoveries selected to keep you connected to stories that matter.</p></div><div class="grid">
-<article class="tile reveal"><span class="num">01 / FILM</span><h3>Nollywood</h3><p>Discover Nigerian movies, actors and unforgettable stories.</p></article>
-<article class="tile reveal"><span class="num">02 / DRAMA</span><h3>Korean Cinema</h3><p>Explore Korean films, series and drama culture.</p></article>
-<article class="tile reveal"><span class="num">03 / PEOPLE</span><h3>Celebrity Stories</h3><p>Profiles, entertainment updates and personalities.</p></article>
-<article class="tile reveal"><span class="num">04 / DISCOVERY</span><h3>Movie Discoveries</h3><p>Find something new to watch and talk about.</p></article></div></section>
-<section class="content movies" id="movies"><div class="head reveal"><div><div class="eyebrow">The viewing room</div><h2>Find your next story.</h2></div><p>Browse our content categories. New titles and editorial selections can be added as the network grows.</p></div><div class="tools reveal"><input id="search" type="search" placeholder="Search categories or titles..." aria-label="Search movies"><button class="filter active" data-filter="all">ALL</button><button class="filter" data-filter="nollywood">NOLLYWOOD</button><button class="filter" data-filter="korean">KOREAN</button><button class="filter" data-filter="stories">STORIES</button></div><div class="movie-grid">
-<article class="movie reveal" data-category="nollywood"><span class="tag">NOLLYWOOD</span><h3>Nigerian Movie Picks</h3><p>Explore popular Nigerian films and discover your next watch.</p></article>
-<article class="movie reveal" data-category="korean"><span class="tag">KOREAN</span><h3>Korean Drama Picks</h3><p>Discover Korean dramas, romance, action and thrillers.</p></article>
-<article class="movie reveal" data-category="stories"><span class="tag">ENTERTAINMENT</span><h3>Behind the Screen</h3><p>Stories about actors, filmmakers and entertainment culture.</p></article></div></section>
-<section class="content news" id="news"><div class="head reveal"><div><div class="eyebrow">Latest from the network</div><h2>Culture. People. Stories.</h2></div><p>This editorial space is ready for ThaJ_Media announcements, entertainment updates and featured stories.</p></div><div class="news-grid">
-<article class="news-card reveal"><strong>FEATURED / 01</strong><h3>Stories that connect audiences.</h3><p>ThaJ_Media brings together entertainment and digital storytelling for a connected audience.</p></article>
-<article class="news-card reveal"><strong>SPOTLIGHT / 02</strong><h3>People behind the screen.</h3><p>Discover the personalities and creative voices shaping entertainment.</p></article>
-<article class="news-card reveal"><strong>DISCOVERY / 03</strong><h3>Your next favourite watch.</h3><p>Keep exploring films and series from different cultures and industries.</p></article></div></section>
-<section class="founder" id="founder"><div class="ceo-sticky"><div class="ceo-bg" id="ceoBg"></div><div class="ceo-shade"></div><div class="ceo-orb"></div><div class="ceo-watermark">THAJ_MEDIA</div><div class="ceo-stage">
-<div class="ceo-photo-wrap" id="ceoPhotoWrap"><img class="ceo-photo" id="ceoPhoto" src="data:image/jpeg;base64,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" alt="Frank Dilla John, Founder and Chief Executive Officer of ThaJ_Media"></div>
-<div class="ceo-copy" id="ceoCopy"><div class="ceo-kicker">THE VISION BEHIND THE NETWORK</div><h2>Frank Dilla John</h2><div class="ceo-position">FOUNDER &amp; CHIEF EXECUTIVE OFFICER</div><p>Frank Dilla John is the Founder and Chief Executive Officer of ThaJ_Media TV Network, a digital media initiative built around entertainment, technology and storytelling. He is passionate about using digital platforms to connect audiences with films, creative voices and stories from different parts of the world.</p><div class="ceo-facts"><div class="ceo-fact"><b>ICT BACKGROUND</b><span>Diploma in Information and Communication Technology — African College of Education and Technology.</span></div><div class="ceo-fact"><b>LEGAL EDUCATION</b><span>Currently pursuing Bachelor of Laws (LL.B) — St. Augustine University of Tanzania.</span></div></div><div class="ceo-vision"><b>THE VISION</b><br>Bringing technology, media and storytelling together through digital innovation — creating a platform where entertainment travels beyond borders.</div></div>
-</div><div class="ceo-hint">SCROLL TO EXPLORE ↓</div></div></section>
-<section class="content request" id="request"><div class="request-wrap"><div class="reveal"><div class="eyebrow">Your watchlist, your choice</div><h2>Can't find the movie?</h2><p>Send a movie request to ThaJ_Media. Our team will review your request and get back to you about availability and the next steps.</p><p><b>Movie request service: TZS 1,000 per movie.</b><br>Availability and payment details will be confirmed through WhatsApp.</p></div><form class="form reveal" id="requestForm"><input id="customerName" required placeholder="Your name"><input id="movieName" required placeholder="Movie or series title"><select id="movieType"><option value="Nollywood">Nollywood</option><option value="Korean">Korean</option><option value="Other">Other</option></select><textarea id="extra" placeholder="Additional details (optional)"></textarea><button class="btn" type="submit">Send request on WhatsApp</button></form></div></section>
+
+<section class="hero" id="home">
+ <div class="hero-grid"></div>
+ <div class="hero-orb hero-orb-one"></div>
+ <div class="hero-orb hero-orb-two"></div>
+ <div class="hero-noise"></div>
+
+ <div class="hero-content reveal">
+  <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR WORLD OF ENTERTAINMENT</div>
+  <h1>Stories have<br>no <span class="gradient-text">borders.</span></h1>
+  <p class="hero-description">Discover movies, Korean dramas, Nollywood stories and entertainment from around the world — all in one destination.</p>
+  <div class="hero-actions">
+   <a href="#discover" class="button button-primary">Explore content <span>↗</span></a>
+   <a href="#founder" class="button button-quiet">Discover our story <span>→</span></a>
+  </div>
+  <div class="hero-meta">
+   <div class="meta-item"><strong>GLOBAL</strong><span>Stories & culture</span></div>
+   <div class="meta-separator"></div>
+   <div class="meta-item"><strong>ONE PLACE</strong><span>Endless discovery</span></div>
+  </div>
+ </div>
+
+ <div class="hero-art">
+  <div class="hero-ring ring-large"></div>
+  <div class="hero-ring ring-small"></div>
+  <div class="hero-art-core">
+   <div class="core-glow"></div>
+   <div class="core-letter">T<span>M</span></div>
+   <div class="core-caption">THAJ_MEDIA<br><small>TV NETWORK</small></div>
+  </div>
+  <div class="floating-chip chip-top"><span class="chip-icon">✦</span> STORIES THAT MOVE YOU</div>
+  <div class="floating-chip chip-bottom"><span class="live-dot"></span> ENTERTAINMENT • CULTURE • MEDIA</div>
+  <div class="hero-coordinate">EST. 2026<br>BUILT FOR EVERY SCREEN</div>
+ </div>
+ <div class="hero-bottom-line"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow">↓</span></div>
+</section>
+
+<section class="intro-strip">
+ <div class="strip-track">
+  <span>MOVIES</span><i>✦</i><span>K-DRAMAS</span><i>✦</i><span>NOLLYWOOD</span><i>✦</i><span>ENTERTAINMENT</span><i>✦</i><span>GLOBAL STORIES</span><i>✦</i>
+  <span>MOVIES</span><i>✦</i><span>K-DRAMAS</span><i>✦</i><span>NOLLYWOOD</span><i>✦</i><span>ENTERTAINMENT</span><i>✦</i><span>GLOBAL STORIES</span><i>✦</i>
+ </div>
+</section>
+
+<section class="section discover-section" id="discover">
+ <div class="section-heading reveal">
+  <div>
+   <div class="eyebrow"><span class="eyebrow-dot"></span> THE COLLECTION</div>
+   <h2>Find your next<br><span class="gradient-text">favourite story.</span></h2>
+  </div>
+  <p class="section-intro">From powerful African storytelling to captivating Korean dramas, explore entertainment that speaks every language.</p>
+ </div>
+
+ <div class="discovery-tools reveal">
+  <div class="filter-list" id="filterList">
+   <button class="filter-button active" data-filter="all">All content</button>
+   <button class="filter-button" data-filter="nollywood">Nollywood</button>
+   <button class="filter-button" data-filter="korean">Korean</button>
+   <button class="filter-button" data-filter="movies">Movies</button>
+   <button class="filter-button" data-filter="series">Series</button>
+  </div>
+  <label class="search-box"><span>⌕</span><input type="search" id="contentSearch" placeholder="Search categories..." aria-label="Search categories"></label>
+ </div>
+
+ <div class="category-grid">
+  <a href="#request" class="category-card reveal" data-category="nollywood" data-search="nollywood african nigeria movies">
+   <div class="category-number">01 / AFRICA</div>
+   <div class="category-art art-africa"><span class="art-symbol">N</span><span class="art-orbit"></span></div>
+   <div class="category-info"><div><span class="category-kicker">AFRICAN CINEMA</span><h3>Nollywood</h3></div><span class="round-arrow">↗</span></div>
+   <p>Bold stories. Powerful performances. African identity.</p>
+  </a>
+
+  <a href="#request" class="category-card reveal" data-category="korean" data-search="korean drama korea kdrama romance action">
+   <div class="category-number">02 / ASIA</div>
+   <div class="category-art art-korea"><span class="art-symbol">K</span><span class="art-orbit"></span></div>
+   <div class="category-info"><div><span class="category-kicker">KOREAN ENTERTAINMENT</span><h3>K-Dramas</h3></div><span class="round-arrow">↗</span></div>
+   <p>Unforgettable characters and stories that stay with you.</p>
+  </a>
+
+  <a href="#request" class="category-card reveal" data-category="movies" data-search="international movies films cinema action drama">
+   <div class="category-number">03 / WORLD</div>
+   <div class="category-art art-movies"><span class="art-symbol">M</span><span class="art-orbit"></span></div>
+   <div class="category-info"><div><span class="category-kicker">WORLD CINEMA</span><h3>Movies</h3></div><span class="round-arrow">↗</span></div>
+   <p>Explore films and cinematic experiences from everywhere.</p>
+  </a>
+
+  <a href="#request" class="category-card reveal" data-category="series" data-search="series television shows seasons episodes">
+   <div class="category-number">04 / EPISODES</div>
+   <div class="category-art art-series"><span class="art-symbol">S</span><span class="art-orbit"></span></div>
+   <div class="category-info"><div><span class="category-kicker">SERIAL STORIES</span><h3>Series</h3></div><span class="round-arrow">↗</span></div>
+   <p>Follow every chapter. Stay connected to the story.</p>
+  </a>
+ </div>
+ <p class="empty-search" id="emptySearch" hidden>No matching categories found. Try another search.</p>
+</section>
+
+<section class="statement-section">
+ <div class="statement-glow"></div>
+ <div class="statement-inner reveal">
+  <span class="eyebrow"><span class="eyebrow-dot"></span> OUR POINT OF VIEW</span>
+  <h2>Entertainment is more than what you watch.<br><span class="gradient-text">It's what you feel.</span></h2>
+  <p>We believe every story deserves an audience, every culture deserves a voice, and every viewer deserves a place to discover something new.</p>
+ </div>
+ <div class="statement-index">THAJ_MEDIA / 001</div>
+</section>
+
+<section class="section entertainment-section" id="entertainment">
+ <div class="section-heading reveal">
+  <div>
+   <div class="eyebrow"><span class="eyebrow-dot"></span> BEYOND THE SCREEN</div>
+   <h2>Entertainment<br><span class="gradient-text">never stands still.</span></h2>
+  </div>
+  <p class="section-intro">A growing space for entertainment updates, celebrity stories, movie culture and the people shaping the industry.</p>
+ </div>
+
+ <div class="news-grid">
+  <article class="news-card news-feature reveal">
+   <div class="news-visual news-visual-one"><span class="news-visual-word">CULTURE</span><span class="news-corner">TM / 01</span></div>
+   <div class="news-copy"><span class="news-type">ENTERTAINMENT CULTURE</span><h3>Stories that connect audiences across cultures.</h3><p>Explore the people, creativity and ideas shaping entertainment around the world.</p><span class="news-read">DISCOVER MORE <b>↗</b></span></div>
+  </article>
+  <article class="news-card reveal">
+   <div class="news-visual news-visual-two"><span class="news-visual-word">PEOPLE</span><span class="news-corner">TM / 02</span></div>
+   <div class="news-copy"><span class="news-type">ARTISTS & CELEBRITIES</span><h3>Meet the faces behind the stories.</h3><p>Profiles, achievements and the journeys of creative talents.</p><span class="news-read">COMING SOON <b>↗</b></span></div>
+  </article>
+  <article class="news-card reveal">
+   <div class="news-visual news-visual-three"><span class="news-visual-word">SCREEN</span><span class="news-corner">TM / 03</span></div>
+   <div class="news-copy"><span class="news-type">MOVIE & DRAMA UPDATES</span><h3>Stay close to the world of cinema.</h3><p>Discover conversations, releases and entertainment highlights.</p><span class="news-read">COMING SOON <b>↗</b></span></div>
+  </article>
+ </div>
+ <div class="content-note reveal">EDITORIAL UPDATES AND FEATURED STORIES WILL BE ADDED AS THE NETWORK GROWS.</div>
+</section>
+
+<section class="request-section" id="request">
+ <div class="request-background"></div>
+ <div class="request-content reveal">
+  <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR REQUEST, OUR NEXT MISSION</div>
+  <h2>Can't find the movie?<br><span class="gradient-text">Let's get it for you.</span></h2>
+  <p>Tell us the movie or drama you are looking for. Our request service is available at <strong>TZS 1,000 per movie.</strong></p>
+  <div class="request-price"><span class="price-currency">TZS</span><strong>1,000</strong><span>PER MOVIE REQUEST</span></div>
+
+  <form class="request-form" id="requestForm">
+   <div class="form-row">
+    <label>Your name<input type="text" id="customerName" placeholder="Enter your name" required></label>
+    <label>Movie or drama title<input type="text" id="movieTitle" placeholder="What are you looking for?" required></label>
+   </div>
+   <label>Type of content
+    <select id="contentType" required>
+     <option value="">Choose content type</option>
+     <option>Hollywood movie</option>
+     <option>Nollywood movie</option>
+     <option>Korean movie</option>
+     <option>Korean drama / series</option>
+     <option>Other</option>
+    </select>
+   </label>
+   <button type="submit" class="button button-primary request-submit">Send request on WhatsApp <span>↗</span></button>
+   <small class="form-note">Your request will open in WhatsApp for confirmation.</small>
+  </form>
+ </div>
+ <div class="request-side-mark">THAJ<br><span>MEDIA</span></div>
+</section>
+
+<section class="section founder-section" id="founder">
+ <div class="section-heading reveal">
+  <div>
+   <div class="eyebrow"><span class="eyebrow-dot"></span> THE VISION BEHIND THE NETWORK</div>
+   <h2>Driven by vision.<br><span class="gradient-text">Built for impact.</span></h2>
+  </div>
+  <p class="section-intro">A digital media vision connecting technology, creativity and storytelling.</p>
+ </div>
+
+ <div class="founder-layout">
+  <div class="founder-visual reveal" id="founderVisual">
+   <div class="founder-glow"></div>
+   <div class="founder-orbit orbit-one"></div>
+   <div class="founder-orbit orbit-two"></div>
+   <div class="founder-image-frame">
+    <img src="assets/ceo.jpg" alt="Frank Dilla John, Founder and CEO of ThaJ_Media TV Network" class="ceo-image" id="ceoImage">
+    <div class="image-overlay"></div>
+   </div>
+   <div class="ceo-label"><span>FOUNDER & CEO</span><h3>Frank Dilla John</h3></div>
+   <span class="founder-image-index">THE PERSON BEHIND THE VISION / 001</span>
+  </div>
+
+  <div class="founder-copy reveal">
+   <span class="founder-tag">MEET OUR FOUNDER</span>
+   <h3>Frank <span class="gradient-text">Dilla John.</span></h3>
+   <p class="founder-role">Founder & Chief Executive Officer — ThaJ_Media TV Network</p>
+   <p>Frank Dilla John is a technology and media enthusiast with an interest in bringing digital innovation, communication and storytelling together.</p>
+   <p>He holds a Diploma in Information and Communication Technology from African College of Education and Technology and is currently pursuing a Bachelor of Laws (LL.B) at St. Augustine University of Tanzania.</p>
+   <p>His vision is to build a media platform that uses technology to connect audiences with stories, entertainment and creative voices across borders.</p>
+   <div class="founder-values">
+    <div><span>01</span><strong>Technology</strong></div>
+    <div><span>02</span><strong>Media</strong></div>
+    <div><span>03</span><strong>Storytelling</strong></div>
+   </div>
+   <div class="founder-signature">Building the future, one story at a time.</div>
+  </div>
+ </div>
+</section>
+
+<section class="closing-section">
+ <div class="closing-glow"></div>
+ <div class="closing-content reveal">
+  <span class="eyebrow">THE WORLD IS FULL OF STORIES</span>
+  <h2>Your next story<br>starts <span class="gradient-text">here.</span></h2>
+  <a href="#discover" class="button button-primary">Explore ThaJ_Media <span>↗</span></a>
+ </div>
+ <div class="closing-decoration">TM</div>
+</section>
+
 </main>
-<footer><div class="footer-brand">THAJ_MEDIA TV NETWORK</div><div>Designed &amp; developed for ThaJ_Media · <span id="year"></span></div></footer>
+
+<footer class="site-footer">
+ <div class="footer-main">
+  <a class="brand footer-brand" href="#home">
+   <img src="assets/logo.png" alt="ThaJ Media logo" class="brand-logo"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="brand-fallback" style="display:none">THAJ<span>_MEDIA</span></span>
+   <span class="brand-divider"></span>
+   <span class="brand-network">TV NETWORK</span>
+  </a>
+  <p>Stories without borders.<br>Entertainment without limits.</p>
+  <div class="footer-links">
+   <a href="#home">Home</a><a href="#discover">Discover</a><a href="#entertainment">Entertainment</a><a href="#founder">About</a><a href="#request">Request a movie</a>
+  </div>
+ </div>
+ <div class="footer-bottom">
+  <span>© <span id="currentYear"></span> ThaJ_Media TV Network. All rights reserved.</span>
+  <span>BUILT WITH VISION. POWERED BY CREATIVITY.</span>
+ </div>
+</footer>
+
+<a class="whatsapp-float" href="https://wa.me/255682992091" target="_blank" rel="noopener" aria-label="Contact ThaJ Media on WhatsApp">✆</a>
+
 <script>
-const nav=document.getElementById('nav');
-document.getElementById('menuBtn').addEventListener('click',()=>nav.classList.toggle('open'));
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
-function updateClock(){const now=new Date();document.getElementById('clock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Dar_es_Salaam',weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now)+' · TANZANIA';}
-updateClock();setInterval(updateClock,1000);document.getElementById('year').textContent=new Date().getFullYear();
-const filters=[...document.querySelectorAll('.filter')],cards=[...document.querySelectorAll('.movie')],search=document.getElementById('search');let active='all';
-function filterMovies(){const q=search.value.toLowerCase();cards.forEach(card=>{card.hidden=!((active==='all'||card.dataset.category===active)&&card.innerText.toLowerCase().includes(q));});}
-filters.forEach(btn=>btn.addEventListener('click',()=>{filters.forEach(b=>b.classList.remove('active'));btn.classList.add('active');active=btn.dataset.filter;filterMovies();}));search.addEventListener('input',filterMovies);
-document.getElementById('requestForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('customerName').value.trim(),movie=document.getElementById('movieName').value.trim(),type=document.getElementById('movieType').value,extra=document.getElementById('extra').value.trim();const message=`Hello ThaJ_Media, I would like to request a movie.%0AName: ${encodeURIComponent(name)}%0AMovie: ${encodeURIComponent(movie)}%0ACategory: ${encodeURIComponent(type)}%0ADetails: ${encodeURIComponent(extra)}%0ARequest service: TZS 1,000 per movie.`;window.open('https://wa.me/255682992091?text='+message,'_blank');});
-const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-/* CEO SCROLL ANIMATION: image zooms out, shifts and the scene changes colour */
-(function(){const section=document.getElementById('founder'),wrap=document.getElementById('ceoPhotoWrap'),photo=document.getElementById('ceoPhoto'),bg=document.getElementById('ceoBg'),copy=document.getElementById('ceoCopy');let busy=false;
-function animate(){const distance=section.offsetHeight-innerHeight;const progress=Math.max(0,Math.min(1,(-section.getBoundingClientRect().top)/Math.max(1,distance)));wrap.style.transform=`translate3d(${progress*18}px,${progress*-28}px,0) scale(${1.24-progress*.28})`;const hue=238+progress*76,hue2=190+progress*65;bg.style.background=`radial-gradient(circle at ${22+progress*55}% ${30+progress*32}%,hsla(${hue},78%,48%,.62),transparent 39%),radial-gradient(circle at ${82-progress*40}% ${75-progress*20}%,hsla(${hue2},85%,38%,.5),transparent 43%),linear-gradient(${130+progress*70}deg,#080914,hsl(${hue},38%,${12+progress*9}%),#071c32)`;bg.style.transform=`scale(${1.12+progress*.17})`;bg.style.filter=`blur(${28+progress*12}px)`;const reveal=Math.max(0,Math.min(1,(progress-.13)/.28));copy.style.opacity=reveal;copy.style.transform=`translate3d(0,${(1-reveal)*55}px,0)`;photo.style.filter=`drop-shadow(0 ${28+progress*35}px ${65+progress*35}px rgba(0,0,0,.62))`;}
-function onScroll(){if(!busy){requestAnimationFrame(()=>{animate();busy=false;});busy=true;}}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',animate);animate();})();
+// PAGE LOADER
+window.addEventListener("load",()=>{
+ const loader=document.getElementById("pageLoader");
+ if(loader){
+  setTimeout(()=>loader.classList.add("loaded"),350);
+  setTimeout(()=>loader.remove(),1100);
+ }
+});
+
+// CURRENT YEAR
+const yearElement=document.getElementById("currentYear");
+if(yearElement)yearElement.textContent=new Date().getFullYear();
+
+// HEADER AND SCROLL PROGRESS
+const header=document.getElementById("siteHeader");
+const progressBar=document.getElementById("scrollProgress");
+
+function updateScrollUI(){
+ const scrollTop=window.scrollY;
+ const scrollable=document.documentElement.scrollHeight-window.innerHeight;
+ const progress=scrollable>0?(scrollTop/scrollable)*100:0;
+ if(header)header.classList.toggle("scrolled",scrollTop>35);
+ if(progressBar)progressBar.style.width=progress+"%";
+}
+window.addEventListener("scroll",updateScrollUI,{passive:true});
+updateScrollUI();
+
+// MOBILE NAVIGATION
+const menuToggle=document.getElementById("menuToggle");
+const mainNav=document.getElementById("mainNav");
+
+function closeMenu(){
+ if(!menuToggle||!mainNav)return;
+ menuToggle.classList.remove("active");
+ mainNav.classList.remove("open");
+ menuToggle.setAttribute("aria-expanded","false");
+ document.body.classList.remove("menu-open");
+}
+
+if(menuToggle&&mainNav){
+ menuToggle.addEventListener("click",()=>{
+  const isOpen=mainNav.classList.toggle("open");
+  menuToggle.classList.toggle("active",isOpen);
+  menuToggle.setAttribute("aria-expanded",String(isOpen));
+  document.body.classList.toggle("menu-open",isOpen);
+ });
+ mainNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMenu));
+ window.addEventListener("resize",()=>{if(window.innerWidth>760)closeMenu()});
+}
+
+// ACTIVE NAVIGATION
+const navLinks=document.querySelectorAll('.main-nav a[href^="#"]');
+const observedSections=document.querySelectorAll("main section[id]");
+
+if("IntersectionObserver" in window&&navLinks.length){
+ const navObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;
+   navLinks.forEach(link=>{
+    link.classList.toggle("active",link.getAttribute("href")==="#"+entry.target.id);
+   });
+  });
+ },{rootMargin:"-35% 0px -55% 0px"});
+ observedSections.forEach(section=>navObserver.observe(section));
+}
+
+// SCROLL REVEAL
+const revealElements=document.querySelectorAll(".reveal");
+if("IntersectionObserver" in window){
+ const revealObserver=new IntersectionObserver((entries,observer)=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){
+    entry.target.classList.add("visible");
+    observer.unobserve(entry.target);
+   }
+  });
+ },{threshold:.12,rootMargin:"0px 0px -35px 0px"});
+ revealElements.forEach(element=>revealObserver.observe(element));
+}else{
+ revealElements.forEach(element=>element.classList.add("visible"));
+}
+
+// CATEGORY FILTER AND SEARCH
+const filterButtons=document.querySelectorAll(".filter-button");
+const categoryCards=document.querySelectorAll(".category-card");
+const searchInput=document.getElementById("contentSearch");
+const emptySearch=document.getElementById("emptySearch");
+let activeCategory="all";
+let searchTerm="";
+
+function filterCategories(){
+ let visibleCount=0;
+ categoryCards.forEach(card=>{
+  const cardCategory=card.dataset.category||"";
+  const searchableText=(card.dataset.search+" "+card.textContent).toLowerCase();
+  const matchesCategory=activeCategory==="all"||cardCategory===activeCategory;
+  const matchesSearch=!searchTerm||searchableText.includes(searchTerm);
+  const shouldShow=matchesCategory&&matchesSearch;
+  card.hidden=!shouldShow;
+  if(shouldShow)visibleCount++;
+ });
+ if(emptySearch)emptySearch.hidden=visibleCount!==0;
+}
+
+filterButtons.forEach(button=>{
+ button.addEventListener("click",()=>{
+  activeCategory=button.dataset.filter||"all";
+  filterButtons.forEach(item=>item.classList.toggle("active",item===button));
+  filterCategories();
+ });
+});
+
+if(searchInput){
+ searchInput.addEventListener("input",event=>{
+  searchTerm=event.target.value.trim().toLowerCase();
+  filterCategories();
+ });
+}
+
+// WHATSAPP MOVIE REQUEST
+const requestForm=document.getElementById("requestForm");
+if(requestForm){
+ requestForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  const customerName=document.getElementById("customerName").value.trim();
+  const movieTitle=document.getElementById("movieTitle").value.trim();
+  const contentType=document.getElementById("contentType").value;
+
+  if(!customerName||!movieTitle||!contentType){
+   alert("Please complete all the required fields.");
+   return;
+  }
+
+  const phoneNumber="255682992091";
+  const message=[
+   "Hello ThaJ_Media TV Network,",
+   "",
+   "I would like to request a movie or drama.",
+   "",
+   "Name: "+customerName,
+   "Title: "+movieTitle,
+   "Content type: "+contentType,
+   "Request fee: TZS 1,000",
+   "",
+   "Please guide me on the next step. Thank you."
+  ].join("\n");
+
+  const whatsappURL="https://wa.me/"+phoneNumber+"?text="+encodeURIComponent(message);
+  window.open(whatsappURL,"_blank","noopener,noreferrer");
+ });
+}
+
+// CEO IMAGE SCROLL PARALLAX
+const founderVisual=document.getElementById("founderVisual");
+const ceoImage=document.getElementById("ceoImage");
+let founderFrame=null;
+
+function updateFounderParallax(){
+ if(!founderVisual||!ceoImage)return;
+ const rect=founderVisual.getBoundingClientRect();
+ const viewportHeight=window.innerHeight;
+ const progress=Math.max(0,Math.min(1,(viewportHeight-rect.top)/(viewportHeight+rect.height)));
+ const scale=1.02+(progress*.07);
+ const movement=(progress-.5)*-24;
+ ceoImage.style.transform="scale("+scale+") translateY("+movement+"px)";
+}
+
+function requestFounderUpdate(){
+ if(founderFrame!==null)return;
+ founderFrame=window.requestAnimationFrame(()=>{
+  updateFounderParallax();
+  founderFrame=null;
+ });
+}
+window.addEventListener("scroll",requestFounderUpdate,{passive:true});
+window.addEventListener("resize",requestFounderUpdate);
+updateFounderParallax();
+
+// HERO MOUSE MOVEMENT
+const heroArt=document.querySelector(".hero-art");
+if(heroArt&&window.matchMedia("(pointer: fine)").matches){
+ heroArt.addEventListener("mousemove",event=>{
+  const bounds=heroArt.getBoundingClientRect();
+  const x=(event.clientX-bounds.left)/bounds.width-.5;
+  const y=(event.clientY-bounds.top)/bounds.height-.5;
+  heroArt.style.transform="perspective(900px) rotateY("+(x*5)+"deg) rotateX("+(-y*5)+"deg)";
+ });
+ heroArt.addEventListener("mouseleave",()=>{heroArt.style.transform=""});
+}
+
+// IMAGE ERROR CHECK
+document.querySelectorAll("img").forEach(image=>{
+ image.addEventListener("error",()=>{
+  console.warn("Image could not be loaded:",image.getAttribute("src"));
+ });
+});
 </script>
+
 </body>
 </html>
