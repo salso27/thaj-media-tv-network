@@ -61,29 +61,33 @@ textarea{min-height:110px;resize:vertical}
 .published{color:#5be0a1}
 .draft{color:#ffbc65}
 .featured{color:#a99aff}
+.story-ready{color:#65d9ff}
+.story-missing{color:#ffbc65}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .actions button{border:none;border-radius:6px;padding:9px 12px;font-size:11px}
 .edit-btn{background:#292f50;color:white}
 .toggle-btn{background:#253b51;color:#80caff}
 .delete-btn{background:#482532;color:#ff9aab}
 .ai-btn{background:linear-gradient(100deg,#6554e8,#2588ec);color:white}
-.story-btn{background:#17483d;color:#83edc0}
-.message{display:none;padding:13px;margin:15px 0;border-radius:8px;font-size:13px;line-height:1.5}
+.story-btn{background:#17433e;color:#76e4bd}
+.message{display:none;padding:13px;margin:15px 0;border-radius:8px;font-size:13px;line-height:1.5;white-space:pre-wrap}
 .success{background:#12382e;color:#77e5b2}
 .error{background:#49232d;color:#ffabb8}
 .info{background:#202b49;color:#b8c8ff}
 .empty,.loading{padding:30px;color:#929bb9;text-align:center}
-.story-status{font-size:11px;margin-bottom:12px}
-.story-status strong{color:#a99aff}
-.modal-overlay{display:none;position:fixed;inset:0;background:#030510eF;z-index:1000;padding:20px;overflow-y:auto}
-.modal-overlay.open{display:flex;align-items:flex-start;justify-content:center}
-.modal{width:100%;max-width:800px;background:#12162b;border:1px solid #383f68;border-radius:16px;padding:25px;margin:auto}
-.modal-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
-.modal-header h2{font-size:20px}
-.close-modal{background:#303755;color:white;border:0;border-radius:7px;padding:9px 13px}
-.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.modal-actions button{flex:1;min-width:130px}
-.modal-note{color:#929bb9;font-size:12px;line-height:1.6;margin-bottom:15px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.open{display:flex}
+.story-modal{width:100%;max-width:850px;max-height:92vh;overflow-y:auto;background:#12162b;border:1px solid #343b61;border-radius:16px;padding:25px}
+.modal-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.modal-heading h2{font-size:19px}
+.close-modal{background:#292f50;color:white;border:0;border-radius:7px;padding:9px 13px}
+.story-modal .field{margin-bottom:16px}
+.story-modal textarea{min-height:180px;line-height:1.7}
+.story-modal .story-content{min-height:300px}
+.story-modal .form-actions{margin-top:20px}
+.story-note{font-size:12px;color:#929bb9;line-height:1.6;margin:10px 0 20px}
+.story-label{color:#a99aff;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.story-meta{color:#929bb9;font-size:12px;margin-bottom:15px}
 @media(max-width:650px){
 .topbar{padding:16px 5%}
 .brand{font-size:15px}
@@ -96,7 +100,8 @@ textarea{min-height:110px;resize:vertical}
 .movie-heading{align-items:stretch;flex-direction:column}
 .movie-heading input{max-width:none}
 .login-box{padding:25px}
-.modal{padding:17px}
+.story-modal{padding:17px}
+.story-modal .form-actions{flex-direction:column}
 }
 </style>
 </head>
@@ -132,7 +137,7 @@ textarea{min-height:110px;resize:vertical}
 
 <section class="welcome">
 <h1>Admin Dashboard</h1>
-<p>Manage ThaJ_Media movies, AI stories and publications.</p>
+<p>Manage ThaJ_Media movies, publications and AI stories.</p>
 <p>Signed in as: <strong id="admin-email"></strong></p>
 </section>
 
@@ -141,7 +146,7 @@ textarea{min-height:110px;resize:vertical}
 <section class="stats">
 <div class="stat"><span>Total Movies</span><h2 id="total-movies">0</h2></div>
 <div class="stat"><span>Published Movies</span><h2 id="published-movies">0</h2></div>
-<div class="stat"><span>Unpublished Movies</span><h2 id="draft-movies">0</h2></div>
+<div class="stat"><span>AI Stories Published</span><h2 id="total-stories">0</h2></div>
 </section>
 
 <section class="panel">
@@ -214,49 +219,51 @@ textarea{min-height:110px;resize:vertical}
 </main>
 
 <!-- AI STORY EDITOR -->
-<div class="modal-overlay" id="story-modal">
-<div class="modal">
-<div class="modal-header">
-<h2>AI Movie Story Editor</h2>
+<div class="modal-backdrop" id="story-modal">
+<div class="story-modal">
+<div class="modal-heading">
+<h2>ThaJ_Media | AI Movie Story</h2>
 <button class="close-modal" id="close-story">Close</button>
 </div>
 
-<p class="modal-note">
-Review the AI-generated story, make any necessary corrections, and choose whether it should be saved as a draft or published.
-</p>
-
+<div class="story-meta" id="story-movie-name"></div>
 <div id="story-message" class="message"></div>
 
-<input type="hidden" id="story-id">
+<form id="story-form">
 <input type="hidden" id="story-movie-id">
 
 <div class="field">
 <label>Story Headline</label>
-<input id="story-title" type="text" placeholder="Story headline" required>
+<input type="text" id="story-title" required>
 </div>
 
 <div class="field">
 <label>Introduction</label>
-<textarea id="story-introduction" placeholder="Story introduction..."></textarea>
+<textarea id="story-introduction" required></textarea>
 </div>
 
 <div class="field">
-<label>Story Content</label>
-<textarea id="story-content" style="min-height:260px" placeholder="Full story content..."></textarea>
+<label>Full Story</label>
+<textarea class="story-content" id="story-content" required></textarea>
 </div>
 
 <div class="field">
 <label>Publication Status</label>
 <select id="story-status">
-<option value="draft">Draft – Not visible to public</option>
-<option value="published">Published – Visible to public</option>
+<option value="draft">Save as Draft</option>
+<option value="published">Publish Story</option>
 </select>
 </div>
 
-<div class="modal-actions">
-<button class="primary" id="save-story">Save Story</button>
-<button class="cancel" id="close-story-bottom">Cancel</button>
+<p class="story-note">
+Review AI-generated information before publishing. AI stories are based on the movie details supplied by the administrator.
+</p>
+
+<div class="form-actions">
+<button class="primary" id="save-story-button" type="submit">Save Story</button>
+<button class="cancel" id="regenerate-story" type="button">Regenerate with AI</button>
 </div>
+</form>
 </div>
 </div>
 
@@ -264,612 +271,668 @@ Review the AI-generated story, make any necessary corrections, and choose whethe
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL='https://oebqdjbmemppmurcyufr.supabase.co';
-const SUPABASE_KEY='sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU';
+const SUPABASE_URL = 'https://oebqdjbmemppmurcyufr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU';
 
-const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-let currentMovies=[];
-let currentStories=[];
-let editingMovieId=null;
-let existingPoster='';
+let currentMovies = [];
+let currentStories = [];
+let editingMovieId = null;
+let existingPoster = '';
+let activeStoryMovieId = null;
 
-function showMessage(text,type='info',target='dashboard-message'){
-const box=$(target);
-box.textContent=text;
-box.className='message '+type;
-box.style.display='block';
+function showMessage(text, type='info', target='dashboard-message') {
+    const box = $(target);
+    if (!box) return;
+    box.textContent = text;
+    box.className = 'message ' + type;
+    box.style.display = 'block';
 }
 
-function hideMessage(target){
-$(target).style.display='none';
+function hideMessage(target) {
+    const box = $(target);
+    if (box) box.style.display = 'none';
 }
 
-function escapeHTML(value=''){
-return String(value).replace(/[&<>"']/g,char=>({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#039;'
-})[char]);
+function escapeHTML(value='') {
+    return String(value).replace(/[&<>"']/g, char => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#039;'
+    })[char]);
 }
 
-function showLogin(){
-$('login-section').style.display='flex';
-$('dashboard').style.display='none';
-$('logout-button').hidden=true;
+function showLogin() {
+    $('login-section').style.display = 'flex';
+    $('dashboard').style.display = 'none';
+    $('logout-button').hidden = true;
 }
 
-async function verifyAdmin(){
-const {data:{session},error}=await db.auth.getSession();
+async function verifyAdmin() {
+    const {data:{session}, error} = await db.auth.getSession();
 
-if(error||!session){
-showLogin();
-return;
+    if (error || !session) {
+        showLogin();
+        return;
+    }
+
+    const {data, error:adminError} = await db.rpc('is_admin');
+
+    if (adminError || data !== true) {
+        await db.auth.signOut();
+        showLogin();
+        showMessage(
+            'This account is not authorized as an administrator.',
+            'error',
+            'login-message'
+        );
+        return;
+    }
+
+    $('login-section').style.display = 'none';
+    $('dashboard').style.display = 'block';
+    $('logout-button').hidden = false;
+    $('admin-email').textContent = session.user.email || '';
+
+    await loadMovies();
 }
 
-const {data,error:adminError}=await db.rpc('is_admin');
+$('login-form').addEventListener('submit', async event => {
+    event.preventDefault();
 
-if(adminError||data!==true){
-await db.auth.signOut();
-showLogin();
-showMessage(
-'This account is not authorized as an administrator.',
-'error',
-'login-message'
-);
-return;
-}
+    const button = $('login-button');
+    button.disabled = true;
+    button.textContent = 'Signing in...';
 
-$('login-section').style.display='none';
-$('dashboard').style.display='block';
-$('logout-button').hidden=false;
-$('admin-email').textContent=session.user.email;
+    const {error} = await db.auth.signInWithPassword({
+        email: $('login-email').value.trim(),
+        password: $('login-password').value
+    });
 
-await loadMovies();
-}
+    button.disabled = false;
+    button.textContent = 'Sign In';
 
-$('login-form').addEventListener('submit',async event=>{
-event.preventDefault();
+    if (error) {
+        showMessage(error.message, 'error', 'login-message');
+        return;
+    }
 
-const button=$('login-button');
-button.disabled=true;
-button.textContent='Signing in...';
-
-const {error}=await db.auth.signInWithPassword({
-email:$('login-email').value.trim(),
-password:$('login-password').value
+    await verifyAdmin();
 });
 
-button.disabled=false;
-button.textContent='Sign In';
-
-if(error){
-showMessage(error.message,'error','login-message');
-return;
-}
-
-await verifyAdmin();
+$('logout-button').addEventListener('click', async () => {
+    await db.auth.signOut();
+    showLogin();
+    showMessage('You have signed out successfully.', 'success', 'login-message');
 });
 
-$('logout-button').addEventListener('click',async()=>{
-await db.auth.signOut();
-showLogin();
-showMessage(
-'You have signed out successfully.',
-'success',
-'login-message'
-);
+// LOAD MOVIES AND STORIES
+async function loadMovies() {
+    $('movie-list').innerHTML = '<p class="loading">Loading movies...</p>';
+
+    const {data, error} = await db.from('movies')
+        .select('*')
+        .order('created_at', {ascending:false});
+
+    if (error) {
+        $('movie-list').innerHTML = '';
+        showMessage('Could not load movies: ' + error.message, 'error');
+        return;
+    }
+
+    currentMovies = data || [];
+
+    await loadStories();
+
+    $('total-movies').textContent = currentMovies.length;
+    $('published-movies').textContent =
+        currentMovies.filter(movie => movie.published).length;
+
+    renderMovies();
+}
+
+async function loadStories() {
+    const {data, error} = await db.from('movie_stories')
+        .select('*');
+
+    if (error) {
+        showMessage(
+            'Movies loaded, but AI stories could not be loaded: ' + error.message,
+            'error'
+        );
+        currentStories = [];
+        $('total-stories').textContent = '0';
+        return;
+    }
+
+    currentStories = data || [];
+
+    $('total-stories').textContent =
+        currentStories.filter(story => story.status === 'published').length;
+}
+
+// MOVIE LIST
+function renderMovies() {
+    const search = $('movie-search').value.toLowerCase();
+
+    const filtered = currentMovies.filter(movie =>
+        (movie.title || '').toLowerCase().includes(search) ||
+        (movie.category || '').toLowerCase().includes(search)
+    );
+
+    if (!filtered.length) {
+        $('movie-list').innerHTML =
+            '<div class="empty">No movies found.</div>';
+        return;
+    }
+
+    $('movie-list').innerHTML = filtered.map(movie => {
+        const story = currentStories.find(
+            item => String(item.movie_id) === String(movie.id)
+        );
+
+        return `
+        <article class="movie-card">
+            <div class="poster">
+                ${movie.poster_url
+                    ? `<img src="${escapeHTML(movie.poster_url)}" alt="${escapeHTML(movie.title)}">`
+                    : '<div class="no-poster">NO POSTER</div>'}
+            </div>
+
+            <div class="movie-info">
+                <span class="category">${escapeHTML(movie.category)}</span>
+                <h3>${escapeHTML(movie.title)}</h3>
+
+                <p>${escapeHTML(movie.description || 'No description provided.')}</p>
+
+                <div class="movie-status">
+                    <span class="${movie.published ? 'published' : 'draft'}">
+                        ${movie.published ? 'Published' : 'Unpublished'}
+                    </span>
+
+                    ${movie.featured ? '<span class="featured">Featured</span>' : ''}
+
+                    ${story
+                        ? `<span class="story-ready">AI Story: ${escapeHTML(story.status)}</span>`
+                        : '<span class="story-missing">No AI Story</span>'}
+                </div>
+
+                <div class="actions">
+                    <button class="edit-btn" data-edit="${movie.id}">Edit</button>
+
+                    <button class="toggle-btn" data-toggle="${movie.id}">
+                        ${movie.published ? 'Unpublish' : 'Publish'}
+                    </button>
+
+                    <button class="ai-btn" data-generate="${movie.id}">
+                        Generate AI Story
+                    </button>
+
+                    ${story
+                        ? `<button class="story-btn" data-story="${movie.id}">View / Edit Story</button>`
+                        : ''}
+
+                    <button class="delete-btn" data-delete="${movie.id}">Delete</button>
+                </div>
+            </div>
+        </article>`;
+    }).join('');
+}
+
+// MOVIE FORM
+function resetForm() {
+    $('movie-form').reset();
+    $('editing-id').value = '';
+    $('poster-preview').innerHTML = '';
+    $('form-heading').textContent = 'Add New Movie';
+    $('save-button').textContent = 'Save Movie';
+
+    editingMovieId = null;
+    existingPoster = '';
+}
+
+function editMovie(id) {
+    const movie = currentMovies.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!movie) return;
+
+    editingMovieId = movie.id;
+    existingPoster = movie.poster_url || '';
+
+    $('editing-id').value = movie.id;
+    $('title').value = movie.title || '';
+    $('description').value = movie.description || '';
+    $('category').value = movie.category || 'Nollywood';
+    $('trailer-url').value = movie.trailer_url || '';
+    $('movie-url').value = movie.movie_url || '';
+    $('featured').checked = !!movie.featured;
+    $('published').checked = !!movie.published;
+
+    $('form-heading').textContent = 'Edit Movie';
+    $('save-button').textContent = 'Update Movie';
+
+    $('poster-preview').innerHTML = existingPoster
+        ? `<img src="${escapeHTML(existingPoster)}" alt="Current poster">`
+        : '';
+
+    $('movie-form').scrollIntoView({behavior:'smooth'});
+}
+
+async function uploadPoster(file) {
+    if (!file) return existingPoster;
+
+    if (!file.type.startsWith('image/')) {
+        throw new Error('Select a valid image.');
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        throw new Error('Poster must be smaller than 10MB.');
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+    const path = 'posters/' + crypto.randomUUID() + '-' + safeName;
+
+    const {error} = await db.storage.from('movie-posters')
+        .upload(path, file, {
+            cacheControl:'3600',
+            upsert:false
+        });
+
+    if (error) throw error;
+
+    const {data} = db.storage.from('movie-posters').getPublicUrl(path);
+
+    return data.publicUrl;
+}
+
+$('movie-form').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const title = $('title').value.trim();
+    const file = $('poster').files[0];
+    const wasEditing = !!editingMovieId;
+
+    if (!title) {
+        showMessage('Please enter the movie title.', 'error');
+        return;
+    }
+
+    if (!wasEditing && !file) {
+        showMessage('Please upload a movie poster.', 'error');
+        return;
+    }
+
+    const button = $('save-button');
+    button.disabled = true;
+    button.textContent = 'Saving...';
+
+    try {
+        const posterUrl = await uploadPoster(file);
+
+        const movieData = {
+            title,
+            description:$('description').value.trim(),
+            category:$('category').value,
+            poster_url:posterUrl,
+            trailer_url:$('trailer-url').value.trim(),
+            movie_url:$('movie-url').value.trim(),
+            featured:$('featured').checked,
+            published:$('published').checked,
+            updated_at:new Date().toISOString()
+        };
+
+        let result;
+
+        if (wasEditing) {
+            result = await db.from('movies')
+                .update(movieData)
+                .eq('id', editingMovieId);
+        } else {
+            result = await db.from('movies').insert(movieData);
+        }
+
+        if (result.error) throw result.error;
+
+        showMessage(
+            wasEditing ? 'Movie updated successfully!' : 'Movie added successfully!',
+            'success'
+        );
+
+        resetForm();
+        await loadMovies();
+
+    } catch (error) {
+        showMessage('Error: ' + error.message, 'error');
+    } finally {
+        button.disabled = false;
+        button.textContent = editingMovieId ? 'Update Movie' : 'Save Movie';
+    }
 });
 
-async function loadMovies(){
-$('movie-list').innerHTML='<p class="loading">Loading movies...</p>';
+$('poster').addEventListener('change', event => {
+    const file = event.target.files[0];
+    if (!file) return;
 
-const {data,error}=await db.from('movies')
-.select('*')
-.order('created_at',{ascending:false});
+    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
+        showMessage('Choose an image smaller than 10MB.', 'error');
+        event.target.value = '';
+        return;
+    }
 
-if(error){
-$('movie-list').innerHTML='';
-showMessage('Could not load movies: '+error.message,'error');
-return;
-}
+    const reader = new FileReader();
 
-currentMovies=data||[];
+    reader.onload = () => {
+        $('poster-preview').innerHTML =
+            `<img src="${reader.result}" alt="Poster preview">`;
+    };
 
-const {data:stories,error:storyError}=await db
-.from('movie_stories')
-.select('*');
-
-if(storyError){
-currentStories=[];
-showMessage(
-'Movies loaded, but stories could not be loaded: '+storyError.message,
-'error'
-);
-}else{
-currentStories=stories||[];
-}
-
-$('total-movies').textContent=currentMovies.length;
-$('published-movies').textContent=currentMovies.filter(m=>m.published).length;
-$('draft-movies').textContent=currentMovies.filter(m=>!m.published).length;
-
-renderMovies();
-}
-
-function getMovieStory(movieId){
-return currentStories.find(
-story=>String(story.movie_id)===String(movieId)
-);
-}
-
-function renderMovies(){
-const search=$('movie-search').value.toLowerCase();
-
-const filtered=currentMovies.filter(movie=>
-(movie.title||'').toLowerCase().includes(search)||
-(movie.category||'').toLowerCase().includes(search)
-);
-
-if(!filtered.length){
-$('movie-list').innerHTML='<div class="empty">No movies found.</div>';
-return;
-}
-
-$('movie-list').innerHTML=filtered.map(movie=>{
-const story=getMovieStory(movie.id);
-
-return `
-<article class="movie-card">
-<div class="poster">
-${movie.poster_url
-?`<img src="${escapeHTML(movie.poster_url)}" alt="${escapeHTML(movie.title)}">`
-:'<div class="no-poster">NO POSTER</div>'}
-</div>
-
-<div class="movie-info">
-<span class="category">${escapeHTML(movie.category)}</span>
-<h3>${escapeHTML(movie.title)}</h3>
-<p>${escapeHTML(movie.description||'No description provided.')}</p>
-
-<div class="movie-status">
-<span class="${movie.published?'published':'draft'}">
-${movie.published?'Published':'Unpublished'}
-</span>
-${movie.featured?'<span class="featured">Featured</span>':''}
-</div>
-
-<div class="story-status">
-${story
-?`AI STORY: <strong>${story.status==='published'?'PUBLISHED':'DRAFT'}</strong>`
-:'AI STORY: <strong>NOT CREATED</strong>'}
-</div>
-
-<div class="actions">
-<button class="edit-btn" data-edit="${movie.id}">Edit Movie</button>
-
-<button class="ai-btn" data-generate="${movie.id}">
-${story?'Regenerate AI Story':'Generate AI Story'}
-</button>
-
-${story?`
-<button class="story-btn" data-story="${movie.id}">
-View / Edit Story
-</button>`:''}
-
-<button class="toggle-btn" data-toggle="${movie.id}">
-${movie.published?'Unpublish':'Publish'}
-</button>
-
-<button class="delete-btn" data-delete="${movie.id}">Delete</button>
-</div>
-</div>
-</article>`;
-}).join('');
-}
-
-function resetForm(){
-$('movie-form').reset();
-$('editing-id').value='';
-$('poster-preview').innerHTML='';
-$('form-heading').textContent='Add New Movie';
-$('save-button').textContent='Save Movie';
-editingMovieId=null;
-existingPoster='';
-}
-
-function editMovie(id){
-const movie=currentMovies.find(m=>String(m.id)===String(id));
-if(!movie)return;
-
-editingMovieId=movie.id;
-existingPoster=movie.poster_url||'';
-
-$('editing-id').value=movie.id;
-$('title').value=movie.title||'';
-$('description').value=movie.description||'';
-$('category').value=movie.category||'Nollywood';
-$('trailer-url').value=movie.trailer_url||'';
-$('movie-url').value=movie.movie_url||'';
-$('featured').checked=!!movie.featured;
-$('published').checked=!!movie.published;
-
-$('form-heading').textContent='Edit Movie';
-$('save-button').textContent='Update Movie';
-
-$('poster-preview').innerHTML=existingPoster
-?`<img src="${escapeHTML(existingPoster)}" alt="Current poster">`
-:'';
-
-$('movie-form').scrollIntoView({behavior:'smooth'});
-}
-
-async function uploadPoster(file){
-if(!file)return existingPoster;
-
-if(!file.type.startsWith('image/')){
-throw new Error('Select a valid image.');
-}
-
-if(file.size>10*1024*1024){
-throw new Error('Poster must be smaller than 10MB.');
-}
-
-const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
-const path='posters/'+crypto.randomUUID()+'-'+safeName;
-
-const {error}=await db.storage.from('movie-posters')
-.upload(path,file,{cacheControl:'3600',upsert:false});
-
-if(error)throw error;
-
-const {data}=db.storage.from('movie-posters').getPublicUrl(path);
-return data.publicUrl;
-}
-
-$('movie-form').addEventListener('submit',async event=>{
-event.preventDefault();
-
-const title=$('title').value.trim();
-const file=$('poster').files[0];
-const isEditing=!!editingMovieId;
-
-if(!title){
-showMessage('Please enter the movie title.','error');
-return;
-}
-
-if(!isEditing&&!file){
-showMessage('Please upload a movie poster.','error');
-return;
-}
-
-const button=$('save-button');
-button.disabled=true;
-button.textContent='Saving...';
-
-try{
-const posterUrl=await uploadPoster(file);
-
-const movieData={
-title,
-description:$('description').value.trim(),
-category:$('category').value,
-poster_url:posterUrl,
-trailer_url:$('trailer-url').value.trim(),
-movie_url:$('movie-url').value.trim(),
-featured:$('featured').checked,
-published:$('published').checked,
-updated_at:new Date().toISOString()
-};
-
-let result;
-
-if(isEditing){
-result=await db.from('movies')
-.update(movieData)
-.eq('id',editingMovieId);
-}else{
-result=await db.from('movies').insert(movieData);
-}
-
-if(result.error)throw result.error;
-
-showMessage(
-isEditing?'Movie updated successfully!':'Movie added successfully!',
-'success'
-);
-
-resetForm();
-await loadMovies();
-
-}catch(error){
-showMessage('Error: '+error.message,'error');
-}finally{
-button.disabled=false;
-button.textContent='Save Movie';
-}
+    reader.readAsDataURL(file);
 });
 
-$('poster').addEventListener('change',event=>{
-const file=event.target.files[0];
-if(!file)return;
+$('cancel-edit').addEventListener('click', resetForm);
+$('movie-search').addEventListener('input', renderMovies);
 
-if(!file.type.startsWith('image/')||file.size>10*1024*1024){
-showMessage('Choose an image smaller than 10MB.','error');
-event.target.value='';
-return;
+// AI STORY GENERATOR
+async function generateStory(movieId) {
+    const movie = currentMovies.find(
+        item => String(item.id) === String(movieId)
+    );
+
+    if (!movie) return;
+
+    if (!movie.description || !movie.description.trim()) {
+        showMessage(
+            'Please add a movie description before generating an AI story.',
+            'error'
+        );
+        editMovie(movie.id);
+        return;
+    }
+
+    const button = document.querySelector(
+        `[data-generate="${CSS.escape(String(movie.id))}"]`
+    );
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = 'AI is writing...';
+    }
+
+    showMessage(
+        'AI is creating a story for "' + movie.title + '". Please wait...',
+        'info'
+    );
+
+    try {
+        const {data, error} = await db.functions.invoke(
+            'generate-movie-story',
+            {
+                body: {
+                    movie_id: movie.id
+                }
+            }
+        );
+
+        if (error) {
+            let detail = error.message || 'Edge Function request failed.';
+
+            if (error.context && typeof error.context.json === 'function') {
+                try {
+                    const responseBody = await error.context.json();
+                    if (responseBody.error) detail = responseBody.error;
+                } catch (_) {}
+            }
+
+            throw new Error(detail);
+        }
+
+        if (!data || !data.success || !data.story) {
+            throw new Error(data?.error || 'AI did not return a saved story.');
+        }
+
+        await loadStories();
+
+        openStoryEditor(movie.id, data.story);
+
+        showMessage(
+            'AI story generated successfully. Review it before publishing.',
+            'success'
+        );
+
+    } catch (error) {
+        console.error('AI Story Error:', error);
+
+        showMessage(
+            'AI Story Error: ' + error.message +
+            '\n\nCheck Edge Function deployment, authentication and logs.',
+            'error'
+        );
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = 'Generate AI Story';
+        }
+    }
 }
 
-const reader=new FileReader();
+// OPEN STORY EDITOR
+function openStoryEditor(movieId, story = null) {
+    const movie = currentMovies.find(
+        item => String(item.id) === String(movieId)
+    );
 
-reader.onload=()=>{
-$('poster-preview').innerHTML=
-`<img src="${reader.result}" alt="Poster preview">`;
-};
+    if (!movie) return;
 
-reader.readAsDataURL(file);
+    const existing = story || currentStories.find(
+        item => String(item.movie_id) === String(movieId)
+    );
+
+    activeStoryMovieId = movie.id;
+
+    $('story-movie-id').value = movie.id;
+    $('story-movie-name').textContent = 'Movie: ' + movie.title;
+
+    $('story-title').value = existing?.title || '';
+    $('story-introduction').value = existing?.introduction || '';
+    $('story-content').value = existing?.story_content || '';
+    $('story-status').value = existing?.status || 'draft';
+
+    hideMessage('story-message');
+
+    $('story-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeStoryEditor() {
+    $('story-modal').classList.remove('open');
+    document.body.style.overflow = '';
+    activeStoryMovieId = null;
+}
+
+$('close-story').addEventListener('click', closeStoryEditor);
+
+$('story-modal').addEventListener('click', event => {
+    if (event.target === $('story-modal')) {
+        closeStoryEditor();
+    }
 });
 
-$('cancel-edit').addEventListener('click',resetForm);
-$('movie-search').addEventListener('input',renderMovies);
+// SAVE STORY
+$('story-form').addEventListener('submit', async event => {
+    event.preventDefault();
 
-// GENERATE AI STORY
-async function generateStory(movieId,button){
-const movie=currentMovies.find(m=>String(m.id)===String(movieId));
-if(!movie)return;
+    const movieId = $('story-movie-id').value;
 
-if(!confirm(
-`Generate an AI story for "${movie.title}"?\n\nThis will replace the existing story if one already exists.`
-))return;
+    const title = $('story-title').value.trim();
+    const introduction = $('story-introduction').value.trim();
+    const storyContent = $('story-content').value.trim();
+    const status = $('story-status').value;
 
-const originalText=button.textContent;
-button.disabled=true;
-button.textContent='Generating AI Story...';
+    if (!title || !introduction || !storyContent) {
+        showMessage(
+            'Complete all story fields before saving.',
+            'error',
+            'story-message'
+        );
+        return;
+    }
 
-showMessage(
-'AI is preparing the movie story. Please wait...',
-'info'
-);
+    const button = $('save-story-button');
+    button.disabled = true;
+    button.textContent = 'Saving Story...';
 
-try{
-const {data,error}=await db.functions.invoke(
-'generate-movie-story',
-{
-body:{movie_id:movie.id}
-}
-);
+    try {
+        const storyData = {
+            movie_id:movieId,
+            title,
+            introduction,
+            story_content:storyContent,
+            status,
+            updated_at:new Date().toISOString()
+        };
 
-if(error){
-let detail=error.message;
+        const {error} = await db.from('movie_stories')
+            .upsert(storyData, {
+                onConflict:'movie_id'
+            });
 
-try{
-const response=error.context;
-if(response&&typeof response.json==='function'){
-const body=await response.json();
-if(body.error)detail=body.error;
-}
-}catch{}
+        if (error) throw error;
 
-throw new Error(detail);
-}
+        showMessage(
+            'Story saved successfully as ' + status + '.',
+            'success',
+            'story-message'
+        );
 
-if(!data||!data.success){
-throw new Error(data?.error||'AI story generation failed.');
-}
+        await loadStories();
 
-showMessage(
-'AI story generated successfully. You can now review and edit it.',
-'success'
-);
+        setTimeout(() => {
+            closeStoryEditor();
+            renderMovies();
+            showMessage('AI Movie Story saved successfully.', 'success');
+        }, 800);
 
-await loadMovies();
-
-openStoryEditor(movie.id);
-
-}catch(error){
-showMessage('AI Story Error: '+error.message,'error');
-}finally{
-button.disabled=false;
-button.textContent=originalText;
-}
-}
-
-// STORY EDITOR
-function openStoryEditor(movieId){
-const movie=currentMovies.find(m=>String(m.id)===String(movieId));
-const story=getMovieStory(movieId);
-
-if(!movie)return;
-
-$('story-id').value=story?.id||'';
-$('story-movie-id').value=movie.id;
-$('story-title').value=story?.title||'';
-$('story-introduction').value=story?.introduction||'';
-$('story-content').value=story?.story_content||'';
-$('story-status').value=story?.status||'draft';
-
-hideMessage('story-message');
-
-$('story-modal').classList.add('open');
-document.body.style.overflow='hidden';
-}
-
-function closeStoryEditor(){
-$('story-modal').classList.remove('open');
-document.body.style.overflow='';
-}
-
-$('close-story').addEventListener('click',closeStoryEditor);
-$('close-story-bottom').addEventListener('click',closeStoryEditor);
-
-$('story-modal').addEventListener('click',event=>{
-if(event.target===$('story-modal')){
-closeStoryEditor();
-}
+    } catch (error) {
+        showMessage(
+            'Could not save story: ' + error.message,
+            'error',
+            'story-message'
+        );
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Save Story';
+    }
 });
 
-async function saveStory(){
-const storyId=$('story-id').value;
-const movieId=$('story-movie-id').value;
-const title=$('story-title').value.trim();
-const introduction=$('story-introduction').value.trim();
-const storyContent=$('story-content').value.trim();
-const status=$('story-status').value;
+// REGENERATE STORY
+$('regenerate-story').addEventListener('click', async () => {
+    if (!activeStoryMovieId) return;
 
-if(!title||!storyContent){
-showMessage(
-'Story headline and story content are required.',
-'error',
-'story-message'
-);
-return;
-}
+    const movie = currentMovies.find(
+        item => String(item.id) === String(activeStoryMovieId)
+    );
 
-const button=$('save-story');
-button.disabled=true;
-button.textContent='Saving Story...';
+    if (!movie) return;
 
-try{
-const storyData={
-movie_id:Number(movieId),
-title,
-introduction,
-story_content:storyContent,
-status,
-updated_at:new Date().toISOString()
-};
+    const confirmed = confirm(
+        'Generate a new AI story for this movie? The current saved story will be replaced if the new generation succeeds.'
+    );
 
-let result;
+    if (!confirmed) return;
 
-if(storyId){
-result=await db.from('movie_stories')
-.update(storyData)
-.eq('id',storyId);
-}else{
-result=await db.from('movie_stories')
-.insert(storyData);
-}
-
-if(result.error)throw result.error;
-
-showMessage(
-status==='published'
-?'Story saved and published successfully!'
-:'Story saved as draft successfully!',
-'success'
-,'story-message');
-
-await loadMovies();
-
-setTimeout(closeStoryEditor,900);
-
-}catch(error){
-showMessage(
-'Could not save story: '+error.message,
-'error',
-'story-message'
-);
-}finally{
-button.disabled=false;
-button.textContent='Save Story';
-}
-}
-
-$('save-story').addEventListener('click',saveStory);
+    closeStoryEditor();
+    await generateStory(movie.id);
+});
 
 // MOVIE ACTIONS
-$('movie-list').addEventListener('click',async event=>{
-const edit=event.target.closest('[data-edit]');
-const toggle=event.target.closest('[data-toggle]');
-const remove=event.target.closest('[data-delete]');
-const generate=event.target.closest('[data-generate]');
-const storyButton=event.target.closest('[data-story]');
+$('movie-list').addEventListener('click', async event => {
+    const edit = event.target.closest('[data-edit]');
+    const toggle = event.target.closest('[data-toggle]');
+    const remove = event.target.closest('[data-delete]');
+    const generate = event.target.closest('[data-generate]');
+    const storyButton = event.target.closest('[data-story]');
 
-if(edit){
-editMovie(edit.dataset.edit);
-return;
-}
+    if (edit) {
+        editMovie(edit.dataset.edit);
+        return;
+    }
 
-if(storyButton){
-openStoryEditor(storyButton.dataset.story);
-return;
-}
+    if (generate) {
+        await generateStory(generate.dataset.generate);
+        return;
+    }
 
-if(generate){
-await generateStory(generate.dataset.generate,generate);
-return;
-}
+    if (storyButton) {
+        openStoryEditor(storyButton.dataset.story);
+        return;
+    }
 
-if(toggle){
-const movie=currentMovies.find(
-m=>String(m.id)===String(toggle.dataset.toggle)
-);
+    if (toggle) {
+        const movie = currentMovies.find(
+            item => String(item.id) === String(toggle.dataset.toggle)
+        );
 
-if(!movie)return;
+        if (!movie) return;
 
-toggle.disabled=true;
+        const {error} = await db.from('movies')
+            .update({
+                published:!movie.published,
+                updated_at:new Date().toISOString()
+            })
+            .eq('id', movie.id);
 
-const {error}=await db.from('movies')
-.update({
-published:!movie.published,
-updated_at:new Date().toISOString()
-})
-.eq('id',movie.id);
+        if (error) {
+            showMessage(error.message, 'error');
+            return;
+        }
 
-if(error){
-showMessage(error.message,'error');
-toggle.disabled=false;
-return;
-}
+        showMessage('Movie status updated.', 'success');
+        await loadMovies();
+        return;
+    }
 
-showMessage('Movie status updated.','success');
-await loadMovies();
-return;
-}
+    if (remove) {
+        const movie = currentMovies.find(
+            item => String(item.id) === String(remove.dataset.delete)
+        );
 
-if(remove){
-const movie=currentMovies.find(
-m=>String(m.id)===String(remove.dataset.delete)
-);
+        if (!movie) return;
 
-if(!movie)return;
+        if (!confirm(`Are you sure you want to delete "${movie.title}"? Its associated AI story will also be deleted.`)) {
+            return;
+        }
 
-if(!confirm(
-`Are you sure you want to delete "${movie.title}"?`
-))return;
+        const {error} = await db.from('movies')
+            .delete()
+            .eq('id', movie.id);
 
-const {error}=await db.from('movies')
-.delete()
-.eq('id',movie.id);
+        if (error) {
+            showMessage(error.message, 'error');
+            return;
+        }
 
-if(error){
-showMessage(error.message,'error');
-return;
-}
-
-showMessage(
-'Movie deleted successfully. Its linked story will also be deleted.',
-'success'
-);
-
-await loadMovies();
-}
+        showMessage('Movie and associated story deleted successfully.', 'success');
+        await loadMovies();
+    }
 });
 
-// INITIALIZE
+// AUTH STATE
+db.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') {
+        showLogin();
+    }
+});
+
 verifyAdmin();
-
-db.auth.onAuthStateChange((event)=>{
-if(event==='SIGNED_OUT'){
-showLogin();
-}
-});
-
 </script>
+
 </body>
 </html>
