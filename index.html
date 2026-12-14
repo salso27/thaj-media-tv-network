@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d20">
-  <meta name="description" content="ThaJ_Media TV Network — Movies, series, entertainment and stories from around the world.">
+  <meta name="description" content="ThaJ_Media TV Network — Movies, series, entertainment and AI movie stories from around the world.">
   <title>ThaJ_Media TV Network | Entertainment Without Borders</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,14 +15,17 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 
+  <!-- PAGE LOADER -->
   <div class="page-loader" id="pageLoader">
     <div class="loader-logo">THAJ<span>_MEDIA</span></div>
     <div class="loader-line"><span></span></div>
     <small>ENTERTAINMENT WITHOUT BORDERS</small>
   </div>
 
+  <!-- HEADER -->
   <header class="site-header" id="siteHeader">
     <a href="#home" class="brand">
       <img src="assets/logo.webp" alt="ThaJ Media Logo">
@@ -36,6 +40,7 @@
       <a href="#home">Home</a>
       <a href="#movies">Movies</a>
       <a href="#categories">Categories</a>
+      <a href="#aiStories">AI Stories</a>
       <a href="#news">Entertainment</a>
       <a href="#founder">Founder</a>
       <a href="#watchlist">My Watchlist</a>
@@ -44,6 +49,7 @@
   </header>
 
   <main>
+
     <!-- HERO -->
     <section class="hero" id="home">
       <div class="hero-orb orb-one"></div>
@@ -51,9 +57,18 @@
       <div class="hero-grid"></div>
 
       <div class="hero-content reveal">
-        <div class="eyebrow"><span class="live-dot"></span> YOUR GLOBAL ENTERTAINMENT DESTINATION</div>
+        <div class="eyebrow">
+          <span class="live-dot"></span>
+          YOUR GLOBAL ENTERTAINMENT DESTINATION
+        </div>
+
         <h1>Stories have<br>no <span class="gradient-text">borders.</span></h1>
-        <p>Discover Nollywood, Korean dramas, international movies and entertainment stories — all in one digital destination.</p>
+
+        <p>
+          Discover Nollywood, Korean dramas, international movies
+          and entertainment stories — all in one digital destination.
+        </p>
+
         <div class="hero-actions">
           <a href="#movies" class="btn-primary">Explore Movies <span>↗</span></a>
           <a href="#about" class="btn-outline">Discover ThaJ_Media</a>
@@ -61,36 +76,61 @@
       </div>
 
       <div class="hero-bottom">
-        <div class="hero-scroll"><span class="scroll-line"></span> SCROLL TO EXPLORE</div>
+        <div class="hero-scroll">
+          <span class="scroll-line"></span>
+          SCROLL TO EXPLORE
+        </div>
+
         <div class="live-time">
           <span class="time-label">LOCAL TIME · TANZANIA</span>
           <strong id="heroClock">--:--:--</strong>
           <span id="heroDate">Loading date...</span>
         </div>
       </div>
+
       <div class="hero-index">01 / 05</div>
     </section>
 
     <!-- TICKER -->
     <section class="ticker-section" aria-label="Entertainment categories">
       <div class="ticker-track">
-        <span>NOLLYWOOD</span><i>✦</i><span>KOREAN DRAMA</span><i>✦</i>
-        <span>HOLLYWOOD</span><i>✦</i><span>GLOBAL CINEMA</span><i>✦</i>
-        <span>ENTERTAINMENT</span><i>✦</i><span>AFRICAN STORIES</span><i>✦</i>
-        <span>NOLLYWOOD</span><i>✦</i><span>KOREAN DRAMA</span><i>✦</i>
-        <span>HOLLYWOOD</span><i>✦</i><span>GLOBAL CINEMA</span><i>✦</i>
+        <span>NOLLYWOOD</span><i>✦</i>
+        <span>KOREAN DRAMA</span><i>✦</i>
+        <span>HOLLYWOOD</span><i>✦</i>
+        <span>GLOBAL CINEMA</span><i>✦</i>
+        <span>ENTERTAINMENT</span><i>✦</i>
+        <span>AFRICAN STORIES</span><i>✦</i>
+        <span>NOLLYWOOD</span><i>✦</i>
+        <span>KOREAN DRAMA</span><i>✦</i>
+        <span>HOLLYWOOD</span><i>✦</i>
+        <span>GLOBAL CINEMA</span><i>✦</i>
       </div>
     </section>
 
     <!-- ABOUT -->
     <section class="intro-section section-pad" id="about">
       <div class="section-kicker reveal">01 — ABOUT THE NETWORK</div>
+
       <div class="intro-layout">
-        <h2 class="reveal">Entertainment<br>moves <span class="gradient-text">the world.</span></h2>
+        <h2 class="reveal">
+          Entertainment<br>moves <span class="gradient-text">the world.</span>
+        </h2>
+
         <div class="intro-copy reveal">
-          <p>ThaJ_Media TV Network is a digital entertainment platform created to connect audiences with movies, series, culture and stories from different parts of the world.</p>
-          <p>From African cinema to Korean storytelling and international productions, we bring entertainment closer to you.</p>
-          <a href="#categories" class="text-link">Explore our world <span>→</span></a>
+          <p>
+            ThaJ_Media TV Network is a digital entertainment platform
+            created to connect audiences with movies, series, culture
+            and stories from different parts of the world.
+          </p>
+
+          <p>
+            From African cinema to Korean storytelling and international
+            productions, we bring entertainment closer to you.
+          </p>
+
+          <a href="#categories" class="text-link">
+            Explore our world <span>→</span>
+          </a>
         </div>
       </div>
     </section>
@@ -102,25 +142,48 @@
           <div class="section-kicker">02 — EXPLORE THE WORLD</div>
           <h2>Choose your <span class="gradient-text">story.</span></h2>
         </div>
-        <p>Different cultures. Different stories.<br>One entertainment destination.</p>
+
+        <p>
+          Different cultures. Different stories.<br>
+          One entertainment destination.
+        </p>
       </div>
 
       <div class="category-grid">
         <button class="category-card category-nollywood reveal" data-category-link="nollywood">
           <span class="category-number">01</span>
-          <span><small>AFRICAN CINEMA</small><strong>Nollywood</strong><em>Explore stories →</em></span>
+          <span>
+            <small>AFRICAN CINEMA</small>
+            <strong>Nollywood</strong>
+            <em>Explore stories →</em>
+          </span>
         </button>
+
         <button class="category-card category-korean reveal" data-category-link="korean">
           <span class="category-number">02</span>
-          <span><small>ASIAN ENTERTAINMENT</small><strong>Korean</strong><em>Explore dramas →</em></span>
+          <span>
+            <small>ASIAN ENTERTAINMENT</small>
+            <strong>Korean</strong>
+            <em>Explore dramas →</em>
+          </span>
         </button>
+
         <button class="category-card category-international reveal" data-category-link="international">
           <span class="category-number">03</span>
-          <span><small>WORLD CINEMA</small><strong>International</strong><em>Explore movies →</em></span>
+          <span>
+            <small>WORLD CINEMA</small>
+            <strong>International</strong>
+            <em>Explore movies →</em>
+          </span>
         </button>
+
         <button class="category-card category-series reveal" data-category-link="series">
           <span class="category-number">04</span>
-          <span><small>LONG-FORM STORIES</small><strong>Series</strong><em>Explore series →</em></span>
+          <span>
+            <small>LONG-FORM STORIES</small>
+            <strong>Series</strong>
+            <em>Explore series →</em>
+          </span>
         </button>
       </div>
     </section>
@@ -130,9 +193,13 @@
       <div class="section-heading reveal">
         <div>
           <div class="section-kicker">03 — EDITOR'S SPOTLIGHT</div>
-          <h2>Featured <span class="gradient-text">story.</span></h2>
+          <h2>Featured <span class="gradient-text">movie.</span></h2>
         </div>
-        <p>A closer look at a selected<br>ThaJ_Media title.</p>
+
+        <p>
+          A closer look at a selected<br>
+          ThaJ_Media title.
+        </p>
       </div>
 
       <div id="featuredMovie" class="featured-placeholder">
@@ -148,9 +215,13 @@
       <div class="section-heading reveal">
         <div>
           <div class="section-kicker">04 — THE SCREEN</div>
-          <h2>Discover <span class="gradient-text">stories.</span></h2>
+          <h2>Discover <span class="gradient-text">movies.</span></h2>
         </div>
-        <p>Find your next favourite movie<br>or series.</p>
+
+        <p>
+          Find your next favourite movie<br>
+          or series.
+        </p>
       </div>
 
       <div class="movie-tools reveal">
@@ -173,22 +244,27 @@
       </div>
 
       <div class="movie-grid" id="movieGrid"></div>
-      <p class="no-results" id="noResults" hidden>No matching titles found. Try another search.</p>
+
+      <p class="no-results" id="noResults" hidden>
+        No matching titles found. Try another search.
+      </p>
     </section>
 
-    <!-- TRENDING -->
+    <!-- SELECTED MOVIES -->
     <section class="movie-row-section section-pad" id="trendingSection">
       <div class="row-heading reveal">
         <div>
           <div class="section-kicker">05 — SELECTED FOR YOU</div>
-          <h2>Trending <span class="gradient-text">now.</span></h2>
+          <h2>Selected <span class="gradient-text">movies.</span></h2>
           <p>Featured selections and recently added stories.</p>
         </div>
+
         <div class="row-controls">
           <button class="row-arrow" data-scroll-target="trendingRow" data-direction="-1" aria-label="Scroll left">←</button>
           <button class="row-arrow" data-scroll-target="trendingRow" data-direction="1" aria-label="Scroll right">→</button>
         </div>
       </div>
+
       <div class="horizontal-movie-row" id="trendingRow">
         <div class="row-empty">Your selected movies will appear here.</div>
       </div>
@@ -202,39 +278,84 @@
           <h2>New <span class="gradient-text">releases.</span></h2>
           <p>The latest published titles from ThaJ_Media.</p>
         </div>
+
         <div class="row-controls">
           <button class="row-arrow" data-scroll-target="newReleasesRow" data-direction="-1" aria-label="Scroll left">←</button>
           <button class="row-arrow" data-scroll-target="newReleasesRow" data-direction="1" aria-label="Scroll right">→</button>
         </div>
       </div>
+
       <div class="horizontal-movie-row" id="newReleasesRow">
         <div class="row-empty">New releases will appear here.</div>
       </div>
+    </section>
+
+    <!-- AI MOVIE STORIES -->
+    <section class="ai-stories-section section-pad" id="aiStories">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-kicker">07 — STORIES BEHIND THE SCREEN</div>
+          <h2>AI Movie <span class="gradient-text">Stories.</span></h2>
+        </div>
+
+        <p>
+          Discover the stories behind the movies,<br>
+          crafted from our movie library.
+        </p>
+      </div>
+
+      <div class="ai-stories-intro reveal">
+        <span class="ai-story-indicator"></span>
+        <p>Explore exclusive movie features and stories from ThaJ_Media.</p>
+      </div>
+
+      <div class="ai-stories-grid" id="aiStoriesGrid">
+        <div class="ai-stories-loading">Loading AI Movie Stories...</div>
+      </div>
+
+      <p class="ai-stories-empty" id="aiStoriesEmpty" hidden>
+        New movie stories will appear here soon.
+      </p>
     </section>
 
     <!-- WATCHLIST -->
     <section class="watchlist-section section-pad" id="watchlist">
       <div class="row-heading reveal">
         <div>
-          <div class="section-kicker">07 — YOUR PERSONAL COLLECTION</div>
+          <div class="section-kicker">08 — YOUR PERSONAL COLLECTION</div>
           <h2>My <span class="gradient-text">watchlist.</span></h2>
           <p>Keep the stories you want to watch later in one place.</p>
         </div>
       </div>
+
       <div class="horizontal-movie-row watchlist-row" id="watchlistRow">
-        <div class="row-empty">Your watchlist is empty. Save a movie to see it here.</div>
+        <div class="row-empty">
+          Your watchlist is empty. Save a movie to see it here.
+        </div>
       </div>
     </section>
 
     <!-- CULTURE -->
     <section class="culture-section">
       <div class="culture-glow"></div>
+
       <div class="culture-content reveal">
-        <div class="section-kicker">08 — BEYOND THE SCREEN</div>
-        <h2>More than movies.<br><span class="gradient-text">A world of culture.</span></h2>
-        <p>Entertainment news, celebrity stories, trending conversations and the people shaping the screen.</p>
-        <a href="#news" class="btn-primary">Explore Entertainment <span>↗</span></a>
+        <div class="section-kicker">09 — BEYOND THE SCREEN</div>
+        <h2>
+          More than movies.<br>
+          <span class="gradient-text">A world of culture.</span>
+        </h2>
+
+        <p>
+          Entertainment news, celebrity stories, trending conversations
+          and the people shaping the screen.
+        </p>
+
+        <a href="#news" class="btn-primary">
+          Explore Entertainment <span>↗</span>
+        </a>
       </div>
+
       <div class="culture-side reveal">
         <div class="culture-stat"><strong>01</strong><span>AFRICAN VOICES</span></div>
         <div class="culture-stat"><strong>02</strong><span>GLOBAL STORIES</span></div>
@@ -246,11 +367,16 @@
     <section class="news-section section-pad" id="news">
       <div class="section-heading reveal">
         <div>
-          <div class="section-kicker">09 — WHAT'S HAPPENING</div>
+          <div class="section-kicker">10 — WHAT'S HAPPENING</div>
           <h2>Entertainment <span class="gradient-text">updates.</span></h2>
         </div>
-        <p>News, trends and stories<br>from the entertainment world.</p>
+
+        <p>
+          News, trends and stories<br>
+          from the entertainment world.
+        </p>
       </div>
+
       <div class="news-empty reveal">
         <div class="news-symbol">✳</div>
         <h3>Stay connected to the story.</h3>
@@ -261,6 +387,7 @@
     <!-- FOUNDER -->
     <section class="founder-section" id="founder">
       <div class="founder-backdrop" id="founderBackdrop"></div>
+
       <div class="founder-inner">
         <div class="founder-topline">
           <span>THE PEOPLE BEHIND THE VISION</span>
@@ -269,8 +396,13 @@
 
         <div class="founder-visual" id="founderVisual">
           <div class="founder-image-wrap" id="founderImageWrap">
-            <img src="assets/ceo.jpg" alt="Frank Dilla John, Founder and CEO of ThaJ_Media" id="founderImage">
+            <img
+              src="assets/ceo.jpg"
+              alt="Frank Dilla John, Founder and CEO of ThaJ_Media"
+              id="founderImage"
+            >
           </div>
+
           <div class="founder-image-caption" id="founderCaption">
             <span>THE VISIONARY</span>
             <span>01 — FOUNDER PROFILE</span>
@@ -279,14 +411,37 @@
 
         <div class="founder-details" id="founderDetails">
           <div class="section-kicker">FOUNDER & CHIEF EXECUTIVE OFFICER</div>
+
           <h2>Frank <span class="gradient-text">Dilla John.</span></h2>
-          <p class="founder-role">Founder · Digital Media Entrepreneur · Technology Enthusiast</p>
-          <p class="founder-bio">Frank Dilla John is the founder of ThaJ_Media TV Network. With a background in Information and Communication Technology and an ongoing journey in law, he is passionate about bringing technology, media and storytelling together through digital innovation.</p>
+
+          <p class="founder-role">
+            Founder · Digital Media Entrepreneur · Technology Enthusiast
+          </p>
+
+          <p class="founder-bio">
+            Frank Dilla John is the founder of ThaJ_Media TV Network.
+            With a background in Information and Communication Technology
+            and an ongoing journey in law, he is passionate about bringing
+            technology, media and storytelling together through digital innovation.
+          </p>
+
           <div class="founder-education">
-            <div><small>EDUCATION</small><strong>Diploma in ICT</strong><span>African College of Education and Technology</span></div>
-            <div><small>CURRENT STUDIES</small><strong>Bachelor of Laws (LL.B)</strong><span>St. Augustine University of Tanzania</span></div>
+            <div>
+              <small>EDUCATION</small>
+              <strong>Diploma in ICT</strong>
+              <span>African College of Education and Technology</span>
+            </div>
+
+            <div>
+              <small>CURRENT STUDIES</small>
+              <strong>Bachelor of Laws (LL.B)</strong>
+              <span>St. Augustine University of Tanzania</span>
+            </div>
           </div>
-          <div class="founder-signature">Building stories. Connecting worlds.</div>
+
+          <div class="founder-signature">
+            Building stories. Connecting worlds.
+          </div>
         </div>
       </div>
     </section>
@@ -295,16 +450,34 @@
     <section class="request-section section-pad" id="request">
       <div class="request-panel reveal">
         <div class="section-kicker">YOUR SCREEN, YOUR CHOICE</div>
+
         <h2>Can't find your <span class="gradient-text">movie?</span></h2>
-        <p>Send us a movie or series request. Our team will receive your request directly on WhatsApp.</p>
-        <div class="request-price"><strong>TZS 1,000</strong><span>per movie request</span></div>
+
+        <p>
+          Send us a movie or series request. Our team will receive
+          your request directly on WhatsApp.
+        </p>
+
+        <div class="request-price">
+          <strong>TZS 1,000</strong>
+          <span>per movie request</span>
+        </div>
 
         <form id="requestForm">
           <div class="form-row">
-            <label>Your name<input type="text" id="requestName" placeholder="Enter your name" required></label>
-            <label>Movie / Series title<input type="text" id="requestTitle" placeholder="Enter movie title" required></label>
+            <label>
+              Your name
+              <input type="text" id="requestName" placeholder="Enter your name" required>
+            </label>
+
+            <label>
+              Movie / Series title
+              <input type="text" id="requestTitle" placeholder="Enter movie title" required>
+            </label>
           </div>
-          <label>Category
+
+          <label>
+            Category
             <select id="requestCategory" required>
               <option value="">Select category</option>
               <option>Nollywood</option>
@@ -314,24 +487,47 @@
               <option>Other</option>
             </select>
           </label>
-          <label>Additional details <span class="optional">(optional)</span>
+
+          <label>
+            Additional details <span class="optional">(optional)</span>
             <textarea id="requestDetails" rows="3" placeholder="Any additional information..."></textarea>
           </label>
-          <button type="submit" class="btn-primary submit-btn">Send Movie Request <span>↗</span></button>
+
+          <button type="submit" class="btn-primary submit-btn">
+            Send Movie Request <span>↗</span>
+          </button>
         </form>
-        <small class="form-footnote">Your request will open a WhatsApp message for confirmation.</small>
+
+        <small class="form-footnote">
+          Your request will open a WhatsApp message for confirmation.
+        </small>
       </div>
     </section>
 
+    <!-- CONTACT -->
     <section class="contact-strip">
-      <div><span class="section-kicker">LET'S CONNECT</span><h2>Stay in the <span class="gradient-text">story.</span></h2></div>
-      <a href="https://wa.me/255682992091" target="_blank" rel="noopener" class="btn-outline">Contact ThaJ_Media ↗</a>
+      <div>
+        <span class="section-kicker">LET'S CONNECT</span>
+        <h2>Stay in the <span class="gradient-text">story.</span></h2>
+      </div>
+
+      <a
+        href="https://wa.me/255682992091"
+        target="_blank"
+        rel="noopener"
+        class="btn-outline"
+      >
+        Contact ThaJ_Media ↗
+      </a>
     </section>
+
   </main>
 
+  <!-- FOOTER -->
   <footer class="site-footer">
     <a href="#home" class="footer-brand">THAJ<span>_MEDIA</span></a>
     <p>Entertainment without borders.</p>
+
     <div class="footer-bottom">
       <span>© <span id="currentYear"></span> ThaJ_Media TV Network.</span>
       <span>Designed for a world of stories.</span>
@@ -343,33 +539,68 @@
   <div class="modal-backdrop" id="movieModal" aria-hidden="true">
     <div class="movie-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" aria-label="Close movie details">×</button>
+
       <div class="modal-poster" id="modalPoster"></div>
+
       <div class="modal-content">
         <div class="section-kicker">THAJ_MEDIA / MOVIE DETAILS</div>
         <div class="modal-category" id="modalCategory"></div>
         <h2 id="modalTitle">Movie title</h2>
         <p id="modalDescription"></p>
+
         <div class="modal-actions">
           <a href="#" class="btn-primary" id="modalWatch" target="_blank" rel="noopener">Watch Movie ↗</a>
           <a href="#" class="btn-outline" id="modalTrailer" target="_blank" rel="noopener">Watch Trailer ↗</a>
           <button class="btn-outline" id="modalSave">＋ Add to Watchlist</button>
         </div>
+
         <small class="modal-note" id="modalNote"></small>
       </div>
     </div>
   </div>
 
+  <!-- AI STORY READER -->
+  <div class="story-modal-backdrop" id="storyModal" aria-hidden="true">
+    <article class="story-modal" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+      <button class="story-modal-close" id="storyModalClose" type="button" aria-label="Close story">×</button>
+
+      <div class="story-modal-poster" id="storyModalPoster"></div>
+
+      <div class="story-modal-content">
+        <div class="section-kicker">THAJ_MEDIA / AI MOVIE STORY</div>
+
+        <div class="story-movie-name" id="storyMovieName"></div>
+
+        <h2 id="storyModalTitle">Movie Story</h2>
+
+        <p class="story-introduction" id="storyIntroduction"></p>
+
+        <div class="story-divider"></div>
+
+        <div class="story-full-content" id="storyFullContent"></div>
+
+        <div class="story-reader-actions">
+          <button class="btn-primary" id="storyOpenMovie" type="button">VIEW MOVIE ↗</button>
+          <button class="btn-outline" id="storyCloseButton" type="button">CLOSE STORY</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
   <!-- NOTIFICATION -->
   <div class="movie-notification" id="movieNotification" aria-live="polite">
     <div class="notification-icon">✦</div>
+
     <div class="notification-copy">
       <small>THAJ_MEDIA UPDATE</small>
       <strong id="notificationTitle">New movie update</strong>
       <span id="notificationMessage">A new story is waiting for you.</span>
     </div>
+
     <button id="closeNotification" aria-label="Close notification">×</button>
   </div>
 
+  <!-- TANZANIA CLOCK -->
   <div class="floating-clock" id="floatingClock">
     <span class="clock-pulse"></span>
     <strong id="floatingTime">--:--</strong>
