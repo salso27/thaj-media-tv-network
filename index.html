@@ -4,375 +4,290 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b18">
-  <meta name="description" content="ThaJ_Media TV Network — Cinema, entertainment, culture and stories beyond screens.">
-  <title>ThaJ_Media TV Network</title>
+  <meta name="theme-color" content="#080d20">
+  <meta name="description" content="ThaJ_Media TV Network — Movies, series, entertainment and stories from around the world.">
+  <title>ThaJ_Media TV Network | Entertainment Without Borders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="header">
-  <div class="nav-wrap">
-    <a class="brand" href="#home">
-      <img src="assets/logo.webp" alt="ThaJ_Media Logo" class="brand-logo">
-      <span>THAJ_MEDIA<small>TV NETWORK</small></span>
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-logo">THAJ<span>_MEDIA</span></div>
+    <div class="loader-line"><span></span></div>
+    <small>ENTERTAINMENT WITHOUT BORDERS</small>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a href="#home" class="brand">
+      <img src="assets/logo.webp" alt="ThaJ Media Logo">
+      <span>THAJ<span class="brand-accent">_MEDIA</span></span>
     </a>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
+      <span></span><span></span><span></span>
+    </button>
 
-    <nav class="nav-links" id="navLinks">
+    <nav class="main-nav" id="mainNav">
       <a href="#home">Home</a>
-      <a href="#about">About</a>
-      <a href="#cinema">Cinema</a>
-      <a href="#culture">Culture</a>
+      <a href="#movies">Movies</a>
+      <a href="#categories">Categories</a>
+      <a href="#news">Entertainment</a>
       <a href="#founder">Founder</a>
-      <a href="#contact">Contact</a>
+      <a href="#request" class="nav-request">Request a Movie <span>↗</span></a>
     </nav>
+  </header>
 
-    <a class="nav-cta" href="#request">Request a movie ↗</a>
-  </div>
-</header>
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-orb orb-one"></div>
+      <div class="hero-orb orb-two"></div>
+      <div class="hero-grid"></div>
 
-<main>
-
-  <!-- HERO -->
-  <section class="hero" id="home">
-    <div class="hero-glow"></div>
-    <div class="hero-grid"></div>
-
-    <div class="hero-content">
-      <p class="eyebrow"><span class="live-dot"></span> STORIES · STARS · CINEMA</p>
-
-      <h1>
-        Stories<br>
-        <span class="gradient-text">Beyond</span><br>
-        Screens.
-      </h1>
-
-      <p class="hero-description">
-        Discover a world of movies, entertainment, culture and creative
-        personalities. A digital home for stories that connect the world.
-      </p>
-
-      <div class="hero-actions">
-        <a href="#cinema" class="button button-primary">Explore cinema <span>↗</span></a>
-        <a href="#about" class="button button-ghost">Discover ThaJ_Media</a>
-      </div>
-    </div>
-
-    <div class="hero-side-note">INDEPENDENT DIGITAL ENTERTAINMENT PLATFORM</div>
-    <div class="hero-scroll">SCROLL TO EXPLORE <span></span></div>
-  </section>
-
-  <!-- MOVING CINEMA STRIP -->
-  <section class="cinema-strip" aria-label="Entertainment categories">
-    <div class="strip-track" id="stripTrack">
-      <span>🎬 NOLLYWOOD</span>
-      <span>✦ KOREAN DRAMA</span>
-      <span>◈ WORLD CINEMA</span>
-      <span>✧ ENTERTAINMENT</span>
-      <span>🎥 SERIES</span>
-      <span>✦ CELEBRITY STORIES</span>
-      <span>🎬 NOLLYWOOD</span>
-      <span>✦ KOREAN DRAMA</span>
-      <span>◈ WORLD CINEMA</span>
-      <span>✧ ENTERTAINMENT</span>
-      <span>🎥 SERIES</span>
-      <span>✦ CELEBRITY STORIES</span>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section class="section about-section" id="about">
-    <div class="section-inner">
-      <div class="section-heading reveal">
-        <p class="eyebrow">01 / WHO WE ARE</p>
-        <h2>Entertainment is more than a screen.</h2>
-        <p>
-          ThaJ_Media TV Network is an independent digital entertainment
-          platform bringing cinema, culture, creative talent and audiences
-          closer together.
-        </p>
-      </div>
-
-      <div class="about-grid">
-        <article class="about-card about-card-large reveal">
-          <span class="card-index">01</span>
-          <p class="eyebrow">OUR VISION</p>
-          <h3>Connecting people through stories.</h3>
-          <p>
-            We believe stories can inspire, entertain, educate and connect
-            people across different cultures.
-          </p>
-        </article>
-
-        <article class="about-card about-card-small reveal">
-          <span class="card-index">02</span>
-          <p class="eyebrow">OUR MISSION</p>
-          <h3>Creativity without borders.</h3>
-          <p>
-            Building a digital space for entertainment discovery,
-            talent recognition and meaningful connections.
-          </p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- CINEMA -->
-  <section class="section cinema-section" id="cinema">
-    <div class="section-inner">
-      <div class="section-heading reveal">
-        <p class="eyebrow">02 / CINEMA UNIVERSE</p>
-        <h2>Explore the world of <span class="gradient-text">cinema.</span></h2>
-        <p>
-          Different industries. Different cultures. Endless stories.
-          Find the entertainment universe that speaks to you.
-        </p>
-      </div>
-
-      <div class="movie-controls">
-        <button class="movie-filter active" data-filter="all">All worlds</button>
-        <button class="movie-filter" data-filter="nollywood">Nollywood</button>
-        <button class="movie-filter" data-filter="korean">Korean</button>
-        <button class="movie-filter" data-filter="international">International</button>
-        <button class="movie-filter" data-filter="series">Series</button>
-      </div>
-
-      <div class="movie-stage" id="movieStage">
-
-        <article class="movie-card reveal" data-category="nollywood">
-          <div class="movie-visual visual-one">
-            <span class="movie-symbol">N</span>
-            <span class="visual-caption">AFRICAN STORIES</span>
-          </div>
-          <div class="movie-info">
-            <p>NOLLYWOOD</p>
-            <h3>African Cinema</h3>
-            <span>Stories, actors and the creative energy of African film.</span>
-            <a href="#request">Explore this world ↗</a>
-          </div>
-        </article>
-
-        <article class="movie-card reveal" data-category="korean">
-          <div class="movie-visual visual-two">
-            <span class="movie-symbol">K</span>
-            <span class="visual-caption">KOREAN CULTURE</span>
-          </div>
-          <div class="movie-info">
-            <p>KOREAN</p>
-            <h3>K-Drama Universe</h3>
-            <span>Discover Korean dramas, films and entertainment culture.</span>
-            <a href="#request">Explore this world ↗</a>
-          </div>
-        </article>
-
-        <article class="movie-card reveal" data-category="international">
-          <div class="movie-visual visual-three">
-            <span class="movie-symbol">W</span>
-            <span class="visual-caption">GLOBAL STORIES</span>
-          </div>
-          <div class="movie-info">
-            <p>INTERNATIONAL</p>
-            <h3>World Cinema</h3>
-            <span>Explore film industries and stories from around the world.</span>
-            <a href="#request">Explore this world ↗</a>
-          </div>
-        </article>
-
-        <article class="movie-card reveal" data-category="series">
-          <div class="movie-visual visual-four">
-            <span class="movie-symbol">TV</span>
-            <span class="visual-caption">EPISODIC STORIES</span>
-          </div>
-          <div class="movie-info">
-            <p>SERIES</p>
-            <h3>Series Collection</h3>
-            <span>Discover television series and stories worth following.</span>
-            <a href="#request">Explore this world ↗</a>
-          </div>
-        </article>
-
-      </div>
-
-      <p class="small-note">
-        Category previews only. Movie availability and access are subject
-        to confirmation. ThaJ_Media does not claim ownership of third-party films.
-      </p>
-    </div>
-  </section>
-
-  <!-- CULTURE -->
-  <section class="section culture-section" id="culture">
-    <div class="section-inner">
-      <div class="section-heading reveal">
-        <p class="eyebrow">03 / BEYOND THE SCREEN</p>
-        <h2>There is a story behind every star.</h2>
-        <p>
-          Entertainment is also about the people, ideas and creativity
-          that shape the world around us.
-        </p>
-      </div>
-
-      <div class="culture-grid">
-        <article class="culture-card reveal">
-          <div class="culture-icon">✦</div>
-          <p>01 / UPDATES</p>
-          <h3>Entertainment News</h3>
-          <span>News, stories and developments from the entertainment world.</span>
-        </article>
-
-        <article class="culture-card reveal">
-          <div class="culture-icon">◈</div>
-          <p>02 / PEOPLE</p>
-          <h3>Celebrity Profiles</h3>
-          <span>Discover the journeys and achievements of creative personalities.</span>
-        </article>
-
-        <article class="culture-card reveal">
-          <div class="culture-icon">◎</div>
-          <p>03 / TALENT</p>
-          <h3>Artist Spotlight</h3>
-          <span>Recognising actors, filmmakers, musicians and emerging talent.</span>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- MOVIE REQUEST -->
-  <section class="section request-section" id="request">
-    <div class="section-inner request-layout">
-      <div class="request-copy reveal">
-        <p class="eyebrow">04 / YOUR NEXT MOVIE</p>
-        <h2>Looking for a movie? <span class="gradient-text">Tell us.</span></h2>
-        <p>
-          Send us the title of the movie or series you are searching for.
-          Our team will receive your request through WhatsApp.
-        </p>
-        <div class="request-price">TZS 1,000 <small>per movie request</small></div>
-        <p class="small-note">
-          The fee is for submitting a request. Availability and fulfilment
-          are subject to confirmation.
-        </p>
-      </div>
-
-      <form class="request-form reveal" id="movieForm">
-        <label>
-          Your name
-          <input type="text" id="customerName" placeholder="Enter your name" required>
-        </label>
-
-        <label>
-          Movie or series title
-          <input type="text" id="movieName" placeholder="Enter movie title" required>
-        </label>
-
-        <label>
-          Category
-          <select id="movieCategory" required>
-            <option value="">Choose category</option>
-            <option>Nollywood</option>
-            <option>Korean</option>
-            <option>International</option>
-            <option>Series</option>
-            <option>Other</option>
-          </select>
-        </label>
-
-        <label>
-          Additional details
-          <textarea id="movieDetails" placeholder="Optional details"></textarea>
-        </label>
-
-        <button class="button button-primary form-submit" type="submit">
-          Send request via WhatsApp ↗
-        </button>
-        <small>WhatsApp will open so you can review and send your request.</small>
-      </form>
-    </div>
-  </section>
-
-  <!-- FOUNDER -->
-  <section class="founder-section" id="founder">
-    <div class="founder-background"></div>
-    <div class="founder-inner">
-
-      <div class="founder-image-wrap reveal">
-        <div class="founder-image-frame">
-          <img src="assets/ceo.jpg" alt="Frank Dilla John, Founder and CEO" class="founder-image">
+      <div class="hero-content reveal">
+        <div class="eyebrow"><span class="live-dot"></span> YOUR GLOBAL ENTERTAINMENT DESTINATION</div>
+        <h1>Stories have<br>no <span class="gradient-text">borders.</span></h1>
+        <p>Discover Nollywood, Korean dramas, international movies and entertainment stories — all in one digital destination.</p>
+        <div class="hero-actions">
+          <a href="#movies" class="btn-primary">Explore Movies <span>↗</span></a>
+          <a href="#about" class="btn-outline">Discover ThaJ_Media</a>
         </div>
-        <div class="image-caption">THE VISION BEHIND THE PLATFORM</div>
       </div>
 
-      <div class="founder-copy reveal">
-        <p class="eyebrow">05 / FOUNDER & LEADERSHIP</p>
-        <h2>Driven by ideas.<br><span class="gradient-text">Built for stories.</span></h2>
+      <div class="hero-bottom">
+        <div class="hero-scroll"><span class="scroll-line"></span> SCROLL TO EXPLORE</div>
+        <div class="live-time">
+          <span class="time-label">LOCAL TIME · TANZANIA</span>
+          <strong id="heroClock">--:--:--</strong>
+          <span id="heroDate">Loading date...</span>
+        </div>
+      </div>
+      <div class="hero-index">01 / 05</div>
+    </section>
 
-        <h3>FRANK DILLA JOHN</h3>
-        <p class="founder-role">FOUNDER & CHIEF EXECUTIVE OFFICER</p>
+    <section class="ticker-section" aria-label="Entertainment categories">
+      <div class="ticker-track">
+        <span>NOLLYWOOD</span><i>✦</i><span>KOREAN DRAMA</span><i>✦</i>
+        <span>HOLLYWOOD</span><i>✦</i><span>GLOBAL CINEMA</span><i>✦</i>
+        <span>ENTERTAINMENT</span><i>✦</i><span>AFRICAN STORIES</span><i>✦</i>
+        <span>NOLLYWOOD</span><i>✦</i><span>KOREAN DRAMA</span><i>✦</i>
+        <span>HOLLYWOOD</span><i>✦</i><span>GLOBAL CINEMA</span><i>✦</i>
+      </div>
+    </section>
 
-        <p>
-          I believe entertainment is more than what we watch. It is culture,
-          creativity, connection and the stories that bring people together.
-        </p>
+    <section class="intro-section section-pad" id="about">
+      <div class="section-kicker reveal">01 — ABOUT THE NETWORK</div>
+      <div class="intro-layout">
+        <h2 class="reveal">Entertainment<br>moves <span class="gradient-text">the world.</span></h2>
+        <div class="intro-copy reveal">
+          <p>ThaJ_Media TV Network is a digital entertainment platform created to connect audiences with movies, series, culture and stories from different parts of the world.</p>
+          <p>From African cinema to Korean storytelling and international productions, we bring entertainment closer to you.</p>
+          <a href="#categories" class="text-link">Explore our world <span>→</span></a>
+        </div>
+      </div>
+    </section>
 
-        <p>
-          With a background in Information and Communication Technology
-          and a continuing journey in law, I am passionate about exploring
-          the relationship between technology, innovation and media.
-        </p>
+    <section class="categories-section section-pad" id="categories">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-kicker">02 — EXPLORE THE WORLD</div>
+          <h2>Choose your <span class="gradient-text">story.</span></h2>
+        </div>
+        <p>Different cultures. Different stories.<br>One entertainment destination.</p>
+      </div>
 
-        <p>
-          My vision is to bring technology, media and storytelling together
-          through digital innovation, creating a platform where entertainment,
-          talent and audiences can connect.
-        </p>
+      <div class="category-grid">
+        <a href="#movies" class="category-card category-nollywood reveal">
+          <div class="category-number">01</div>
+          <div><small>AFRICAN CINEMA</small><h3>Nollywood</h3><span>Explore stories →</span></div>
+        </a>
+        <a href="#movies" class="category-card category-korean reveal">
+          <div class="category-number">02</div>
+          <div><small>ASIAN ENTERTAINMENT</small><h3>Korean</h3><span>Explore dramas →</span></div>
+        </a>
+        <a href="#movies" class="category-card category-international reveal">
+          <div class="category-number">03</div>
+          <div><small>WORLD CINEMA</small><h3>International</h3><span>Explore movies →</span></div>
+        </a>
+        <a href="#movies" class="category-card category-series reveal">
+          <div class="category-number">04</div>
+          <div><small>LONG-FORM STORIES</small><h3>Series</h3><span>Explore series →</span></div>
+        </a>
+      </div>
+    </section>
 
-        <div class="founder-tags">
-          <span>Diploma in ICT · ACET</span>
-          <span>LL.B Candidate · SAUT</span>
-          <span>Digital Media & Innovation</span>
+    <section class="movies-section section-pad" id="movies">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-kicker">03 — THE SCREEN</div>
+          <h2>Discover <span class="gradient-text">stories.</span></h2>
+        </div>
+        <p>Find your next favourite movie<br>or series.</p>
+      </div>
+
+      <div class="movie-tools reveal">
+        <div class="movie-filters" id="movieFilters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="nollywood">Nollywood</button>
+          <button class="filter-btn" data-filter="korean">Korean</button>
+          <button class="filter-btn" data-filter="international">International</button>
+          <button class="filter-btn" data-filter="series">Series</button>
+        </div>
+        <label class="movie-search">
+          <span>⌕</span>
+          <input type="search" id="movieSearch" placeholder="Search movies...">
+        </label>
+      </div>
+
+      <div class="movie-grid" id="movieGrid">
+        <article class="movie-card reveal" data-category="nollywood" data-title="Nollywood spotlight">
+          <div class="movie-art art-one"><span>THAJ SELECT</span><b>AFRICAN<br>STORIES</b></div>
+          <div class="movie-info"><small>NOLLYWOOD</small><h3>Nollywood Spotlight</h3><p>Discover African cinema</p></div>
+        </article>
+        <article class="movie-card reveal" data-category="korean" data-title="Korean drama spotlight">
+          <div class="movie-art art-two"><span>THAJ SELECT</span><b>K-DRAMA<br>WORLD</b></div>
+          <div class="movie-info"><small>KOREAN</small><h3>K-Drama World</h3><p>Stories from Korea</p></div>
+        </article>
+        <article class="movie-card reveal" data-category="international" data-title="International cinema">
+          <div class="movie-art art-three"><span>THAJ SELECT</span><b>WORLD<br>CINEMA</b></div>
+          <div class="movie-info"><small>INTERNATIONAL</small><h3>World Cinema</h3><p>Explore global productions</p></div>
+        </article>
+        <article class="movie-card reveal" data-category="series" data-title="Series collection">
+          <div class="movie-art art-four"><span>THAJ SELECT</span><b>YOUR NEXT<br>OBSESSION</b></div>
+          <div class="movie-info"><small>SERIES</small><h3>Series Collection</h3><p>Stories worth following</p></div>
+        </article>
+      </div>
+      <p class="no-results" id="noResults" hidden>No matching titles found. Try another search.</p>
+      <div class="movies-note reveal">More stories are coming. Check back for new entertainment updates.</div>
+    </section>
+
+    <section class="culture-section">
+      <div class="culture-glow"></div>
+      <div class="culture-content reveal">
+        <div class="section-kicker">04 — BEYOND THE SCREEN</div>
+        <h2>More than movies.<br><span class="gradient-text">A world of culture.</span></h2>
+        <p>Entertainment news, celebrity stories, trending conversations and the people shaping the screen.</p>
+        <a href="#news" class="btn-primary">Explore Entertainment <span>↗</span></a>
+      </div>
+      <div class="culture-side reveal">
+        <div class="culture-stat"><strong>01</strong><span>AFRICAN VOICES</span></div>
+        <div class="culture-stat"><strong>02</strong><span>GLOBAL STORIES</span></div>
+        <div class="culture-stat"><strong>03</strong><span>NEW PERSPECTIVES</span></div>
+      </div>
+    </section>
+
+    <section class="news-section section-pad" id="news">
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-kicker">05 — WHAT'S HAPPENING</div>
+          <h2>Entertainment <span class="gradient-text">updates.</span></h2>
+        </div>
+        <p>News, trends and stories<br>from the entertainment world.</p>
+      </div>
+      <div class="news-empty reveal">
+        <div class="news-symbol">✳</div>
+        <h3>Stay connected to the story.</h3>
+        <p>Entertainment updates and new publications will appear here.</p>
+      </div>
+    </section>
+
+    <section class="founder-section" id="founder">
+      <div class="founder-backdrop" id="founderBackdrop"></div>
+      <div class="founder-inner">
+        <div class="founder-topline">
+          <span>THE PEOPLE BEHIND THE VISION</span>
+          <span>THAJ_MEDIA / FOUNDER</span>
         </div>
 
-        <a href="#contact" class="button button-ghost">Connect with ThaJ_Media ↗</a>
+        <div class="founder-visual" id="founderVisual">
+          <div class="founder-image-wrap" id="founderImageWrap">
+            <img src="assets/ceo.jpg" alt="Frank Dilla John, Founder and CEO of ThaJ_Media" id="founderImage">
+          </div>
+          <div class="founder-image-caption" id="founderCaption">
+            <span>THE VISIONARY</span>
+            <span>01 — FOUNDER PROFILE</span>
+          </div>
+        </div>
+
+        <div class="founder-details" id="founderDetails">
+          <div class="section-kicker">FOUNDER & CHIEF EXECUTIVE OFFICER</div>
+          <h2>Frank <span class="gradient-text">Dilla John.</span></h2>
+          <p class="founder-role">Founder · Digital Media Entrepreneur · Technology Enthusiast</p>
+          <p class="founder-bio">Frank Dilla John is the founder of ThaJ_Media TV Network. With a background in Information and Communication Technology and an ongoing journey in law, he is passionate about bringing technology, media and storytelling together through digital innovation.</p>
+          <div class="founder-education">
+            <div><small>EDUCATION</small><strong>Diploma in ICT</strong><span>African College of Education and Technology</span></div>
+            <div><small>CURRENT STUDIES</small><strong>Bachelor of Laws (LL.B)</strong><span>St. Augustine University of Tanzania</span></div>
+          </div>
+          <div class="founder-signature">Building stories. Connecting worlds.</div>
+        </div>
       </div>
+    </section>
 
-    </div>
-    <div class="founder-scroll-label">A VISION IN MOTION</div>
-  </section>
+    <section class="request-section section-pad" id="request">
+      <div class="request-panel reveal">
+        <div class="section-kicker">YOUR SCREEN, YOUR CHOICE</div>
+        <h2>Can't find your <span class="gradient-text">movie?</span></h2>
+        <p>Send us a movie or series request. Our team will receive your request directly on WhatsApp.</p>
+        <div class="request-price"><strong>TZS 1,000</strong><span>per movie request</span></div>
 
-  <!-- CONTACT -->
-  <section class="contact-section" id="contact">
-    <div class="section-inner contact-inner">
-      <div>
-        <p class="eyebrow">06 / LET'S CONNECT</p>
-        <h2>Let's create something meaningful.</h2>
-        <p>Have a story, suggestion or business inquiry? Connect with us.</p>
+        <form id="requestForm">
+          <div class="form-row">
+            <label>Your name<input type="text" id="requestName" placeholder="Enter your name" required></label>
+            <label>Movie / Series title<input type="text" id="requestTitle" placeholder="Enter movie title" required></label>
+          </div>
+          <label>Category
+            <select id="requestCategory" required>
+              <option value="">Select category</option>
+              <option>Nollywood</option>
+              <option>Korean</option>
+              <option>International</option>
+              <option>Series</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Additional details <span class="optional">(optional)</span>
+            <textarea id="requestDetails" rows="3" placeholder="Any additional information..."></textarea>
+          </label>
+          <button type="submit" class="btn-primary submit-btn">Send Movie Request <span>↗</span></button>
+        </form>
+        <small class="form-footnote">Your request will open a WhatsApp message for confirmation.</small>
       </div>
-      <a class="button button-primary" target="_blank" rel="noopener"
-         href="https://wa.me/255682992091?text=Hello%20ThaJ_Media%20TV%20Network.">
-        Chat on WhatsApp ↗
-      </a>
-    </div>
-  </section>
+    </section>
 
-</main>
+    <section class="contact-strip">
+      <div><span class="section-kicker">LET'S CONNECT</span><h2>Stay in the <span class="gradient-text">story.</span></h2></div>
+      <a href="https://wa.me/255682992091" target="_blank" rel="noopener" class="btn-outline">Contact ThaJ_Media ↗</a>
+    </section>
+  </main>
 
-<footer class="footer">
-  <div class="section-inner footer-inner">
-    <a href="#home" class="brand footer-brand">
-      <img src="assets/logo.webp" alt="ThaJ_Media Logo" class="brand-logo">
-      <span>THAJ_MEDIA<small>TV NETWORK</small></span>
-    </a>
-
-    <p>Stories · Stars · Cinema · Culture</p>
+  <footer class="site-footer">
+    <a href="#home" class="footer-brand">THAJ<span>_MEDIA</span></a>
+    <p>Entertainment without borders.</p>
     <div class="footer-bottom">
-      <span>© <span id="year"></span> ThaJ_Media TV Network. All rights reserved.</span>
-      <a href="#home">Back to top ↑</a>
+      <span>© <span id="currentYear"></span> ThaJ_Media TV Network.</span>
+      <span>Designed for a world of stories.</span>
+      <a href="#home">BACK TO TOP ↑</a>
     </div>
-  </div>
-</footer>
+  </footer>
 
-<script src="script.js"></script>
+  <div class="movie-notification" id="movieNotification" aria-live="polite">
+    <div class="notification-icon">✦</div>
+    <div class="notification-copy">
+      <small>THAJ_MEDIA UPDATE</small>
+      <strong id="notificationTitle">New movie update</strong>
+      <span id="notificationMessage">A new story is waiting for you.</span>
+    </div>
+    <button id="closeNotification" aria-label="Close notification">×</button>
+  </div>
+
+  <div class="floating-clock" id="floatingClock">
+    <span class="clock-pulse"></span>
+    <strong id="floatingTime">--:--</strong>
+    <span id="floatingDate">TANZANIA</span>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
