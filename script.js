@@ -1,292 +1,310 @@
 
-/* ==========================================
-   THAJ_MEDIA TV NETWORK
-   MAIN INTERACTION AND SCROLL ANIMATIONS
-========================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => document.querySelectorAll(selector);
 
-/* 1. MOBILE NAVIGATION */
-
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
-
-if (menuToggle && navLinks) {
-  menuToggle.addEventListener("click", () => {
-    navLinks.classList.toggle("open");
-
-    menuToggle.textContent = navLinks.classList.contains("open")
-      ? "✕"
-      : "☰";
+  // PAGE LOADER
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      $("#pageLoader")?.classList.add("loaded");
+    }, 450);
   });
 
-  navLinks.querySelectorAll("a").forEach(link => {
+  // HEADER SCROLL EFFECT
+  const header = $("#siteHeader");
+
+  function updateHeader() {
+    header?.classList.toggle("scrolled", window.scrollY > 40);
+  }
+
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  updateHeader();
+
+  // MOBILE NAVIGATION
+  const menuToggle = $("#menuToggle");
+  const mainNav = $("#mainNav");
+
+  menuToggle?.addEventListener("click", () => {
+    mainNav?.classList.toggle("open");
+    menuToggle.setAttribute(
+      "aria-label",
+      mainNav?.classList.contains("open") ? "Close navigation" : "Open navigation"
+    );
+  });
+
+  $$("#mainNav a").forEach((link) => {
     link.addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.textContent = "☰";
+      mainNav?.classList.remove("open");
     });
   });
-}
 
+  // TANZANIA LIVE CLOCK
+  const timeOptions = {
+    timeZone: "Africa/Dar_es_Salaam",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  };
 
-/* 2. SCROLL REVEAL ANIMATION */
+  const dateOptions = {
+    timeZone: "Africa/Dar_es_Salaam",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  };
 
-const revealElements = document.querySelectorAll(".reveal");
+  function updateClock() {
+    const now = new Date();
 
-if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    entries => {
-      entries.forEach(entry => {
+    const time = new Intl.DateTimeFormat("en-GB", timeOptions).format(now);
+    const date = new Intl.DateTimeFormat("en-GB", dateOptions).format(now);
+
+    const heroClock = $("#heroClock");
+    const heroDate = $("#heroDate");
+    const floatingTime = $("#floatingTime");
+    const floatingDate = $("#floatingDate");
+
+    if (heroClock) heroClock.textContent = time;
+    if (heroDate) heroDate.textContent = date;
+    if (floatingTime) floatingTime.textContent = time.slice(0, 5);
+    if (floatingDate) floatingDate.textContent = "TANZANIA · EAT";
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // CURRENT YEAR
+  const year = $("#currentYear");
+  if (year) year.textContent = new Date().getFullYear();
+
+  // SCROLL REVEAL ANIMATIONS
+  const revealElements = $$(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("visible");
-          revealObserver.unobserve(entry.target);
+          observer.unobserve(entry.target);
         }
       });
-    },
-    {
+    }, {
       threshold: 0.12,
       rootMargin: "0px 0px -35px 0px"
-    }
-  );
-
-  revealElements.forEach(element => {
-    revealObserver.observe(element);
-  });
-} else {
-  revealElements.forEach(element => {
-    element.classList.add("visible");
-  });
-}
-
-
-/* 3. MOVING CINEMA STRIP */
-
-const stripTrack = document.getElementById("stripTrack");
-
-let lastScrollPosition = window.scrollY;
-let stripPosition = 0;
-let stripAnimationFrame = false;
-
-function animateCinemaStrip() {
-  if (!stripTrack) return;
-
-  const currentScroll = window.scrollY;
-  const difference = currentScroll - lastScrollPosition;
-
-  stripPosition -= difference * 0.32;
-
-  const halfWidth = stripTrack.scrollWidth / 2;
-
-  if (halfWidth > 0) {
-    if (stripPosition < -halfWidth) {
-      stripPosition += halfWidth;
-    }
-
-    if (stripPosition > 0) {
-      stripPosition -= halfWidth;
-    }
-  }
-
-  stripTrack.style.transform =
-    `translate3d(${stripPosition}px, 0, 0)`;
-
-  lastScrollPosition = currentScroll;
-  stripAnimationFrame = false;
-}
-
-window.addEventListener("scroll", () => {
-  if (!stripAnimationFrame) {
-    window.requestAnimationFrame(() => {
-      animateCinemaStrip();
     });
 
-    stripAnimationFrame = true;
-  }
-}, { passive: true });
-
-
-/* 4. MOVIE CATEGORY FILTERS */
-
-const movieFilters = document.querySelectorAll(".movie-filter");
-const movieCards = document.querySelectorAll(".movie-card");
-
-movieFilters.forEach(button => {
-  button.addEventListener("click", () => {
-
-    movieFilters.forEach(item => {
-      item.classList.remove("active");
-    });
-
-    button.classList.add("active");
-
-    const selectedCategory = button.dataset.filter;
-
-    movieCards.forEach(card => {
-      const category = card.dataset.category;
-
-      const shouldShow =
-        selectedCategory === "all" ||
-        category === selectedCategory;
-
-      if (shouldShow) {
-        card.style.display = "";
-        card.style.opacity = "1";
-      } else {
-        card.style.display = "none";
-      }
-    });
-  });
-});
-
-
-/* 5. CEO BACKGROUND CHANGES WITH SCROLL */
-
-const founderSection = document.querySelector(".founder-section");
-const founderBackground = document.querySelector(".founder-background");
-
-function updateFounderBackground() {
-  if (!founderSection) return;
-
-  const rect = founderSection.getBoundingClientRect();
-  const sectionHeight = founderSection.offsetHeight;
-  const viewportHeight = window.innerHeight;
-
-  const totalDistance = sectionHeight - viewportHeight;
-
-  let progress = 0;
-
-  if (totalDistance > 0) {
-    progress = -rect.top / totalDistance;
-  }
-
-  progress = Math.max(0, Math.min(1, progress));
-
-  /*
-    Background colours change as the founder section scrolls.
-
-    0.0 = Navy blue
-    0.5 = Purple
-    1.0 = Deep cyan blue
-  */
-
-  let red, green, blue;
-
-  if (progress < 0.5) {
-    const amount = progress / 0.5;
-
-    red = Math.round(16 + (47 - 16) * amount);
-    green = Math.round(26 + (24 - 26) * amount);
-    blue = Math.round(57 + (94 - 57) * amount);
-
+    revealElements.forEach((element) => revealObserver.observe(element));
   } else {
-    const amount = (progress - 0.5) / 0.5;
-
-    red = Math.round(47 + (9 - 47) * amount);
-    green = Math.round(24 + (65 - 24) * amount);
-    blue = Math.round(94 + (91 - 94) * amount);
+    revealElements.forEach((element) => element.classList.add("visible"));
   }
 
-  founderSection.style.backgroundColor =
-    `rgb(${red}, ${green}, ${blue})`;
+  // CEO CINEMATIC SCROLL EXPERIENCE
+  const founderSection = $("#founder");
+  const founderVisual = $("#founderVisual");
+  const founderBackdrop = $("#founderBackdrop");
+  const founderDetails = $("#founderDetails");
+  const founderCaption = $("#founderCaption");
 
-  if (founderBackground) {
-    const glowOpacity = 0.55 + (progress * 0.3);
+  let founderFrame = null;
 
-    founderBackground.style.opacity = glowOpacity;
-    founderBackground.style.transform =
-      `translateY(${progress * -35}px) scale(${1 + progress * 0.08})`;
+  function updateFounderExperience() {
+    founderFrame = null;
+
+    if (!founderSection || !founderVisual) return;
+
+    const rect = founderSection.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+
+    // Progress starts as the founder section enters the screen.
+    const start = viewportHeight * 0.85;
+    const end = -rect.height * 0.45;
+
+    let progress = (start - rect.top) / (start - end);
+    progress = Math.max(0, Math.min(1, progress));
+
+    // Image begins large and gradually becomes smaller.
+    const scale = 1 - (progress * 0.25);
+    const moveY = progress * -35;
+
+    founderVisual.style.transform =
+      `translate3d(0, ${moveY}px, 0) scale(${scale})`;
+
+    // Background changes gradually as the visitor scrolls.
+    const colorOne = [16, 27, 59];
+    const colorTwo = [48, 31, 100];
+    const colorThree = [12, 67, 91];
+
+    let from;
+    let to;
+    let localProgress;
+
+    if (progress < 0.5) {
+      from = colorOne;
+      to = colorTwo;
+      localProgress = progress * 2;
+    } else {
+      from = colorTwo;
+      to = colorThree;
+      localProgress = (progress - 0.5) * 2;
+    }
+
+    const color = from.map((value, index) =>
+      Math.round(value + (to[index] - value) * localProgress)
+    );
+
+    if (founderBackdrop) {
+      founderBackdrop.style.background =
+        `linear-gradient(130deg, rgb(${color.join(",")}), #17234b)`;
+    }
+
+    // Caption fades while the founder details become visible.
+    if (founderCaption) {
+      founderCaption.style.opacity = String(Math.max(0.15, 1 - progress * 1.7));
+    }
+
+    if (founderDetails) {
+      if (progress > 0.42) {
+        founderDetails.classList.add("visible");
+      } else {
+        founderDetails.classList.remove("visible");
+      }
+    }
   }
-}
 
-let founderFrame = false;
+  function requestFounderUpdate() {
+    if (founderFrame === null) {
+      founderFrame = requestAnimationFrame(updateFounderExperience);
+    }
+  }
 
-window.addEventListener("scroll", () => {
-  if (!founderFrame) {
-    window.requestAnimationFrame(() => {
-      updateFounderBackground();
-      founderFrame = false;
+  window.addEventListener("scroll", requestFounderUpdate, { passive: true });
+  window.addEventListener("resize", requestFounderUpdate);
+  updateFounderExperience();
+
+  // MOVIE CATEGORY FILTERS
+  const filterButtons = $$(".filter-btn");
+  const movieCards = $$(".movie-card");
+  const movieSearch = $("#movieSearch");
+  const noResults = $("#noResults");
+
+  let selectedCategory = "all";
+
+  function filterMovies() {
+    const searchTerm = movieSearch?.value.trim().toLowerCase() || "";
+    let visibleCount = 0;
+
+    movieCards.forEach((card) => {
+      const category = card.dataset.category || "";
+      const title = card.dataset.title || "";
+
+      const categoryMatch =
+        selectedCategory === "all" || category === selectedCategory;
+
+      const searchMatch = title.toLowerCase().includes(searchTerm);
+
+      const show = categoryMatch && searchMatch;
+
+      card.classList.toggle("hidden", !show);
+
+      if (show) visibleCount++;
     });
 
-    founderFrame = true;
+    if (noResults) {
+      noResults.hidden = visibleCount !== 0;
+    }
   }
-}, { passive: true });
 
-updateFounderBackground();
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      filterButtons.forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
 
+      selectedCategory = button.dataset.filter || "all";
+      filterMovies();
+    });
+  });
 
-/* 6. MOVIE REQUEST THROUGH WHATSAPP */
+  movieSearch?.addEventListener("input", filterMovies);
 
-const movieForm = document.getElementById("movieForm");
+  // MOVIE NOTIFICATION SYSTEM
+  const notification = $("#movieNotification");
+  const notificationTitle = $("#notificationTitle");
+  const notificationMessage = $("#notificationMessage");
+  const closeNotification = $("#closeNotification");
 
-if (movieForm) {
-  movieForm.addEventListener("submit", event => {
+  let notificationTimer;
+
+  function showMovieNotification(title, message) {
+    if (!notification) return;
+
+    if (notificationTitle) {
+      notificationTitle.textContent = title;
+    }
+
+    if (notificationMessage) {
+      notificationMessage.textContent = message;
+    }
+
+    notification.classList.add("show");
+
+    clearTimeout(notificationTimer);
+
+    notificationTimer = setTimeout(() => {
+      notification.classList.remove("show");
+    }, 7000);
+  }
+
+  closeNotification?.addEventListener("click", () => {
+    notification?.classList.remove("show");
+    clearTimeout(notificationTimer);
+  });
+
+  // This function can be called whenever a new movie is published.
+  window.showMovieNotification = showMovieNotification;
+
+  // MOVIE REQUEST TO WHATSAPP
+  const requestForm = $("#requestForm");
+
+  requestForm?.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const customerName =
-      document.getElementById("customerName").value.trim();
+    const name = $("#requestName")?.value.trim();
+    const title = $("#requestTitle")?.value.trim();
+    const category = $("#requestCategory")?.value;
+    const details = $("#requestDetails")?.value.trim();
 
-    const movieName =
-      document.getElementById("movieName").value.trim();
-
-    const movieCategory =
-      document.getElementById("movieCategory").value;
-
-    const movieDetails =
-      document.getElementById("movieDetails").value.trim();
-
-    if (!customerName || !movieName || !movieCategory) {
-      alert("Please complete all required fields.");
+    if (!name || !title || !category) {
+      alert("Please complete your name, movie title and category.");
       return;
     }
 
     const message = [
-      "Hello ThaJ_Media TV Network.",
+      "Hello ThaJ_Media TV Network,",
       "",
-      "MOVIE REQUEST",
-      "Name: " + customerName,
-      "Movie/Series: " + movieName,
-      "Category: " + movieCategory,
-      "Additional details: " + (movieDetails || "None"),
+      "I would like to request a movie or series.",
       "",
-      "Request fee: TZS 1,000"
+      `Name: ${name}`,
+      `Movie / Series: ${title}`,
+      `Category: ${category}`,
+      `Additional details: ${details || "None"}`,
+      "",
+      "Request fee: TZS 1,000",
+      "",
+      "Please guide me on the next step. Thank you."
     ].join("\n");
 
-    const whatsappNumber = "255682992091";
-
     const whatsappURL =
-      "https://wa.me/" +
-      whatsappNumber +
-      "?text=" +
-      encodeURIComponent(message);
+      "https://wa.me/255682992091?text=" + encodeURIComponent(message);
 
-    window.open(whatsappURL, "_blank", "noopener,noreferrer");
+    window.open(whatsappURL, "_blank", "noopener");
   });
-}
 
-
-/* 7. AUTOMATIC COPYRIGHT YEAR */
-
-const yearElement = document.getElementById("year");
-
-if (yearElement) {
-  yearElement.textContent = new Date().getFullYear();
-}
-
-
-/* 8. IMAGE ERROR HANDLING */
-
-document.querySelectorAll("img").forEach(image => {
-  image.addEventListener("error", () => {
-    console.warn(
-      "Image could not be loaded. Check its GitHub file path:",
-      image.getAttribute("src")
-    );
-
-    image.classList.add("image-missing");
+  // IMAGE ERROR CHECK
+  $$("img").forEach((image) => {
+    image.addEventListener("error", () => {
+      console.error("Image could not load:", image.getAttribute("src"));
+    });
   });
-});
-
-
-/* 9. INITIAL PAGE SETUP */
-
-document.addEventListener("DOMContentLoaded", () => {
-  document.body.classList.add("page-ready");
 });
