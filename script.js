@@ -1,310 +1,669 @@
+/* ==========================================
+   THAJ_MEDIA TV NETWORK
+   Supabase Movie Library + Website Features
+========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-  const $ = (selector) => document.querySelector(selector);
-  const $$ = (selector) => document.querySelectorAll(selector);
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = "https://oebqdjbmemppmurcyufr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU";
 
-  // PAGE LOADER
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      $("#pageLoader")?.classList.add("loaded");
-    }, 450);
-  });
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // HEADER SCROLL EFFECT
-  const header = $("#siteHeader");
+/* GLOBAL DATA */
+let movies = [];
+let activeFilter = "all";
+let activeMovie = null;
+let notificationTimer = null;
 
-  function updateHeader() {
-    header?.classList.toggle("scrolled", window.scrollY > 40);
+const WATCHLIST_KEY = "thaj_media_watchlist_v1";
+
+const movieGrid = document.getElementById("movieGrid");
+const trendingRow = document.getElementById("trendingRow");
+const newReleasesRow = document.getElementById("newReleasesRow");
+const watchlistRow = document.getElementById("watchlistRow");
+const movieSearch = document.getElementById("movieSearch");
+const libraryStatus = document.getElementById("libraryStatus");
+
+/* SAFE TEXT AND URL HELPERS */
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+function safeURL(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value, window.location.href);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.href;
+    }
+  } catch (error) {
+    return "";
   }
+  return "";
+}
 
-  window.addEventListener("scroll", updateHeader, { passive: true });
-  updateHeader();
+function normalizeCategory(category) {
+  const value = String(category || "").toLowerCase().trim();
 
-  // MOBILE NAVIGATION
-  const menuToggle = $("#menuToggle");
-  const mainNav = $("#mainNav");
+  if (value.includes("nollywood") || value.includes("african")) return "nollywood";
+  if (value.includes("korean") || value.includes("k-drama")) return "korean";
+  if (value.includes("series") || value.includes("tv show")) return "series";
+  if (value.includes("international") || value.includes("hollywood") || value.includes("world")) return "international";
 
-  menuToggle?.addEventListener("click", () => {
-    mainNav?.classList.toggle("open");
-    menuToggle.setAttribute(
-      "aria-label",
-      mainNav?.classList.contains("open") ? "Close navigation" : "Open navigation"
-    );
-  });
+  return value || "other";
+}
 
-  $$("#mainNav a").forEach((link) => {
-    link.addEventListener("click", () => {
-      mainNav?.classList.remove("open");
-    });
-  });
+function categoryLabel(category) {
+  const normalized = normalizeCategory(category);
 
-  // TANZANIA LIVE CLOCK
-  const timeOptions = {
-    timeZone: "Africa/Dar_es_Salaam",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false
+  const labels = {
+    nollywood: "NOLLYWOOD",
+    korean: "KOREAN",
+    international: "INTERNATIONAL",
+    series: "SERIES"
   };
 
-  const dateOptions = {
-    timeZone: "Africa/Dar_es_Salaam",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  };
+  return labels[normalized] || String(category || "ENTERTAINMENT").toUpperCase();
+}
 
-  function updateClock() {
-    const now = new Date();
+function getWatchlist() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    return [];
+  }
+}
 
-    const time = new Intl.DateTimeFormat("en-GB", timeOptions).format(now);
-    const date = new Intl.DateTimeFormat("en-GB", dateOptions).format(now);
+function saveWatchlist(list) {
+  localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+}
 
-    const heroClock = $("#heroClock");
-    const heroDate = $("#heroDate");
-    const floatingTime = $("#floatingTime");
-    const floatingDate = $("#floatingDate");
+/* MOVIE CARD */
+function movieCard(movie) {
+  const id = escapeHTML(movie.id);
+  const title = escapeHTML(movie.title || "Untitled movie");
+  const category = escapeHTML(categoryLabel(movie.category));
+  const description = escapeHTML(movie.description || "Discover this story on ThaJ_Media.");
+  const poster = safeURL(movie.poster_url);
+  const saved = getWatchlist().some(item => String(item.id) === String(movie.id));
 
-    if (heroClock) heroClock.textContent = time;
-    if (heroDate) heroDate.textContent = date;
-    if (floatingTime) floatingTime.textContent = time.slice(0, 5);
-    if (floatingDate) floatingDate.textContent = "TANZANIA · EAT";
+  const posterContent = poster
+    ? `<img src="${escapeHTML(poster)}" alt="${title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+       <div class="poster-fallback" style="display:none">${title}</div>`
+    : `<div class="poster-fallback">${title}</div>`;
+
+  return `
+    <article class="movie-card" data-movie-id="${id}" tabindex="0" role="button" aria-label="View details for ${title}">
+      <div class="movie-poster">
+        ${posterContent}
+        <span class="movie-badge">${category}</span>
+      </div>
+      <div class="movie-info">
+        <small>${category}</small>
+        <h3>${title}</h3>
+        <p>${description.length > 90 ? description.slice(0, 90) + "..." : description}</p>
+        <div class="movie-card-actions">
+          <button class="mini-action" data-open-movie="${id}" type="button">View Details ↗</button>
+          <button class="mini-action" data-save-movie="${id}" type="button" aria-label="Save movie">
+            ${saved ? "✓ Saved" : "＋ Watchlist"}
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+/* FEATURED MOVIE */
+function renderFeatured() {
+  const container = document.getElementById("featuredMovie");
+  const featured = movies.find(movie => movie.featured === true);
+
+  if (!featured) {
+    container.innerHTML = `
+      <div class="featured-placeholder-inner">
+        <span class="live-dot"></span>
+        <p>No featured movie has been selected yet. Choose a movie as Featured from the admin dashboard.</p>
+      </div>
+    `;
+    return;
   }
 
-  updateClock();
-  setInterval(updateClock, 1000);
+  const title = escapeHTML(featured.title || "Featured story");
+  const description = escapeHTML(featured.description || "Discover this selected story from ThaJ_Media.");
+  const poster = safeURL(featured.poster_url);
+  const image = poster
+    ? `<img src="${escapeHTML(poster)}" alt="${title}" loading="lazy">`
+    : "";
 
-  // CURRENT YEAR
-  const year = $("#currentYear");
-  if (year) year.textContent = new Date().getFullYear();
+  container.innerHTML = `
+    <div class="featured-card">
+      <div class="featured-art">${image}</div>
+      <div class="featured-copy">
+        <span class="featured-tag">✦ THAJ_MEDIA FEATURED</span>
+        <h3>${title}</h3>
+        <p>${description}</p>
+        <div class="featured-actions">
+          <button class="btn-primary" type="button" data-open-movie="${escapeHTML(featured.id)}">View Details ↗</button>
+          <button class="btn-outline" type="button" data-save-movie="${escapeHTML(featured.id)}">＋ Watchlist</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
 
-  // SCROLL REVEAL ANIMATIONS
-  const revealElements = $$(".reveal");
+/* TRENDING AND NEW RELEASES */
+function renderHorizontalRows() {
+  const featured = movies.filter(movie => movie.featured === true);
+  const remaining = movies.filter(movie => movie.featured !== true);
 
-  if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, {
-      threshold: 0.12,
-      rootMargin: "0px 0px -35px 0px"
-    });
+  // Featured titles first, followed by recently updated titles.
+  const trending = [...featured, ...remaining].slice(0, 10);
+  const latest = [...movies].slice(0, 10);
 
-    revealElements.forEach((element) => revealObserver.observe(element));
+  trendingRow.innerHTML = trending.length
+    ? trending.map(movieCard).join("")
+    : `<div class="row-empty">No published movies are available yet.</div>`;
+
+  newReleasesRow.innerHTML = latest.length
+    ? latest.map(movieCard).join("")
+    : `<div class="row-empty">New releases will appear here when published.</div>`;
+}
+
+/* MAIN LIBRARY */
+function renderMovies() {
+  const query = movieSearch.value.toLowerCase().trim();
+
+  const filtered = movies.filter(movie => {
+    const category = normalizeCategory(movie.category);
+
+    const matchesCategory = activeFilter === "all" || category === activeFilter;
+
+    const searchableText = [
+      movie.title,
+      movie.category,
+      movie.description
+    ].join(" ").toLowerCase();
+
+    const matchesSearch = searchableText.includes(query);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  movieGrid.innerHTML = filtered.map(movieCard).join("");
+
+  document.getElementById("noResults").hidden = filtered.length !== 0;
+}
+
+/* WATCHLIST */
+function renderWatchlist() {
+  const savedIDs = getWatchlist();
+  const savedMovies = savedIDs
+    .map(saved => movies.find(movie => String(movie.id) === String(saved.id)))
+    .filter(Boolean);
+
+  watchlistRow.innerHTML = savedMovies.length
+    ? savedMovies.map(movieCard).join("")
+    : `<div class="row-empty">Your watchlist is empty. Save a movie to see it here.</div>`;
+}
+
+function toggleWatchlist(movieID) {
+  const movie = movies.find(item => String(item.id) === String(movieID));
+  if (!movie) return;
+
+  let list = getWatchlist();
+  const exists = list.some(item => String(item.id) === String(movieID));
+
+  if (exists) {
+    list = list.filter(item => String(item.id) !== String(movieID));
+    showNotification("Watchlist updated", `${movie.title} removed from your watchlist.`);
   } else {
-    revealElements.forEach((element) => element.classList.add("visible"));
+    list.push({ id: movie.id });
+    showNotification("Saved to your watchlist", `${movie.title} is ready for later.`);
   }
 
-  // CEO CINEMATIC SCROLL EXPERIENCE
-  const founderSection = $("#founder");
-  const founderVisual = $("#founderVisual");
-  const founderBackdrop = $("#founderBackdrop");
-  const founderDetails = $("#founderDetails");
-  const founderCaption = $("#founderCaption");
+  saveWatchlist(list);
+  renderMovies();
+  renderHorizontalRows();
+  renderWatchlist();
 
-  let founderFrame = null;
+  if (activeMovie && String(activeMovie.id) === String(movieID)) {
+    updateModalSaveButton();
+  }
+}
 
-  function updateFounderExperience() {
-    founderFrame = null;
+/* MOVIE DETAILS */
+function openMovieDetails(movieID) {
+  const movie = movies.find(item => String(item.id) === String(movieID));
+  if (!movie) return;
 
-    if (!founderSection || !founderVisual) return;
+  activeMovie = movie;
 
-    const rect = founderSection.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
+  const poster = safeURL(movie.poster_url);
+  const trailer = safeURL(movie.trailer_url);
+  const watchURL = safeURL(movie.movie_url);
 
-    // Progress starts as the founder section enters the screen.
-    const start = viewportHeight * 0.85;
-    const end = -rect.height * 0.45;
+  document.getElementById("modalPoster").innerHTML = poster
+    ? `<img src="${escapeHTML(poster)}" alt="${escapeHTML(movie.title)}">`
+    : `<div class="poster-fallback">${escapeHTML(movie.title)}</div>`;
 
-    let progress = (start - rect.top) / (start - end);
-    progress = Math.max(0, Math.min(1, progress));
+  document.getElementById("modalCategory").textContent = categoryLabel(movie.category);
+  document.getElementById("modalTitle").textContent = movie.title || "Untitled movie";
+  document.getElementById("modalDescription").textContent = movie.description || "More details about this movie will be available soon.";
 
-    // Image begins large and gradually becomes smaller.
-    const scale = 1 - (progress * 0.25);
-    const moveY = progress * -35;
+  const watchButton = document.getElementById("modalWatch");
+  const trailerButton = document.getElementById("modalTrailer");
 
-    founderVisual.style.transform =
-      `translate3d(0, ${moveY}px, 0) scale(${scale})`;
+  if (watchURL) {
+    watchButton.href = watchURL;
+    watchButton.style.display = "inline-flex";
+  } else {
+    watchButton.removeAttribute("href");
+    watchButton.style.display = "none";
+  }
 
-    // Background changes gradually as the visitor scrolls.
-    const colorOne = [16, 27, 59];
-    const colorTwo = [48, 31, 100];
-    const colorThree = [12, 67, 91];
+  if (trailer) {
+    trailerButton.href = trailer;
+    trailerButton.style.display = "inline-flex";
+  } else {
+    trailerButton.removeAttribute("href");
+    trailerButton.style.display = "none";
+  }
 
-    let from;
-    let to;
-    let localProgress;
+  document.getElementById("modalNote").textContent =
+    watchURL ? "Use the watch button to open the available movie link." :
+    "A viewing link has not been added for this title yet.";
 
-    if (progress < 0.5) {
-      from = colorOne;
-      to = colorTwo;
-      localProgress = progress * 2;
-    } else {
-      from = colorTwo;
-      to = colorThree;
-      localProgress = (progress - 0.5) * 2;
-    }
+  updateModalSaveButton();
 
-    const color = from.map((value, index) =>
-      Math.round(value + (to[index] - value) * localProgress)
-    );
+  const modal = document.getElementById("movieModal");
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+}
 
-    if (founderBackdrop) {
-      founderBackdrop.style.background =
-        `linear-gradient(130deg, rgb(${color.join(",")}), #17234b)`;
-    }
+function closeMovieDetails() {
+  document.getElementById("movieModal").classList.remove("open");
+  document.getElementById("movieModal").setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+  activeMovie = null;
+}
 
-    // Caption fades while the founder details become visible.
-    if (founderCaption) {
-      founderCaption.style.opacity = String(Math.max(0.15, 1 - progress * 1.7));
-    }
+function updateModalSaveButton() {
+  if (!activeMovie) return;
 
-    if (founderDetails) {
-      if (progress > 0.42) {
-        founderDetails.classList.add("visible");
-      } else {
-        founderDetails.classList.remove("visible");
+  const saved = getWatchlist().some(item => String(item.id) === String(activeMovie.id));
+  const button = document.getElementById("modalSave");
+
+  button.textContent = saved ? "✓ Remove from Watchlist" : "＋ Add to Watchlist";
+}
+
+/* NOTIFICATIONS */
+function showNotification(title, message) {
+  const box = document.getElementById("movieNotification");
+
+  document.getElementById("notificationTitle").textContent = title;
+  document.getElementById("notificationMessage").textContent = message;
+
+  box.classList.add("show");
+
+  clearTimeout(notificationTimer);
+  notificationTimer = setTimeout(() => {
+    box.classList.remove("show");
+  }, 6000);
+}
+
+/* LOAD MOVIES FROM SUPABASE */
+async function loadMovies(showStatus = true) {
+  if (showStatus) {
+    libraryStatus.textContent = "Loading movies from ThaJ_Media library...";
+    libraryStatus.classList.remove("error");
+  }
+
+  try {
+    const { data, error } = await db
+      .from("movies")
+      .select("*")
+      .eq("published", true)
+      .order("updated_at", { ascending: false });
+
+    if (error) throw error;
+
+    movies = data || [];
+
+    renderFeatured();
+    renderMovies();
+    renderHorizontalRows();
+    renderWatchlist();
+
+    libraryStatus.textContent = movies.length
+      ? `${movies.length} published ${movies.length === 1 ? "title" : "titles"} in the ThaJ_Media library.`
+      : "The movie library is ready. No published movies yet.";
+
+  } catch (error) {
+    console.error("Supabase movie loading error:", error);
+
+    libraryStatus.textContent =
+      "Unable to load movies. Check your Supabase connection and database permissions.";
+    libraryStatus.classList.add("error");
+
+    movieGrid.innerHTML = "";
+    trendingRow.innerHTML = `<div class="row-empty">Movie library is currently unavailable.</div>`;
+    newReleasesRow.innerHTML = `<div class="row-empty">Movie library is currently unavailable.</div>`;
+    renderWatchlist();
+  }
+}
+
+/* REALTIME MOVIE UPDATES */
+function startMovieRealtime() {
+  db.channel("thaj-media-live-movies")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "movies"
+      },
+      async payload => {
+        const newMovie = payload.new || {};
+        const oldMovie = payload.old || {};
+
+        await loadMovies(false);
+
+        if (
+          payload.eventType === "INSERT" &&
+          newMovie.published === true
+        ) {
+          showNotification(
+            "New movie released",
+            `${newMovie.title || "A new title"} has just been added to ThaJ_Media.`
+          );
+        }
+
+        if (
+          payload.eventType === "UPDATE" &&
+          newMovie.published === true &&
+          oldMovie.published !== true
+        ) {
+          showNotification(
+            "New movie released",
+            `${newMovie.title || "A new title"} is now available.`
+          );
+        }
       }
-    }
-  }
+    )
+    .subscribe(status => {
+      console.log("ThaJ_Media Realtime:", status);
+    });
+}
 
-  function requestFounderUpdate() {
-    if (founderFrame === null) {
-      founderFrame = requestAnimationFrame(updateFounderExperience);
-    }
-  }
+/* FILTER BUTTONS */
+document.getElementById("movieFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
 
-  window.addEventListener("scroll", requestFounderUpdate, { passive: true });
-  window.addEventListener("resize", requestFounderUpdate);
-  updateFounderExperience();
+  activeFilter = button.dataset.filter;
 
-  // MOVIE CATEGORY FILTERS
-  const filterButtons = $$(".filter-btn");
-  const movieCards = $$(".movie-card");
-  const movieSearch = $("#movieSearch");
-  const noResults = $("#noResults");
+  document.querySelectorAll(".filter-btn").forEach(item => {
+    item.classList.toggle("active", item === button);
+  });
 
-  let selectedCategory = "all";
+  renderMovies();
+});
 
-  function filterMovies() {
-    const searchTerm = movieSearch?.value.trim().toLowerCase() || "";
-    let visibleCount = 0;
+movieSearch.addEventListener("input", renderMovies);
 
-    movieCards.forEach((card) => {
-      const category = card.dataset.category || "";
-      const title = card.dataset.title || "";
+/* CATEGORY SHORTCUTS */
+document.querySelectorAll("[data-category-link]").forEach(button => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.categoryLink;
 
-      const categoryMatch =
-        selectedCategory === "all" || category === selectedCategory;
-
-      const searchMatch = title.toLowerCase().includes(searchTerm);
-
-      const show = categoryMatch && searchMatch;
-
-      card.classList.toggle("hidden", !show);
-
-      if (show) visibleCount++;
+    document.querySelectorAll(".filter-btn").forEach(item => {
+      item.classList.toggle("active", item.dataset.filter === activeFilter);
     });
 
-    if (noResults) {
-      noResults.hidden = visibleCount !== 0;
-    }
+    renderMovies();
+    document.getElementById("movies").scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+/* DELEGATED MOVIE BUTTONS */
+document.addEventListener("click", event => {
+  const openButton = event.target.closest("[data-open-movie]");
+  if (openButton) {
+    event.stopPropagation();
+    openMovieDetails(openButton.dataset.openMovie);
+    return;
   }
 
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      filterButtons.forEach((item) => item.classList.remove("active"));
-      button.classList.add("active");
-
-      selectedCategory = button.dataset.filter || "all";
-      filterMovies();
-    });
-  });
-
-  movieSearch?.addEventListener("input", filterMovies);
-
-  // MOVIE NOTIFICATION SYSTEM
-  const notification = $("#movieNotification");
-  const notificationTitle = $("#notificationTitle");
-  const notificationMessage = $("#notificationMessage");
-  const closeNotification = $("#closeNotification");
-
-  let notificationTimer;
-
-  function showMovieNotification(title, message) {
-    if (!notification) return;
-
-    if (notificationTitle) {
-      notificationTitle.textContent = title;
-    }
-
-    if (notificationMessage) {
-      notificationMessage.textContent = message;
-    }
-
-    notification.classList.add("show");
-
-    clearTimeout(notificationTimer);
-
-    notificationTimer = setTimeout(() => {
-      notification.classList.remove("show");
-    }, 7000);
+  const saveButton = event.target.closest("[data-save-movie]");
+  if (saveButton) {
+    event.stopPropagation();
+    toggleWatchlist(saveButton.dataset.saveMovie);
+    return;
   }
 
-  closeNotification?.addEventListener("click", () => {
-    notification?.classList.remove("show");
-    clearTimeout(notificationTimer);
-  });
+  const card = event.target.closest(".movie-card[data-movie-id]");
+  if (card) {
+    openMovieDetails(card.dataset.movieId);
+  }
+});
 
-  // This function can be called whenever a new movie is published.
-  window.showMovieNotification = showMovieNotification;
+document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && event.target.matches(".movie-card[data-movie-id]")) {
+    openMovieDetails(event.target.dataset.movieId);
+  }
+});
 
-  // MOVIE REQUEST TO WHATSAPP
-  const requestForm = $("#requestForm");
+/* MODAL CONTROLS */
+document.getElementById("modalClose").addEventListener("click", closeMovieDetails);
 
-  requestForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
+document.getElementById("movieModal").addEventListener("click", event => {
+  if (event.target.id === "movieModal") closeMovieDetails();
+});
 
-    const name = $("#requestName")?.value.trim();
-    const title = $("#requestTitle")?.value.trim();
-    const category = $("#requestCategory")?.value;
-    const details = $("#requestDetails")?.value.trim();
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeMovieDetails();
+});
 
-    if (!name || !title || !category) {
-      alert("Please complete your name, movie title and category.");
-      return;
-    }
+document.getElementById("modalSave").addEventListener("click", () => {
+  if (activeMovie) toggleWatchlist(activeMovie.id);
+});
 
-    const message = [
-      "Hello ThaJ_Media TV Network,",
-      "",
-      "I would like to request a movie or series.",
-      "",
-      `Name: ${name}`,
-      `Movie / Series: ${title}`,
-      `Category: ${category}`,
-      `Additional details: ${details || "None"}`,
-      "",
-      "Request fee: TZS 1,000",
-      "",
-      "Please guide me on the next step. Thank you."
-    ].join("\n");
+/* HORIZONTAL SCROLL BUTTONS */
+document.querySelectorAll("[data-scroll-target]").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = document.getElementById(button.dataset.scrollTarget);
+    const direction = Number(button.dataset.direction || 1);
 
-    const whatsappURL =
-      "https://wa.me/255682992091?text=" + encodeURIComponent(message);
-
-    window.open(whatsappURL, "_blank", "noopener");
-  });
-
-  // IMAGE ERROR CHECK
-  $$("img").forEach((image) => {
-    image.addEventListener("error", () => {
-      console.error("Image could not load:", image.getAttribute("src"));
+    target.scrollBy({
+      left: direction * Math.max(300, target.clientWidth * 0.75),
+      behavior: "smooth"
     });
   });
 });
+
+/* MOBILE MENU */
+const menuToggle = document.getElementById("menuToggle");
+const mainNav = document.getElementById("mainNav");
+
+menuToggle.addEventListener("click", () => {
+  mainNav.classList.toggle("open");
+});
+
+mainNav.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => mainNav.classList.remove("open"));
+});
+
+/* STICKY HEADER */
+const siteHeader = document.getElementById("siteHeader");
+
+function updateHeader() {
+  siteHeader.classList.toggle("scrolled", window.scrollY > 35);
+}
+window.addEventListener("scroll", updateHeader, { passive: true });
+updateHeader();
+
+/* SCROLL REVEAL */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+function observeRevealElements() {
+  document.querySelectorAll(".reveal:not(.visible)").forEach(element => {
+    revealObserver.observe(element);
+  });
+}
+observeRevealElements();
+
+/* PARALLAX + FOUNDER PRESENTATION */
+const founderSection = document.getElementById("founder");
+const founderImageWrap = document.getElementById("founderImageWrap");
+const founderBackdrop = document.getElementById("founderBackdrop");
+const founderDetails = document.getElementById("founderDetails");
+
+function updateFounderEffect() {
+  const rect = founderSection.getBoundingClientRect();
+  const windowHeight = window.innerHeight;
+
+  if (rect.top < windowHeight && rect.bottom > 0) {
+    const progress = Math.min(1, Math.max(0, (windowHeight - rect.top) / (windowHeight + rect.height * 0.35)));
+    const scale = 1 - (progress * 0.34);
+
+    founderImageWrap.style.transform = `scale(${scale})`;
+    founderBackdrop.style.background =
+      `radial-gradient(ellipse at 50% ${25 + progress * 35}%, #34336e 0%, #131a3a 42%, #080d20 78%)`;
+
+    if (progress > 0.48) {
+      founderDetails.classList.add("visible");
+    }
+  }
+}
+
+window.addEventListener("scroll", updateFounderEffect, { passive: true });
+updateFounderEffect();
+
+/* HERO PARALLAX */
+const hero = document.querySelector(".hero");
+const heroContent = document.querySelector(".hero-content");
+const heroOrbs = document.querySelectorAll(".hero-orb");
+
+function updateHeroParallax() {
+  if (!hero) return;
+
+  const rect = hero.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+
+  const movement = Math.max(0, -rect.top);
+
+  if (heroContent) {
+    heroContent.style.transform = `translateY(${movement * 0.16}px)`;
+  }
+
+  heroOrbs.forEach((orb, index) => {
+    orb.style.transform = `translateY(${movement * (index + 1) * 0.12}px)`;
+  });
+}
+window.addEventListener("scroll", updateHeroParallax, { passive: true });
+
+/* TANZANIA CLOCK */
+function updateClock() {
+  const now = new Date();
+
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Dar_es_Salaam",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  }).format(now);
+
+  const shortTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Dar_es_Salaam",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(now);
+
+  const date = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Dar_es_Salaam",
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  }).format(now);
+
+  document.getElementById("heroClock").textContent = time;
+  document.getElementById("heroDate").textContent = date;
+  document.getElementById("floatingTime").textContent = shortTime;
+  document.getElementById("floatingDate").textContent = "TANZANIA";
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+/* MOVIE REQUEST TO WHATSAPP */
+document.getElementById("requestForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = document.getElementById("requestName").value.trim();
+  const title = document.getElementById("requestTitle").value.trim();
+  const category = document.getElementById("requestCategory").value;
+  const details = document.getElementById("requestDetails").value.trim();
+
+  const message = [
+    "Hello ThaJ_Media TV Network,",
+    "",
+    "I would like to request a movie or series.",
+    "",
+    `Name: ${name}`,
+    `Movie / Series: ${title}`,
+    `Category: ${category}`,
+    `Additional details: ${details || "None"}`,
+    "",
+    "I understand the movie request fee is TZS 1,000.",
+    "Please guide me on the next step."
+  ].join("\n");
+
+  const whatsappURL = `https://wa.me/255682992091?text=${encodeURIComponent(message)}`;
+  window.open(whatsappURL, "_blank", "noopener");
+});
+
+/* FOOTER YEAR */
+document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+/* CLOSE NOTIFICATION */
+document.getElementById("closeNotification").addEventListener("click", () => {
+  document.getElementById("movieNotification").classList.remove("show");
+});
+
+/* PAGE STARTUP */
+async function startThaJMedia() {
+  await loadMovies();
+  startMovieRealtime();
+
+  setTimeout(() => {
+    document.getElementById("pageLoader").classList.add("loaded");
+  }, 400);
+
+  observeRevealElements();
+}
+
+window.addEventListener("load", () => {
+  startThaJMedia();
+});
+
+/* Fallback: hide loader if page load event has already passed */
+setTimeout(() => {
+  const loader = document.getElementById("pageLoader");
+  if (loader) loader.classList.add("loaded");
+}, 5000);
