@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThaJ_Media | Admin Dashboard</title>
+<meta name="theme-color" content="#090b16">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#090b16;color:#f4f6ff;font-family:Tahoma,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.topbar{background:#101326;border-bottom:1px solid #252b48;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:20px;font-weight:bold;letter-spacing:1px}
+.brand span{color:#8b75ff}
+.brand small{display:block;color:#929bb9;font-size:11px;margin-top:5px}
+.logout{background:#272c46;color:white;border:1px solid #42496d;padding:10px 18px;border-radius:8px}
+#login-section{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:420px;background:#12162b;border:1px solid #292f50;padding:35px;border-radius:18px}
+.login-box h1{margin-bottom:10px}
+.login-box p{color:#929bb9;margin-bottom:25px;line-height:1.6}
+input,textarea,select{width:100%;background:#0b0e1c;color:white;border:1px solid #303755;border-radius:8px;padding:13px;margin-top:8px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#8875ff}
+.field{margin-bottom:18px}
+.field label{font-size:13px;color:#c5cbea}
+textarea{min-height:110px;resize:vertical}
+.primary{background:linear-gradient(100deg,#6554e8,#2588ec);color:white;border:none;border-radius:8px;padding:14px;width:100%;font-weight:bold}
+.primary:disabled{opacity:.6;cursor:wait}
+#dashboard{display:none}
+.container{max-width:1250px;margin:auto;padding:35px 5%}
+.welcome{margin-bottom:28px}
+.welcome h1{font-size:27px;margin-bottom:8px}
+.welcome p{color:#929bb9;font-size:13px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:35px}
+.stat{background:#12162b;border:1px solid #292f50;border-radius:12px;padding:22px}
+.stat span{color:#929bb9;font-size:12px}
+.stat h2{font-size:30px;margin-top:10px;color:#a99aff}
+.panel{background:#12162b;border:1px solid #292f50;padding:25px;border-radius:14px;margin-bottom:30px}
+.panel h2{font-size:19px;margin-bottom:22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.full{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:25px;margin:10px 0 22px}
+.checks label{display:flex;align-items:center;gap:8px;color:#c5cbea;font-size:13px}
+.checks input{width:auto;margin:0}
+#poster-preview img{max-width:180px;max-height:220px;object-fit:contain;margin-top:12px;border-radius:8px}
+.form-actions{display:flex;gap:12px}
+.form-actions button{flex:1}
+.cancel{background:#292f50;color:white;border:1px solid #42496d;border-radius:8px;padding:13px}
+.movie-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.movie-heading input{max-width:300px;margin:0}
+.movie-card{display:grid;grid-template-columns:145px 1fr;gap:20px;background:#12162b;border:1px solid #292f50;padding:15px;border-radius:12px;margin-bottom:15px}
+.poster{height:190px;background:#202641;border-radius:8px;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover}
+.no-poster{height:100%;display:grid;place-items:center;color:#929bb9;font-size:11px}
+.category{color:#a99aff;font-size:11px;text-transform:uppercase}
+.movie-info h3{margin:8px 0;font-size:18px}
+.movie-info p{color:#929bb9;font-size:12px;line-height:1.6;margin-bottom:12px}
+.movie-status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px;font-size:11px}
+.published{color:#5be0a1}
+.draft{color:#ffbc65}
+.featured{color:#a99aff}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions button{border:none;border-radius:6px;padding:9px 12px;font-size:11px}
+.edit-btn{background:#292f50;color:white}
+.toggle-btn{background:#253b51;color:#80caff}
+.delete-btn{background:#482532;color:#ff9aab}
+.message{display:none;padding:13px;margin:15px 0;border-radius:8px;font-size:13px;line-height:1.5}
+.success{background:#12382e;color:#77e5b2}
+.error{background:#49232d;color:#ffabb8}
+.info{background:#202b49;color:#b8c8ff}
+.empty,.loading{padding:30px;color:#929bb9;text-align:center}
+@media(max-width:650px){
+.topbar{padding:16px 5%}
+.brand{font-size:15px}
+.container{padding-top:25px}
+.stats{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.movie-card{grid-template-columns:95px 1fr;gap:12px;padding:10px}
+.poster{height:140px}
+.movie-heading{align-items:stretch;flex-direction:column}
+.movie-heading input{max-width:none}
+.login-box{padding:25px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+<div class="brand">ThaJ<span>_</span>Media<small>TV NETWORK · ADMINISTRATION</small></div>
+<button class="logout" id="logout-button" hidden>Sign Out</button>
+</header>
+
+<section id="login-section">
+<div class="login-box">
+<h1>Admin Login</h1>
+<p>Welcome to ThaJ_Media TV Network management portal.</p>
+<div id="login-message" class="message"></div>
+<form id="login-form">
+<div class="field">
+<label>Email Address</label>
+<input type="email" id="login-email" placeholder="Admin email" required>
+</div>
+<div class="field">
+<label>Password</label>
+<input type="password" id="login-password" placeholder="Your password" required>
+</div>
+<button class="primary" id="login-button" type="submit">Sign In</button>
+</form>
+</div>
+</section>
+
+<main id="dashboard">
+<div class="container">
+
+<section class="welcome">
+<h1>Admin Dashboard</h1>
+<p>Manage ThaJ_Media movies and publications.</p>
+<p>Signed in as: <strong id="admin-email"></strong></p>
+</section>
+
+<div id="dashboard-message" class="message"></div>
+
+<section class="stats">
+<div class="stat"><span>Total Movies</span><h2 id="total-movies">0</h2></div>
+<div class="stat"><span>Published Movies</span><h2 id="published-movies">0</h2></div>
+<div class="stat"><span>Unpublished Movies</span><h2 id="draft-movies">0</h2></div>
+</section>
+
+<section class="panel">
+<h2 id="form-heading">Add New Movie</h2>
+<form id="movie-form">
+<input type="hidden" id="editing-id">
+
+<div class="form-grid">
+<div class="field">
+<label>Movie Title *</label>
+<input id="title" type="text" placeholder="Enter movie title" required>
+</div>
+
+<div class="field">
+<label>Category *</label>
+<select id="category">
+<option>Nollywood</option>
+<option>Korean</option>
+<option>International</option>
+<option>Hollywood</option>
+<option>Series</option>
+<option>Documentary</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="field full">
+<label>Description</label>
+<textarea id="description" placeholder="Write movie description..."></textarea>
+</div>
+
+<div class="field full">
+<label>Movie Poster *</label>
+<input id="poster" type="file" accept="image/*">
+<div id="poster-preview"></div>
+</div>
+
+<div class="field">
+<label>Trailer URL</label>
+<input id="trailer-url" type="url" placeholder="https://...">
+</div>
+
+<div class="field">
+<label>Movie Watch URL</label>
+<input id="movie-url" type="url" placeholder="https://...">
+</div>
+</div>
+
+<div class="checks">
+<label><input type="checkbox" id="featured"> Featured Movie</label>
+<label><input type="checkbox" id="published" checked> Publish Movie</label>
+</div>
+
+<div class="form-actions">
+<button class="primary" id="save-button" type="submit">Save Movie</button>
+<button class="cancel" id="cancel-edit" type="button">Clear Form</button>
+</div>
+</form>
+</section>
+
+<section>
+<div class="movie-heading">
+<h2>Movie Library</h2>
+<input type="search" id="movie-search" placeholder="Search movies...">
+</div>
+<div id="movie-list"><p class="loading">Loading movies...</p></div>
+</section>
+
+</div>
+</main>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL='https://oebqdjbmemppmurcyufr.supabase.co';
+const SUPABASE_KEY='sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU';
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+
+let currentMovies=[];
+let editingMovieId=null;
+let existingPoster='';
+
+function showMessage(text,type='info',target='dashboard-message'){
+const box=$(target);
+box.textContent=text;
+box.className='message '+type;
+box.style.display='block';
+}
+
+function escapeHTML(value=''){
+return String(value).replace(/[&<>"']/g,char=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+})[char]);
+}
+
+function showLogin(){
+$('login-section').style.display='flex';
+$('dashboard').style.display='none';
+$('logout-button').hidden=true;
+}
+
+async function verifyAdmin(){
+const {data:{session},error}=await db.auth.getSession();
+
+if(error||!session){
+showLogin();
+return;
+}
+
+const {data,isError}=await db.rpc('is_admin');
+
+if(isError||data!==true){
+await db.auth.signOut();
+showLogin();
+showMessage('This account is not authorized as an administrator.','error','login-message');
+return;
+}
+
+$('login-section').style.display='none';
+$('dashboard').style.display='block';
+$('logout-button').hidden=false;
+$('admin-email').textContent=session.user.email;
+
+await loadMovies();
+}
+
+$('login-form').addEventListener('submit',async event=>{
+event.preventDefault();
+
+const button=$('login-button');
+button.disabled=true;
+button.textContent='Signing in...';
+
+const {error}=await db.auth.signInWithPassword({
+email:$('login-email').value.trim(),
+password:$('login-password').value
+});
+
+button.disabled=false;
+button.textContent='Sign In';
+
+if(error){
+showMessage(error.message,'error','login-message');
+return;
+}
+
+await verifyAdmin();
+});
+
+$('logout-button').addEventListener('click',async()=>{
+await db.auth.signOut();
+showLogin();
+showMessage('You have signed out successfully.','success','login-message');
+});
+
+async function loadMovies(){
+$('movie-list').innerHTML='<p class="loading">Loading movies...</p>';
+
+const {data,error}=await db.from('movies')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(error){
+$('movie-list').innerHTML='';
+showMessage('Could not load movies: '+error.message,'error');
+return;
+}
+
+currentMovies=data||[];
+
+$('total-movies').textContent=currentMovies.length;
+$('published-movies').textContent=currentMovies.filter(m=>m.published).length;
+$('draft-movies').textContent=currentMovies.filter(m=>!m.published).length;
+
+renderMovies();
+}
+
+function renderMovies(){
+const search=$('movie-search').value.toLowerCase();
+
+const filtered=currentMovies.filter(movie=>
+(movie.title||'').toLowerCase().includes(search)||
+(movie.category||'').toLowerCase().includes(search)
+);
+
+if(!filtered.length){
+$('movie-list').innerHTML='<div class="empty">No movies found.</div>';
+return;
+}
+
+$('movie-list').innerHTML=filtered.map(movie=>`
+<article class="movie-card">
+<div class="poster">
+${movie.poster_url
+?`<img src="${escapeHTML(movie.poster_url)}" alt="${escapeHTML(movie.title)}">`
+:'<div class="no-poster">NO POSTER</div>'}
+</div>
+<div class="movie-info">
+<span class="category">${escapeHTML(movie.category)}</span>
+<h3>${escapeHTML(movie.title)}</h3>
+<p>${escapeHTML(movie.description||'No description provided.')}</p>
+<div class="movie-status">
+<span class="${movie.published?'published':'draft'}">${movie.published?'Published':'Unpublished'}</span>
+${movie.featured?'<span class="featured">Featured</span>':''}
+</div>
+<div class="actions">
+<button class="edit-btn" data-edit="${movie.id}">Edit</button>
+<button class="toggle-btn" data-toggle="${movie.id}">${movie.published?'Unpublish':'Publish'}</button>
+<button class="delete-btn" data-delete="${movie.id}">Delete</button>
+</div>
+</div>
+</article>`).join('');
+}
+
+function resetForm(){
+$('movie-form').reset();
+$('editing-id').value='';
+$('poster-preview').innerHTML='';
+$('form-heading').textContent='Add New Movie';
+$('save-button').textContent='Save Movie';
+editingMovieId=null;
+existingPoster='';
+}
+
+function editMovie(id){
+const movie=currentMovies.find(m=>String(m.id)===String(id));
+if(!movie)return;
+
+editingMovieId=movie.id;
+existingPoster=movie.poster_url||'';
+
+$('editing-id').value=movie.id;
+$('title').value=movie.title||'';
+$('description').value=movie.description||'';
+$('category').value=movie.category||'Nollywood';
+$('trailer-url').value=movie.trailer_url||'';
+$('movie-url').value=movie.movie_url||'';
+$('featured').checked=!!movie.featured;
+$('published').checked=!!movie.published;
+
+$('form-heading').textContent='Edit Movie';
+$('save-button').textContent='Update Movie';
+
+$('poster-preview').innerHTML=existingPoster
+?`<img src="${escapeHTML(existingPoster)}" alt="Current poster">`:'';
+
+$('movie-form').scrollIntoView({behavior:'smooth'});
+}
+
+async function uploadPoster(file){
+if(!file)return existingPoster;
+
+if(!file.type.startsWith('image/'))throw new Error('Select a valid image.');
+if(file.size>10*1024*1024)throw new Error('Poster must be smaller than 10MB.');
+
+const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
+const path='posters/'+crypto.randomUUID()+'-'+safeName;
+
+const {error}=await db.storage.from('movie-posters')
+.upload(path,file,{cacheControl:'3600',upsert:false});
+
+if(error)throw error;
+
+const {data}=db.storage.from('movie-posters').getPublicUrl(path);
+return data.publicUrl;
+}
+
+$('movie-form').addEventListener('submit',async event=>{
+event.preventDefault();
+
+const title=$('title').value.trim();
+const file=$('poster').files[0];
+
+if(!title){
+showMessage('Please enter the movie title.','error');
+return;
+}
+
+if(!editingMovieId&&!file){
+showMessage('Please upload a movie poster.','error');
+return;
+}
+
+const button=$('save-button');
+button.disabled=true;
+button.textContent='Saving...';
+
+try{
+const posterUrl=await uploadPoster(file);
+
+const movieData={
+title,
+description:$('description').value.trim(),
+category:$('category').value,
+poster_url:posterUrl,
+trailer_url:$('trailer-url').value.trim(),
+movie_url:$('movie-url').value.trim(),
+featured:$('featured').checked,
+published:$('published').checked,
+updated_at:new Date().toISOString()
+};
+
+let result;
+
+if(editingMovieId){
+result=await db.from('movies').update(movieData).eq('id',editingMovieId);
+}else{
+result=await db.from('movies').insert(movieData);
+}
+
+if(result.error)throw result.error;
+
+showMessage(editingMovieId?'Movie updated successfully!':'Movie added successfully!','success');
+resetForm();
+await loadMovies();
+
+}catch(error){
+showMessage('Error: '+error.message,'error');
+}finally{
+button.disabled=false;
+button.textContent=editingMovieId?'Update Movie':'Save Movie';
+}
+});
+
+$('poster').addEventListener('change',event=>{
+const file=event.target.files[0];
+if(!file)return;
+
+if(!file.type.startsWith('image/')||file.size>10*1024*1024){
+showMessage('Choose an image smaller than 10MB.','error');
+event.target.value='';
+return;
+}
+
+const reader=new FileReader();
+reader.onload=()=>{$('poster-preview').innerHTML=`<img src="${reader.result}" alt="Poster preview">`;};
+reader.readAsDataURL(file);
+});
+
+$('cancel-edit').addEventListener('click',resetForm);
+$('movie-search').addEventListener('input',renderMovies);
+
+$('movie-list').addEventListener('click',async event=>{
+const edit=event.target.closest('[data-edit]');
+const toggle=event.target.closest('[data-toggle]');
+const remove=event.target.closest('[data-delete]');
+
+if(edit){
+editMovie(edit.dataset.edit);
+return;
+}
+
+if(toggle){
+const movie=currentMovies.find(m=>String(m.id)===String(toggle.dataset.toggle));
+if(!movie)return;
+
+const {error}=await db.from('movies')
+.update({published:!movie.published,updated_at:new Date().toISOString()})
+.eq('id',movie.id);
+
+if(error){showMessage(error.message,'error');return;}
+
+showMessage('Movie status updated.','success');
+await loadMovies();
+return;
+}
+
+if(remove){
+const movie=currentMovies.find(m=>String(m.id)===String(remove.dataset.delete));
+if(!movie)return;
+
+if(!confirm(`Are you sure you want to delete "${movie.title}"?`))return;
+
+const {error}=await db.from('movies').delete().eq('id',movie.id);
+
+if(error){showMessage(error.message,'error');return;}
+
+showMessage('Movie deleted successfully.','success');
+await loadMovies();
+}
+});
+
+verifyAdmin();
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==='SIGNED_OUT')showLogin();
+});
+</script>
+
+</body>
+</html>
