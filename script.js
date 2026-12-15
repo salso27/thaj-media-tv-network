@@ -1,8 +1,9 @@
 
 /* =========================================================
    THAJ_MEDIA TV NETWORK
-   COMPLETE WEBSITE INTERACTIONS
-   Supabase + Movies + AI Stories + Cinematic Effects
+   COMPLETE WEBSITE SCRIPT
+   Supabase + Movie Player + Downloads + AI Stories
+   Cinematic Effects + Automated Trending Top 5
    ========================================================= */
 
 
@@ -11,12 +12,11 @@
    ========================================================= */
 
 const SUPABASE_URL = "https://oebqdjbmemppmurcyufr.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU";
 
 let db = null;
 
-if (window.supabase && window.supabase.createClient) {
+if (window.supabase?.createClient) {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
 
@@ -34,12 +34,12 @@ let activeSearch = "";
 let activeCountry = "All";
 let activeSort = "latest";
 let notificationTimer = null;
+let lenis = null;
 
 const WATCHLIST_KEY = "thaj_media_watchlist";
 
-const $ = (selector) => document.querySelector(selector);
-
-const $$ = (selector) => document.querySelectorAll(selector);
+const $ = selector => document.querySelector(selector);
+const $$ = selector => document.querySelectorAll(selector);
 
 
 /* =========================================================
@@ -62,11 +62,9 @@ function safeURL(value) {
   try {
     const url = new URL(value, window.location.href);
 
-    if (!["http:", "https:"].includes(url.protocol)) {
-      return "";
-    }
-
-    return url.href;
+    return ["http:", "https:"].includes(url.protocol)
+      ? url.href
+      : "";
   } catch {
     return "";
   }
@@ -89,7 +87,8 @@ function getMovieCategory(movie) {
 }
 
 function getMovieDescription(movie) {
-  return movie?.description || "Discover this entertainment experience on ThaJ_Media.";
+  return movie?.description ||
+    "Discover this entertainment experience on ThaJ_Media.";
 }
 
 function getMovieCountry(movie) {
@@ -98,13 +97,22 @@ function getMovieCountry(movie) {
 
 function isMovieFeatured(movie) {
   return movie?.featured === true ||
-         movie?.featured === "true" ||
-         movie?.featured === 1;
+    movie?.featured === "true" ||
+    movie?.featured === 1;
+}
+
+function isEnabled(value) {
+  return value === true ||
+    value === 1 ||
+    String(value).toLowerCase() === "true";
 }
 
 function getWatchlist() {
   try {
-    const saved = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]");
+    const saved = JSON.parse(
+      localStorage.getItem(WATCHLIST_KEY) || "[]"
+    );
+
     return Array.isArray(saved) ? saved.map(String) : [];
   } catch {
     return [];
@@ -115,7 +123,10 @@ function saveWatchlist(list) {
   try {
     localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
   } catch {
-    showNotification("Watchlist", "Your browser could not save this movie.");
+    showNotification(
+      "Watchlist",
+      "Your browser could not save this movie."
+    );
   }
 }
 
@@ -184,7 +195,6 @@ function updateTanzaniaClock() {
 
   if ($("#heroClock")) $("#heroClock").textContent = time;
   if ($("#heroDate")) $("#heroDate").textContent = date.toUpperCase();
-
   if ($("#floatingTime")) $("#floatingTime").textContent = shortTime;
   if ($("#floatingDate")) $("#floatingDate").textContent = "TANZANIA";
 }
@@ -211,15 +221,12 @@ function hidePreloader() {
 }
 
 window.addEventListener("load", hidePreloader);
-
 setTimeout(hidePreloader, 4500);
 
 
 /* =========================================================
    8. LENIS SMOOTH SCROLLING
    ========================================================= */
-
-let lenis = null;
 
 if (
   window.Lenis &&
@@ -240,7 +247,6 @@ if (
     }
 
     requestAnimationFrame(animateLenis);
-
   } catch (error) {
     console.warn("Lenis could not start:", error);
   }
@@ -257,9 +263,10 @@ const mainNav = $("#mainNav");
 menuToggle?.addEventListener("click", () => {
   mainNav?.classList.toggle("open");
 
-  const expanded = mainNav?.classList.contains("open");
-
-  menuToggle.setAttribute("aria-expanded", String(expanded));
+  menuToggle.setAttribute(
+    "aria-expanded",
+    String(mainNav?.classList.contains("open"))
+  );
 });
 
 $$(".main-nav a").forEach(link => {
@@ -341,12 +348,9 @@ function animateStatistics() {
   if (statsStarted) return;
 
   const stats = $$(".stat-number");
-
-  if (!stats.length) return;
-
   const section = $(".stats-grid");
 
-  if (!section) return;
+  if (!stats.length || !section) return;
 
   const observer = new IntersectionObserver(entries => {
     if (!entries[0].isIntersecting) return;
@@ -362,7 +366,9 @@ function animateStatistics() {
         const progress = Math.min((now - start) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
 
-        element.textContent = Math.floor(target * eased).toLocaleString();
+        element.textContent = Math.floor(
+          target * eased
+        ).toLocaleString();
 
         if (progress < 1) {
           requestAnimationFrame(updateNumber);
@@ -375,7 +381,6 @@ function animateStatistics() {
     });
 
     observer.disconnect();
-
   }, { threshold: 0.4 });
 
   observer.observe(section);
@@ -385,7 +390,7 @@ animateStatistics();
 
 
 /* =========================================================
-   13. PARALLAX & FOUNDER SCROLL EFFECT
+   13. PARALLAX & FOUNDER EFFECT
    ========================================================= */
 
 let scrollFramePending = false;
@@ -397,12 +402,9 @@ function updateScrollEffects() {
   const founderImage = $("#founderImageWrap");
   const founderBackdrop = $("#founderBackdrop");
 
-  if (hero && scrollY < hero.offsetHeight) {
-    const movement = Math.min(scrollY * 0.18, 120);
-
-    if (heroVisual) {
-      heroVisual.style.transform = `translateY(${movement}px)`;
-    }
+  if (hero && scrollY < hero.offsetHeight && heroVisual) {
+    heroVisual.style.transform =
+      `translateY(${Math.min(scrollY * 0.18, 120)}px)`;
   }
 
   if (founderImage) {
@@ -410,10 +412,16 @@ function updateScrollEffects() {
     const distance = window.innerHeight - rect.top;
 
     if (distance > 0 && rect.bottom > 0) {
-      const progress = Math.max(0, Math.min(distance / (window.innerHeight + rect.height), 1));
-      const scale = 1 - (progress * 0.045);
+      const progress = Math.max(
+        0,
+        Math.min(
+          distance / (window.innerHeight + rect.height),
+          1
+        )
+      );
 
-      founderImage.style.transform = `scale(${scale})`;
+      founderImage.style.transform =
+        `scale(${1 - progress * 0.045})`;
     }
   }
 
@@ -434,22 +442,19 @@ window.addEventListener("scroll", () => {
 
 
 /* =========================================================
-   14. 3D CARD TILT & IMAGE HOVER
+   14. 3D MOVIE CARD TILT
    ========================================================= */
 
 function enableMovieTilt() {
   if (
     window.matchMedia("(hover: none)").matches ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return;
-  }
+  ) return;
 
   $$(".movie-card:not([data-tilt-ready])").forEach(card => {
     card.dataset.tiltReady = "true";
 
     const poster = card.querySelector(".movie-poster-wrap");
-
     if (!poster) return;
 
     card.addEventListener("pointermove", event => {
@@ -458,11 +463,8 @@ function enableMovieTilt() {
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
 
-      const rotateY = (x - 0.5) * 10;
-      const rotateX = (0.5 - y) * 10;
-
       poster.style.transform =
-        `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        `perspective(800px) rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 10}deg)`;
     });
 
     card.addEventListener("pointerleave", () => {
@@ -474,7 +476,7 @@ function enableMovieTilt() {
 
 
 /* =========================================================
-   15. MAGNETIC CURSOR & CURSOR SPOTLIGHT
+   15. MAGNETIC CURSOR
    ========================================================= */
 
 const cursorGlow = $("#cursorGlow");
@@ -529,7 +531,6 @@ function createMovieCard(movie) {
 
   return `
     <article class="movie-card" data-movie-id="${id}">
-
       <div class="movie-poster-wrap">
 
         <img
@@ -549,6 +550,7 @@ function createMovieCard(movie) {
           data-watchlist-id="${id}"
           aria-label="${saved ? "Remove from watchlist" : "Add to watchlist"}"
           title="Watchlist"
+          type="button"
         >${saved ? "♥" : "♡"}</button>
 
         <div class="movie-card-info">
@@ -559,14 +561,12 @@ function createMovieCard(movie) {
         <div class="movie-card-hover">
           <span>▶</span>
         </div>
-
       </div>
 
       <div class="movie-card-meta">
         <span>${category}</span>
         <span>VIEW DETAILS ↗</span>
       </div>
-
     </article>
   `;
 }
@@ -615,7 +615,8 @@ function getFilteredMovies() {
     );
   } else if (activeSort === "oldest") {
     result.sort((a, b) =>
-      new Date(a.created_at || 0) - new Date(b.created_at || 0)
+      new Date(a.created_at || 0) -
+      new Date(b.created_at || 0)
     );
   } else {
     result.sort((a, b) =>
@@ -651,16 +652,13 @@ function renderMovieGrid() {
 
 function populateCountryFilter() {
   const select = $("#countryFilter");
-
   if (!select) return;
 
   const previous = activeCountry;
 
   const countries = [
     ...new Set(
-      allMovies
-        .map(getMovieCountry)
-        .filter(Boolean)
+      allMovies.map(getMovieCountry).filter(Boolean)
     )
   ].sort();
 
@@ -688,7 +686,6 @@ function populateCountryFilter() {
 
 $("#movieFilters")?.addEventListener("click", event => {
   const button = event.target.closest("[data-filter]");
-
   if (!button) return;
 
   activeCategory = button.dataset.filter || "All";
@@ -703,7 +700,6 @@ $("#movieFilters")?.addEventListener("click", event => {
 $$(".category-card").forEach(button => {
   button.addEventListener("click", () => {
     const category = button.dataset.category;
-
     if (!category) return;
 
     activeCategory = category;
@@ -717,7 +713,7 @@ $$(".category-card").forEach(button => {
 
     renderMovieGrid();
 
-    document.querySelector("#movies")?.scrollIntoView({
+    $("#movies")?.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
@@ -751,7 +747,6 @@ $("#movieSort")?.addEventListener("change", event => {
 
 function renderFeaturedMovie() {
   const container = $("#featuredMovieContent");
-
   if (!container) return;
 
   const featured = allMovies.find(isMovieFeatured);
@@ -774,7 +769,6 @@ function renderFeaturedMovie() {
 
   container.innerHTML = `
     <div class="featured-content">
-
       <img
         class="featured-image"
         src="${poster}"
@@ -783,7 +777,10 @@ function renderFeaturedMovie() {
       >
 
       <div class="featured-copy">
-        <span class="section-kicker">FEATURED MOVIE / ${category}</span>
+        <span class="section-kicker">
+          FEATURED MOVIE / ${category}
+        </span>
+
         <h3>${title}</h3>
         <p>${description}</p>
 
@@ -791,7 +788,6 @@ function renderFeaturedMovie() {
           Discover Movie ↗
         </button>
       </div>
-
     </div>
   `;
 }
@@ -804,7 +800,6 @@ function renderFeaturedMovie() {
 function renderHorizontalRows() {
   const latest = $("#newReleasesRow");
   const curated = $("#trendingRow");
-  const watchlist = $("#watchlistRow");
 
   const ordered = [...allMovies].sort((a, b) =>
     new Date(b.created_at || b.updated_at || 0) -
@@ -826,13 +821,11 @@ function renderHorizontalRows() {
   }
 
   renderWatchlist();
-
   enableMovieTilt();
 }
 
 function renderWatchlist() {
   const container = $("#watchlistRow");
-
   if (!container) return;
 
   const savedIDs = getWatchlist();
@@ -861,10 +854,18 @@ function toggleWatchlist(movieID) {
 
   if (list.includes(id)) {
     updated = list.filter(item => item !== id);
-    showNotification("Watchlist updated", "Movie removed from your collection.");
+
+    showNotification(
+      "Watchlist updated",
+      "Movie removed from your collection."
+    );
   } else {
     updated = [...list, id];
-    showNotification("Added to watchlist", "Movie saved to your personal collection.");
+
+    showNotification(
+      "Added to watchlist",
+      "Movie saved to your personal collection."
+    );
   }
 
   saveWatchlist(updated);
@@ -879,7 +880,448 @@ function toggleWatchlist(movieID) {
 
 
 /* =========================================================
-   23. MOVIE MODAL
+   23. MOVIE PLAYER STYLES
+   ========================================================= */
+
+function addMoviePlayerStyles() {
+  if ($("#thajMoviePlayerStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "thajMoviePlayerStyles";
+
+  style.textContent = `
+    .thaj-player-panel {
+      width:100%;
+      margin-top:25px;
+      padding:18px;
+      border:1px solid rgba(92,190,255,.18);
+      border-radius:15px;
+      background:linear-gradient(145deg,#101a32,#080e1d);
+      color:#f4f7ff;
+      font-family:Tahoma,Arial,sans-serif;
+    }
+
+    .thaj-player-heading {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+
+    .thaj-player-heading strong {
+      font-size:13px;
+      letter-spacing:1px;
+    }
+
+    .thaj-player-source {
+      color:#62ceff;
+      font-size:10px;
+      letter-spacing:1px;
+      font-weight:bold;
+    }
+
+    .thaj-player-screen {
+      width:100%;
+      aspect-ratio:16/9;
+      overflow:hidden;
+      border-radius:11px;
+      background:#030711;
+      border:1px solid rgba(100,180,255,.15);
+    }
+
+    .thaj-player-screen iframe {
+      width:100%;
+      height:100%;
+      display:block;
+      border:0;
+    }
+
+    .thaj-player-status {
+      color:#9aacc8;
+      font-size:12px;
+      line-height:1.7;
+      margin-top:12px;
+    }
+
+    .thaj-download-area {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:15px;
+      flex-wrap:wrap;
+      margin-top:18px;
+      padding-top:17px;
+      border-top:1px solid rgba(130,170,220,.13);
+    }
+
+    .thaj-download-area[hidden] {
+      display:none !important;
+    }
+
+    .thaj-download-info strong {
+      display:block;
+      font-size:13px;
+      margin-bottom:5px;
+    }
+
+    .thaj-download-info small {
+      color:#91a5c4;
+      font-size:11px;
+      line-height:1.6;
+    }
+
+    .thaj-download-button {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:12px 19px;
+      border:0;
+      border-radius:7px;
+      background:linear-gradient(110deg,#168bd0,#55caff);
+      color:#06101d !important;
+      font-family:Tahoma,Arial,sans-serif;
+      font-size:11px;
+      font-weight:900;
+      text-decoration:none !important;
+      cursor:pointer;
+      transition:.25s ease;
+    }
+
+    .thaj-download-button:hover {
+      transform:translateY(-2px);
+      box-shadow:0 8px 25px rgba(50,170,255,.25);
+    }
+
+    .thaj-download-button.locked {
+      background:#27344b;
+      color:#aabbd3 !important;
+      cursor:not-allowed;
+    }
+
+    @media(max-width:600px) {
+      .thaj-player-panel { padding:12px; }
+      .thaj-download-area {
+        align-items:flex-start;
+        flex-direction:column;
+      }
+      .thaj-download-button { width:100%; }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+
+/* =========================================================
+   24. CREATE MOVIE PLAYER
+   ========================================================= */
+
+function createMoviePlayer() {
+  addMoviePlayerStyles();
+
+  const modal = $("#movieModal");
+  const layout = modal?.querySelector(".modal-layout");
+
+  if (!layout) return null;
+
+  let panel = $("#thajMoviePlayer");
+
+  if (panel) return panel;
+
+  panel = document.createElement("div");
+  panel.id = "thajMoviePlayer";
+  panel.className = "thaj-player-panel";
+
+  panel.innerHTML = `
+    <div class="thaj-player-heading">
+      <strong>THAJ_MEDIA CINEMA</strong>
+      <span class="thaj-player-source" id="thajPlayerSource">
+        READY TO PLAY
+      </span>
+    </div>
+
+    <div class="thaj-player-screen">
+      <iframe
+        id="thajPlayerFrame"
+        src="about:blank"
+        title="ThaJ_Media Movie Player"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin">
+      </iframe>
+    </div>
+
+    <p class="thaj-player-status" id="thajPlayerStatus">
+      Select Watch Movie to start playback.
+    </p>
+
+    <div class="thaj-download-area" id="thajDownloadArea" hidden>
+      <div class="thaj-download-info">
+        <strong id="thajDownloadTitle">Movie Download</strong>
+        <small id="thajDownloadNote"></small>
+      </div>
+
+      <a
+        id="thajDownloadButton"
+        class="thaj-download-button"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        hidden>
+        DOWNLOAD MOVIE ↓
+      </a>
+    </div>
+  `;
+
+  layout.insertAdjacentElement("afterend", panel);
+
+  return panel;
+}
+
+
+/* =========================================================
+   25. YOUTUBE & GOOGLE DRIVE URL HANDLING
+   ========================================================= */
+
+function getYouTubeID(value) {
+  if (!value) return "";
+
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, "");
+
+    if (host === "youtu.be") {
+      return url.pathname.split("/").filter(Boolean)[0] || "";
+    }
+
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
+      if (url.searchParams.get("v")) {
+        return url.searchParams.get("v");
+      }
+
+      const parts = url.pathname.split("/").filter(Boolean);
+
+      if (["embed", "shorts", "live"].includes(parts[0])) {
+        return parts[1] || "";
+      }
+    }
+  } catch {
+    return "";
+  }
+
+  return "";
+}
+
+function getDriveID(value) {
+  if (!value) return "";
+
+  try {
+    const url = new URL(value);
+
+    if (
+      !url.hostname.includes("drive.google.com") &&
+      !url.hostname.includes("docs.google.com")
+    ) {
+      return "";
+    }
+
+    const pathMatch = url.pathname.match(
+      /\/file\/d\/([a-zA-Z0-9_-]+)/
+    );
+
+    if (pathMatch) return pathMatch[1];
+
+    return url.searchParams.get("id") || "";
+  } catch {
+    return "";
+  }
+}
+
+
+function getMoviePlaybackDetails(movie) {
+  const source = String(
+    movie.media_source || "youtube"
+  ).toLowerCase();
+
+  const youtubeURL = movie.youtube_url ||
+    (
+      source === "youtube" || !movie.media_source
+        ? movie.movie_url
+        : ""
+    );
+
+  const driveURL = movie.drive_url ||
+    (
+      source === "drive"
+        ? movie.movie_url
+        : ""
+    );
+
+  const youtubeID = getYouTubeID(youtubeURL);
+  const driveID = getDriveID(driveURL);
+
+  let playbackURL = "";
+  let playbackType = "";
+
+  if (source === "youtube" || source === "both") {
+    if (youtubeID) {
+      playbackURL =
+        "https://www.youtube-nocookie.com/embed/" +
+        encodeURIComponent(youtubeID) +
+        "?autoplay=1&rel=0";
+
+      playbackType = "YOUTUBE";
+    }
+  }
+
+  if (source === "drive") {
+    if (driveID) {
+      playbackURL =
+        "https://drive.google.com/file/d/" +
+        encodeURIComponent(driveID) +
+        "/preview";
+
+      playbackType = "GOOGLE DRIVE";
+    }
+  }
+
+  return {
+    source,
+    youtubeID,
+    driveID,
+    playbackURL,
+    playbackType
+  };
+}
+
+
+/* =========================================================
+   26. DOWNLOAD CONTROLS
+   ========================================================= */
+
+function updateDownloadControls(movie, details) {
+  const area = $("#thajDownloadArea");
+  const button = $("#thajDownloadButton");
+  const title = $("#thajDownloadTitle");
+  const note = $("#thajDownloadNote");
+
+  if (!area || !button || !title || !note) return;
+
+  area.hidden = true;
+  button.hidden = true;
+  button.removeAttribute("href");
+  button.classList.remove("locked");
+  button.onclick = null;
+
+  if (!isEnabled(movie.download_enabled)) return;
+
+  if (!details.driveID) return;
+
+  area.hidden = false;
+
+  const type = String(
+    movie.download_type || "free"
+  ).toLowerCase();
+
+  if (type === "paid") {
+    const price = Number(movie.download_price || 0);
+
+    title.textContent = "Premium Movie Download";
+
+    note.textContent = price > 0
+      ? "Price: TZS " + price.toLocaleString("en-TZ") +
+        ". Payment verification is not yet connected."
+      : "Paid download. Payment verification is not yet connected.";
+
+    button.hidden = false;
+    button.textContent = "PAYMENT REQUIRED";
+    button.classList.add("locked");
+    button.removeAttribute("href");
+    button.removeAttribute("target");
+
+    button.onclick = event => {
+      event.preventDefault();
+
+      showNotification(
+        "Premium download",
+        "Payment verification has not yet been connected. This download is locked."
+      );
+    };
+
+    return;
+  }
+
+  title.textContent = "Free Movie Download";
+
+  note.textContent =
+    "This movie is available for free download through Google Drive.";
+
+  button.hidden = false;
+  button.textContent = "DOWNLOAD MOVIE ↓";
+
+  button.href =
+    "https://drive.google.com/uc?export=download&id=" +
+    encodeURIComponent(details.driveID);
+
+  button.target = "_blank";
+  button.rel = "noopener noreferrer";
+}
+
+
+/* =========================================================
+   27. PLAY MOVIE
+   ========================================================= */
+
+function playActiveMovie() {
+  if (!activeMovie) return;
+
+  const details = getMoviePlaybackDetails(activeMovie);
+
+  const frame = $("#thajPlayerFrame");
+  const status = $("#thajPlayerStatus");
+  const sourceLabel = $("#thajPlayerSource");
+
+  if (!frame || !status || !sourceLabel) return;
+
+  if (!details.playbackURL) {
+    frame.src = "about:blank";
+
+    status.textContent =
+      "The movie playback link is unavailable or invalid. Please contact ThaJ_Media.";
+
+    sourceLabel.textContent = "PLAYBACK UNAVAILABLE";
+
+    showNotification(
+      "Playback unavailable",
+      "The movie link could not be opened. Please check the media link."
+    );
+
+    return;
+  }
+
+  frame.src = details.playbackURL;
+
+  sourceLabel.textContent = details.playbackType;
+
+  status.textContent =
+    "Now playing: " + getMovieTitle(activeMovie);
+
+  $("#thajMoviePlayer")?.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+}
+
+
+/* =========================================================
+   28. MOVIE MODAL
    ========================================================= */
 
 function openMovieModal(movie) {
@@ -888,7 +1330,6 @@ function openMovieModal(movie) {
   activeMovie = movie;
 
   const modal = $("#movieModal");
-
   if (!modal) return;
 
   const poster = $("#modalPoster");
@@ -905,27 +1346,50 @@ function openMovieModal(movie) {
   }
 
   if (title) title.textContent = getMovieTitle(movie);
-  if (category) category.textContent = getMovieCategory(movie).toUpperCase();
-  if (description) description.textContent = getMovieDescription(movie);
 
-  const movieURL = safeURL(movie.movie_url);
-  const trailerURL = safeURL(movie.trailer_url);
+  if (category) {
+    category.textContent =
+      getMovieCategory(movie).toUpperCase();
+  }
+
+  if (description) {
+    description.textContent = getMovieDescription(movie);
+  }
+
+  const details = getMoviePlaybackDetails(movie);
+
+  createMoviePlayer();
+
+  const frame = $("#thajPlayerFrame");
+  const status = $("#thajPlayerStatus");
+  const sourceLabel = $("#thajPlayerSource");
+
+  if (frame) frame.src = "about:blank";
+
+  if (status) {
+    status.textContent =
+      "Select Watch Movie to start playback.";
+  }
+
+  if (sourceLabel) {
+    sourceLabel.textContent =
+      details.playbackType || "READY TO PLAY";
+  }
 
   if (watch) {
-    if (movieURL) {
-      watch.href = movieURL;
-      watch.style.display = "inline-flex";
-      watch.textContent = "Watch Movie ↗";
-      watch.setAttribute("target", "_blank");
-    } else {
-      watch.removeAttribute("href");
-      watch.style.display = "none";
-    }
+    watch.href = "#";
+    watch.removeAttribute("target");
+    watch.style.display = "inline-flex";
+    watch.textContent = "▶ Watch Movie";
   }
 
   if (trailer) {
+    const trailerURL = safeURL(movie.trailer_url);
+
     if (trailerURL) {
       trailer.href = trailerURL;
+      trailer.target = "_blank";
+      trailer.rel = "noopener noreferrer";
       trailer.style.display = "inline-flex";
     } else {
       trailer.style.display = "none";
@@ -933,11 +1397,12 @@ function openMovieModal(movie) {
   }
 
   if (note) {
-    note.textContent = movieURL
-      ? "You will be redirected to the movie's available link."
-      : "The movie link is not currently available.";
+    note.textContent = details.playbackURL
+      ? "Watch this movie directly on ThaJ_Media."
+      : "Playback link is not currently available.";
   }
 
+  updateDownloadControls(movie, details);
   updateModalWatchlistButton();
 
   modal.classList.add("active");
@@ -947,8 +1412,11 @@ function openMovieModal(movie) {
 
 function closeMovieModal() {
   const modal = $("#movieModal");
-
   if (!modal) return;
+
+  const frame = $("#thajPlayerFrame");
+
+  if (frame) frame.src = "about:blank";
 
   modal.classList.remove("active");
   modal.setAttribute("aria-hidden", "true");
@@ -959,15 +1427,17 @@ function closeMovieModal() {
 
 function updateModalWatchlistButton() {
   const button = $("#modalSave");
-
   if (!button || !activeMovie) return;
 
-  const saved = isSaved(activeMovie.id);
-
-  button.textContent = saved
+  button.textContent = isSaved(activeMovie.id)
     ? "♥ Saved to Watchlist"
     : "+ Watchlist";
 }
+
+$("#modalWatch")?.addEventListener("click", event => {
+  event.preventDefault();
+  playActiveMovie();
+});
 
 $("#modalClose")?.addEventListener("click", closeMovieModal);
 
@@ -978,14 +1448,12 @@ $("#movieModal")?.addEventListener("click", event => {
 });
 
 $("#modalSave")?.addEventListener("click", () => {
-  if (activeMovie) {
-    toggleWatchlist(activeMovie.id);
-  }
+  if (activeMovie) toggleWatchlist(activeMovie.id);
 });
 
 
 /* =========================================================
-   24. STORY MODAL
+   29. STORY MODAL
    ========================================================= */
 
 function openStoryModal(story) {
@@ -994,7 +1462,6 @@ function openStoryModal(story) {
   activeStory = story;
 
   const modal = $("#storyModal");
-
   if (!modal) return;
 
   const title = $("#storyModalTitle");
@@ -1020,7 +1487,6 @@ function openStoryModal(story) {
 
 function closeStoryModal() {
   const modal = $("#storyModal");
-
   if (!modal) return;
 
   modal.classList.remove("active");
@@ -1046,7 +1512,10 @@ $("#storyViewMovie")?.addEventListener("click", () => {
   );
 
   if (!relatedMovie) {
-    showNotification("Movie unavailable", "The related movie could not be found.");
+    showNotification(
+      "Movie unavailable",
+      "The related movie could not be found."
+    );
     return;
   }
 
@@ -1056,12 +1525,11 @@ $("#storyViewMovie")?.addEventListener("click", () => {
 
 
 /* =========================================================
-   25. AI MOVIE STORIES
+   30. AI MOVIE STORIES
    ========================================================= */
 
 function renderStories() {
   const grid = $("#storyGrid");
-
   if (!grid) return;
 
   if (!allStories.length) {
@@ -1084,12 +1552,18 @@ function renderStories() {
       : "assets/logo.webp";
 
     const title = escapeHTML(story.title || "Movie Story");
-    const intro = escapeHTML(story.introduction || "Discover the story behind this movie.");
-    const movieTitle = escapeHTML(movie ? getMovieTitle(movie) : "Movie feature");
+
+    const intro = escapeHTML(
+      story.introduction ||
+      "Discover the story behind this movie."
+    );
+
+    const movieTitle = escapeHTML(
+      movie ? getMovieTitle(movie) : "Movie feature"
+    );
 
     return `
       <article class="story-card" data-story-id="${escapeHTML(story.id)}">
-
         <img
           src="${escapeHTML(poster)}"
           alt="${movieTitle}"
@@ -1100,10 +1574,11 @@ function renderStories() {
           <span>THAJ_MEDIA STORY FEATURE</span>
           <h3>${title}</h3>
           <p>${intro}</p>
-          <p class="story-related-movie">MOVIE: ${movieTitle}</p>
+          <p class="story-related-movie">
+            MOVIE: ${movieTitle}
+          </p>
           <span class="story-read-more">READ STORY ↗</span>
         </div>
-
       </article>
     `;
   }).join("");
@@ -1113,26 +1588,29 @@ function renderStories() {
 
 
 /* =========================================================
-   26. GLOBAL CLICK HANDLER
+   31. GLOBAL CLICK HANDLER
    ========================================================= */
 
 document.addEventListener("click", event => {
-
-  const watchlistButton = event.target.closest("[data-watchlist-id]");
+  const watchlistButton =
+    event.target.closest("[data-watchlist-id]");
 
   if (watchlistButton) {
     event.stopPropagation();
+
     toggleWatchlist(watchlistButton.dataset.watchlistId);
     return;
   }
 
-  const movieButton = event.target.closest("[data-open-movie]");
+  const movieButton =
+    event.target.closest("[data-open-movie]");
 
   if (movieButton) {
     event.stopPropagation();
 
     const movie = allMovies.find(item =>
-      getMovieID(item) === String(movieButton.dataset.openMovie)
+      getMovieID(item) ===
+      String(movieButton.dataset.openMovie)
     );
 
     openMovieModal(movie);
@@ -1143,11 +1621,11 @@ document.addEventListener("click", event => {
 
   if (movieCard) {
     const movie = allMovies.find(item =>
-      getMovieID(item) === String(movieCard.dataset.movieId)
+      getMovieID(item) ===
+      String(movieCard.dataset.movieId)
     );
 
     if (movie) openMovieModal(movie);
-
     return;
   }
 
@@ -1155,26 +1633,30 @@ document.addEventListener("click", event => {
 
   if (storyCard) {
     const story = allStories.find(item =>
-      String(item.id) === String(storyCard.dataset.storyId)
+      String(item.id) ===
+      String(storyCard.dataset.storyId)
     );
 
     if (story) openStoryModal(story);
   }
-
 });
 
 
 /* =========================================================
-   27. HORIZONTAL SCROLL CONTROLS
+   32. HORIZONTAL SCROLL CONTROLS
    ========================================================= */
 
 $$("[data-scroll-target]").forEach(button => {
   button.addEventListener("click", () => {
-    const target = document.getElementById(button.dataset.scrollTarget);
+    const target = document.getElementById(
+      button.dataset.scrollTarget
+    );
 
     if (!target) return;
 
-    const direction = Number(button.dataset.direction || 1);
+    const direction = Number(
+      button.dataset.direction || 1
+    );
 
     target.scrollBy({
       left: direction * 400,
@@ -1185,7 +1667,7 @@ $$("[data-scroll-target]").forEach(button => {
 
 
 /* =========================================================
-   28. MOVIE REQUEST VIA WHATSAPP
+   33. MOVIE REQUEST VIA WHATSAPP
    ========================================================= */
 
 $("#requestForm")?.addEventListener("submit", event => {
@@ -1197,7 +1679,10 @@ $("#requestForm")?.addEventListener("submit", event => {
   const details = $("#requestDetails")?.value.trim();
 
   if (!name || !title || !category) {
-    showNotification("Incomplete request", "Please fill in the required information.");
+    showNotification(
+      "Incomplete request",
+      "Please fill in the required information."
+    );
     return;
   }
 
@@ -1220,7 +1705,11 @@ $("#requestForm")?.addEventListener("submit", event => {
     "https://wa.me/255682992091?text=" +
     encodeURIComponent(message);
 
-  window.open(whatsappURL, "_blank", "noopener,noreferrer");
+  window.open(
+    whatsappURL,
+    "_blank",
+    "noopener,noreferrer"
+  );
 
   showNotification(
     "Request prepared",
@@ -1230,12 +1719,11 @@ $("#requestForm")?.addEventListener("submit", event => {
 
 
 /* =========================================================
-   29. PAGE TRANSITIONS
+   34. PAGE TRANSITIONS
    ========================================================= */
 
 document.addEventListener("click", event => {
   const link = event.target.closest("a");
-
   if (!link) return;
 
   const href = link.getAttribute("href");
@@ -1246,9 +1734,7 @@ document.addEventListener("click", event => {
     href.startsWith("javascript:") ||
     link.target === "_blank" ||
     link.hasAttribute("download")
-  ) {
-    return;
-  }
+  ) return;
 
   let destination;
 
@@ -1275,7 +1761,7 @@ document.addEventListener("click", event => {
 
 
 /* =========================================================
-   30. KEYBOARD MODAL CONTROL
+   35. KEYBOARD MODAL CONTROL
    ========================================================= */
 
 document.addEventListener("keydown", event => {
@@ -1288,13 +1774,18 @@ document.addEventListener("keydown", event => {
 
 
 /* =========================================================
-   31. SUPABASE MOVIE LOADING
+   36. SUPABASE MOVIE LOADING
    ========================================================= */
 
 async function loadMovies(showLoading = true) {
   if (!db) {
     console.error("Supabase client is unavailable.");
-    showNotification("Connection unavailable", "Movie database could not be reached.");
+
+    showNotification(
+      "Connection unavailable",
+      "Movie database could not be reached."
+    );
+
     return;
   }
 
@@ -1320,11 +1811,19 @@ async function loadMovies(showLoading = true) {
 
     allMovies = Array.isArray(data) ? data : [];
 
+    // Make movie data accessible to the Trending system.
+    window.allMovies = allMovies;
+
     populateCountryFilter();
     renderMovieGrid();
     renderFeaturedMovie();
     renderHorizontalRows();
     renderStories();
+
+    // Refresh the automatic Trending Top 5.
+    if (typeof window.refreshThajTrending === "function") {
+      window.refreshThajTrending();
+    }
 
   } catch (error) {
     console.error("Movie loading error:", error);
@@ -1346,7 +1845,7 @@ async function loadMovies(showLoading = true) {
 
 
 /* =========================================================
-   32. SUPABASE AI STORY LOADING
+   37. SUPABASE AI STORY LOADING
    ========================================================= */
 
 async function loadStories() {
@@ -1375,7 +1874,7 @@ async function loadStories() {
 
 
 /* =========================================================
-   33. REALTIME MOVIE UPDATES
+   38. REALTIME MOVIE UPDATES
    ========================================================= */
 
 function subscribeToMovieUpdates() {
@@ -1390,7 +1889,6 @@ function subscribeToMovieUpdates() {
         table: "movies"
       },
       async payload => {
-
         const newMovie = payload.new;
 
         await loadMovies(false);
@@ -1411,7 +1909,7 @@ function subscribeToMovieUpdates() {
 
 
 /* =========================================================
-   34. REALTIME STORY UPDATES
+   39. REALTIME STORY UPDATES
    ========================================================= */
 
 function subscribeToStoryUpdates() {
@@ -1434,7 +1932,7 @@ function subscribeToStoryUpdates() {
 
 
 /* =========================================================
-   35. LAZY IMAGE LOADING FALLBACK
+   40. LAZY IMAGE FALLBACK
    ========================================================= */
 
 document.addEventListener("error", event => {
@@ -1446,54 +1944,12 @@ document.addEventListener("error", event => {
 
   image.dataset.fallbackApplied = "true";
   image.src = "assets/logo.webp";
-
 }, true);
 
 
 /* =========================================================
-   36. INITIALIZE WEBSITE
+   41. AUTOMATED TRENDING TOP 5 — STYLES
    ========================================================= */
-
-async function initializeThaJMedia() {
-
-  observeRevealElements();
-
-  animateStatistics();
-
-  updateHeader();
-
-  updateScrollEffects();
-
-  if (!db) {
-    showNotification(
-      "Database unavailable",
-      "Please check the Supabase connection."
-    );
-    return;
-  }
-
-  await loadMovies();
-
-  await loadStories();
-
-  subscribeToMovieUpdates();
-
-  subscribeToStoryUpdates();
-
-  console.log("ThaJ_Media TV Network initialized successfully.");
-}
-
-initializeThaJMedia();
-
-
-/* =========================================================
-   END OF THAJ_MEDIA TV NETWORK SCRIPT
-   ========================================================= */
-
-/* =========================================================
-   THAJ_MEDIA — AUTOMATED TRENDING TOP 5
-   Automatic latest movies + cinematic slider
-========================================================= */
 
 (function () {
   "use strict";
@@ -1505,8 +1961,6 @@ initializeThaJMedia();
   let currentIndex = 0;
   let autoSlideTimer = null;
 
-  /* ---------- CSS ---------- */
-
   function addTrendingStyles() {
     if (document.getElementById(STYLE_ID)) return;
 
@@ -1515,286 +1969,271 @@ initializeThaJMedia();
 
     style.textContent = `
       #${SECTION_ID} {
-        position: relative;
-        width: 100%;
-        padding: 75px 0;
-        overflow: hidden;
+        position:relative;
+        width:100%;
+        padding:75px 0;
+        overflow:hidden;
         background:
-          radial-gradient(ellipse at 15% 20%, rgba(30,110,190,.13), transparent 45%),
+          radial-gradient(ellipse at 15% 20%,rgba(30,110,190,.13),transparent 45%),
           linear-gradient(135deg,#080d1b,#0b1328 55%,#080d1b);
-        color: #f5f8ff;
+        color:#f5f8ff;
       }
 
-      #${SECTION_ID} * {
-        box-sizing: border-box;
-      }
+      #${SECTION_ID} * { box-sizing:border-box; }
 
       #${SECTION_ID} .thaj-trending-inner {
-        width: min(1240px,92%);
-        margin: auto;
+        width:min(1240px,92%);
+        margin:auto;
       }
 
       #${SECTION_ID} .thaj-trending-heading {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 20px;
-        margin-bottom: 30px;
+        display:flex;
+        align-items:flex-end;
+        justify-content:space-between;
+        gap:20px;
+        margin-bottom:30px;
       }
 
       #${SECTION_ID} .thaj-trending-kicker {
-        color: #65cfff;
-        font-size: 11px;
-        letter-spacing: 4px;
-        font-weight: 700;
-        text-transform: uppercase;
-        margin-bottom: 10px;
+        color:#65cfff;
+        font-size:11px;
+        letter-spacing:4px;
+        font-weight:700;
+        text-transform:uppercase;
+        margin-bottom:10px;
       }
 
       #${SECTION_ID} .thaj-trending-title {
-        font-family: Tahoma,Arial,sans-serif;
-        font-size: clamp(25px,4vw,43px);
-        line-height: 1.15;
-        font-weight: 900;
-        letter-spacing: -1.5px;
-        margin: 0;
+        font-family:Tahoma,Arial,sans-serif;
+        font-size:clamp(25px,4vw,43px);
+        line-height:1.15;
+        font-weight:900;
+        letter-spacing:-1.5px;
+        margin:0;
       }
 
       #${SECTION_ID} .thaj-trending-title span {
-        color: #55caff;
+        color:#55caff;
       }
 
       #${SECTION_ID} .thaj-trending-subtitle {
-        color: #94a8c9;
-        font-size: 12px;
-        margin-top: 10px;
+        color:#94a8c9;
+        font-size:12px;
+        margin-top:10px;
       }
 
       #${SECTION_ID} .thaj-trending-live {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: #75e6bd;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 1.5px;
-        white-space: nowrap;
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        color:#75e6bd;
+        font-size:10px;
+        font-weight:800;
+        letter-spacing:1.5px;
+        white-space:nowrap;
       }
 
       #${SECTION_ID} .thaj-live-dot {
-        width: 7px;
-        height: 7px;
-        background: #4ce5a5;
-        border-radius: 50%;
-        box-shadow: 0 0 12px #4ce5a5;
-        animation: thajLivePulse 1.5s infinite;
+        width:7px;
+        height:7px;
+        background:#4ce5a5;
+        border-radius:50%;
+        box-shadow:0 0 12px #4ce5a5;
+        animation:thajLivePulse 1.5s infinite;
       }
 
       @keyframes thajLivePulse {
-        50% { opacity: .35; transform: scale(.7); }
+        50% { opacity:.35; transform:scale(.7); }
       }
 
       #${SECTION_ID} .thaj-trending-slider {
-        position: relative;
-        overflow: hidden;
+        position:relative;
+        overflow:hidden;
       }
 
       #${SECTION_ID} .thaj-trending-track {
-        display: flex;
-        gap: 20px;
-        transition: transform .75s cubic-bezier(.2,.75,.25,1);
-        will-change: transform;
+        display:flex;
+        gap:20px;
+        transition:transform .75s cubic-bezier(.2,.75,.25,1);
+        will-change:transform;
       }
 
       #${SECTION_ID} .thaj-trending-card {
-        position: relative;
-        flex: 0 0 calc((100% - 40px) / 3);
-        min-width: 0;
-        overflow: hidden;
-        border-radius: 13px;
-        background: #111d35;
-        border: 1px solid rgba(115,174,255,.12);
-        cursor: pointer;
-        transform: translateY(0);
-        transition:
-          transform .4s ease,
-          border-color .4s ease,
-          box-shadow .4s ease;
+        position:relative;
+        flex:0 0 calc((100% - 40px)/3);
+        min-width:0;
+        overflow:hidden;
+        border-radius:13px;
+        background:#111d35;
+        border:1px solid rgba(115,174,255,.12);
+        cursor:pointer;
+        transition:transform .4s ease,border-color .4s ease,box-shadow .4s ease;
       }
 
       #${SECTION_ID} .thaj-trending-card:hover {
-        transform: translateY(-9px);
-        border-color: rgba(80,195,255,.7);
-        box-shadow: 0 18px 45px rgba(0,0,0,.4);
+        transform:translateY(-9px);
+        border-color:rgba(80,195,255,.7);
+        box-shadow:0 18px 45px rgba(0,0,0,.4);
       }
 
       #${SECTION_ID} .thaj-trending-poster {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 10;
-        overflow: hidden;
-        background: #172641;
+        position:relative;
+        width:100%;
+        aspect-ratio:16/10;
+        overflow:hidden;
+        background:#172641;
       }
 
       #${SECTION_ID} .thaj-trending-poster img {
-        width: 100%;
-        height: 100%;
-        display: block;
-        object-fit: cover;
-        transition: transform .8s cubic-bezier(.2,.7,.2,1);
+        width:100%;
+        height:100%;
+        display:block;
+        object-fit:cover;
+        transition:transform .8s cubic-bezier(.2,.7,.2,1);
       }
 
       #${SECTION_ID} .thaj-trending-card:hover img {
-        transform: scale(1.09);
+        transform:scale(1.09);
       }
 
       #${SECTION_ID} .thaj-trending-overlay {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          0deg,
-          rgba(3,8,19,.94),
-          rgba(3,8,19,.08) 70%
-        );
+        position:absolute;
+        inset:0;
+        background:linear-gradient(0deg,rgba(3,8,19,.94),rgba(3,8,19,.08) 70%);
       }
 
       #${SECTION_ID} .thaj-trending-rank {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        z-index: 2;
-        font-size: 23px;
-        font-weight: 900;
-        color: white;
-        text-shadow: 0 2px 12px rgba(0,0,0,.7);
-        font-style: italic;
+        position:absolute;
+        top:12px;
+        left:12px;
+        z-index:2;
+        font-size:23px;
+        font-weight:900;
+        color:white;
+        text-shadow:0 2px 12px rgba(0,0,0,.7);
+        font-style:italic;
       }
 
       #${SECTION_ID} .thaj-trending-rank small {
-        display: block;
-        font-size: 8px;
-        letter-spacing: 2px;
-        color: #63d1ff;
-        font-style: normal;
+        display:block;
+        font-size:8px;
+        letter-spacing:2px;
+        color:#63d1ff;
+        font-style:normal;
       }
 
       #${SECTION_ID} .thaj-trending-card-info {
-        padding: 15px 15px 18px;
+        padding:15px 15px 18px;
       }
 
       #${SECTION_ID} .thaj-trending-category {
-        color: #63ceff;
-        font-size: 9px;
-        text-transform: uppercase;
-        letter-spacing: 1.8px;
-        font-weight: 800;
+        color:#63ceff;
+        font-size:9px;
+        text-transform:uppercase;
+        letter-spacing:1.8px;
+        font-weight:800;
       }
 
       #${SECTION_ID} .thaj-trending-movie-title {
-        color: #f5f8ff;
-        font-size: 15px;
-        line-height: 1.4;
-        font-weight: 800;
-        margin: 8px 0 0;
-        font-family: Tahoma,Arial,sans-serif;
+        color:#f5f8ff;
+        font-size:15px;
+        line-height:1.4;
+        font-weight:800;
+        margin:8px 0 0;
+        font-family:Tahoma,Arial,sans-serif;
       }
 
       #${SECTION_ID} .thaj-trending-empty {
-        padding: 35px 20px;
-        text-align: center;
-        color: #91a5c5;
-        background: rgba(20,35,60,.5);
-        border: 1px solid rgba(115,174,255,.12);
-        border-radius: 12px;
+        padding:35px 20px;
+        text-align:center;
+        color:#91a5c5;
+        background:rgba(20,35,60,.5);
+        border:1px solid rgba(115,174,255,.12);
+        border-radius:12px;
+        width:100%;
       }
 
       #${SECTION_ID} .thaj-trending-controls {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 23px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        margin-top:23px;
       }
 
       #${SECTION_ID} .thaj-trending-dots {
-        display: flex;
-        gap: 7px;
-        align-items: center;
+        display:flex;
+        gap:7px;
+        align-items:center;
       }
 
       #${SECTION_ID} .thaj-trending-dot {
-        width: 7px;
-        height: 7px;
-        border: 0;
-        border-radius: 10px;
-        background: #344663;
-        padding: 0;
-        cursor: pointer;
-        transition: .3s ease;
+        width:7px;
+        height:7px;
+        border:0;
+        border-radius:10px;
+        background:#344663;
+        padding:0;
+        cursor:pointer;
+        transition:.3s ease;
       }
 
       #${SECTION_ID} .thaj-trending-dot.active {
-        width: 25px;
-        background: #59caff;
+        width:25px;
+        background:#59caff;
       }
 
       #${SECTION_ID} .thaj-trending-arrows {
-        display: flex;
-        gap: 9px;
+        display:flex;
+        gap:9px;
       }
 
       #${SECTION_ID} .thaj-trending-arrow {
-        width: 39px;
-        height: 39px;
-        border-radius: 50%;
-        border: 1px solid rgba(110,190,255,.3);
-        color: #dff5ff;
-        background: rgba(35,65,105,.35);
-        cursor: pointer;
-        font-size: 18px;
-        transition: .3s ease;
+        width:39px;
+        height:39px;
+        border-radius:50%;
+        border:1px solid rgba(110,190,255,.3);
+        color:#dff5ff;
+        background:rgba(35,65,105,.35);
+        cursor:pointer;
+        font-size:18px;
+        transition:.3s ease;
       }
 
       #${SECTION_ID} .thaj-trending-arrow:hover {
-        background: #168bd0;
-        border-color: #168bd0;
-        transform: scale(1.08);
+        background:#168bd0;
+        border-color:#168bd0;
+        transform:scale(1.08);
       }
 
       @media(max-width:850px) {
         #${SECTION_ID} .thaj-trending-card {
-          flex-basis: calc((100% - 20px) / 2);
+          flex-basis:calc((100% - 20px)/2);
         }
       }
 
       @media(max-width:560px) {
-        #${SECTION_ID} {
-          padding: 52px 0;
-        }
-
-        #${SECTION_ID} .thaj-trending-inner {
-          width: 92%;
-        }
+        #${SECTION_ID} { padding:52px 0; }
 
         #${SECTION_ID} .thaj-trending-heading {
-          align-items: flex-start;
-          flex-direction: column;
-          gap: 13px;
+          align-items:flex-start;
+          flex-direction:column;
+          gap:13px;
         }
 
         #${SECTION_ID} .thaj-trending-card {
-          flex-basis: 82%;
+          flex-basis:82%;
         }
 
         #${SECTION_ID} .thaj-trending-track {
-          gap: 13px;
+          gap:13px;
         }
 
         #${SECTION_ID} .thaj-trending-controls {
-          margin-top: 18px;
+          margin-top:18px;
         }
 
         #${SECTION_ID} .thaj-trending-card-info {
-          padding: 12px;
+          padding:12px;
         }
       }
 
@@ -1802,8 +2241,8 @@ initializeThaJMedia();
         #${SECTION_ID} *,
         #${SECTION_ID} *::before,
         #${SECTION_ID} *::after {
-          animation-duration: .01ms !important;
-          transition-duration: .01ms !important;
+          animation-duration:.01ms !important;
+          transition-duration:.01ms !important;
         }
       }
     `;
@@ -1811,7 +2250,10 @@ initializeThaJMedia();
     document.head.appendChild(style);
   }
 
-  /* ---------- CREATE SECTION ---------- */
+
+  /* =======================================================
+     42. CREATE TRENDING SECTION
+     ======================================================= */
 
   function createTrendingSection() {
     if (document.getElementById(SECTION_ID)) return;
@@ -1852,10 +2294,12 @@ initializeThaJMedia();
 
           <div class="thaj-trending-arrows">
             <button class="thaj-trending-arrow"
-              id="thajTrendingPrev" aria-label="Previous movies">‹</button>
+              id="thajTrendingPrev"
+              aria-label="Previous movies">‹</button>
 
             <button class="thaj-trending-arrow"
-              id="thajTrendingNext" aria-label="Next movies">›</button>
+              id="thajTrendingNext"
+              aria-label="Next movies">›</button>
           </div>
         </div>
 
@@ -1885,6 +2329,7 @@ initializeThaJMedia();
       target.parentNode.insertBefore(section, target);
     } else {
       const footer = document.querySelector("footer");
+
       if (footer) {
         footer.parentNode.insertBefore(section, footer);
       } else {
@@ -1892,11 +2337,15 @@ initializeThaJMedia();
       }
     }
 
-    document.getElementById("thajTrendingPrev")
-      .addEventListener("click", () => moveTrending(-1));
+    $("#thajTrendingPrev")?.addEventListener(
+      "click",
+      () => moveTrending(-1)
+    );
 
-    document.getElementById("thajTrendingNext")
-      .addEventListener("click", () => moveTrending(1));
+    $("#thajTrendingNext")?.addEventListener(
+      "click",
+      () => moveTrending(1)
+    );
 
     section.addEventListener("mouseenter", stopAutoSlide);
     section.addEventListener("mouseleave", startAutoSlide);
@@ -1906,28 +2355,40 @@ initializeThaJMedia();
     setupTrendingSwipe(section);
   }
 
-  /* ---------- GET LATEST FIVE ---------- */
+
+  /* =======================================================
+     43. GET LATEST FIVE MOVIES
+     ======================================================= */
 
   function getLatestFive() {
     const source = Array.isArray(window.allMovies)
       ? window.allMovies
       : [];
 
-    return source
+    return [...source]
       .filter(movie => movie && movie.published !== false)
       .sort((a, b) => {
-        const dateA = new Date(a.created_at || a.updated_at || 0).getTime();
-        const dateB = new Date(b.created_at || b.updated_at || 0).getTime();
+        const dateA = new Date(
+          a.created_at || a.updated_at || 0
+        ).getTime();
+
+        const dateB = new Date(
+          b.created_at || b.updated_at || 0
+        ).getTime();
+
         return dateB - dateA;
       })
       .slice(0, 5);
   }
 
-  /* ---------- RENDER ---------- */
+
+  /* =======================================================
+     44. RENDER TRENDING
+     ======================================================= */
 
   function renderTrending() {
-    const track = document.getElementById("thajTrendingTrack");
-    const dots = document.getElementById("thajTrendingDots");
+    const track = $("#thajTrendingTrack");
+    const dots = $("#thajTrendingDots");
 
     if (!track || !dots) return;
 
@@ -1943,33 +2404,31 @@ initializeThaJMedia();
           New movies will appear here automatically after publication.
         </div>
       `;
+
+      stopAutoSlide();
       return;
     }
 
     trendingMovies.forEach((movie, index) => {
       const card = document.createElement("article");
+
       card.className = "thaj-trending-card";
       card.dataset.movieId = movie.id;
-
-      const poster = typeof getMoviePoster === "function"
-        ? getMoviePoster(movie)
-        : (movie.poster_url || "");
-
-      const title = typeof getMovieTitle === "function"
-        ? getMovieTitle(movie)
-        : (movie.title || "Untitled Movie");
-
-      const category = typeof getMovieCategory === "function"
-        ? getMovieCategory(movie)
-        : (movie.category || "Movie");
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute(
+        "aria-label",
+        "View " + getMovieTitle(movie)
+      );
 
       const image = document.createElement("div");
       image.className = "thaj-trending-poster";
 
       const img = document.createElement("img");
-      img.src = poster;
-      img.alt = title;
+      img.src = getMoviePoster(movie);
+      img.alt = getMovieTitle(movie);
       img.loading = "lazy";
+
       img.onerror = function () {
         this.style.opacity = "0";
       };
@@ -1979,30 +2438,38 @@ initializeThaJMedia();
 
       const rank = document.createElement("div");
       rank.className = "thaj-trending-rank";
-      rank.innerHTML = String(index + 1).padStart(2, "0") +
-        "<small>TRENDING</small>";
+      rank.textContent = String(index + 1).padStart(2, "0");
+
+      const rankLabel = document.createElement("small");
+      rankLabel.textContent = "TRENDING";
+      rank.appendChild(rankLabel);
 
       image.append(img, overlay, rank);
 
       const info = document.createElement("div");
       info.className = "thaj-trending-card-info";
 
-      const categoryText = document.createElement("div");
-      categoryText.className = "thaj-trending-category";
-      categoryText.textContent = category;
+      const category = document.createElement("div");
+      category.className = "thaj-trending-category";
+      category.textContent = getMovieCategory(movie);
 
-      const movieTitle = document.createElement("h3");
-      movieTitle.className = "thaj-trending-movie-title";
-      movieTitle.textContent = title;
+      const title = document.createElement("h3");
+      title.className = "thaj-trending-movie-title";
+      title.textContent = getMovieTitle(movie);
 
-      info.append(categoryText, movieTitle);
+      info.append(category, title);
       card.append(image, info);
 
-      card.addEventListener("click", () => {
-        if (typeof window.openMovieModal === "function") {
-          window.openMovieModal(movie);
-        } else if (typeof openMovieModal === "function") {
-          openMovieModal(movie);
+      const openMovie = () => {
+        openMovieModal(movie);
+      };
+
+      card.addEventListener("click", openMovie);
+
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openMovie();
         }
       });
 
@@ -2011,10 +2478,14 @@ initializeThaJMedia();
       const dot = document.createElement("button");
       dot.className = "thaj-trending-dot";
       dot.type = "button";
-      dot.setAttribute("aria-label", "Show trending movie " + (index + 1));
+
+      dot.setAttribute(
+        "aria-label",
+        "Show trending movie " + (index + 1)
+      );
 
       dot.addEventListener("click", () => {
-        currentIndex = index;
+        currentIndex = Math.min(index, getMaximumIndex());
         updateTrendingPosition();
         restartAutoSlide();
       });
@@ -2026,7 +2497,10 @@ initializeThaJMedia();
     startAutoSlide();
   }
 
-  /* ---------- SLIDER MOVEMENT ---------- */
+
+  /* =======================================================
+     45. TRENDING SLIDER MOVEMENT
+     ======================================================= */
 
   function getVisibleCards() {
     if (window.innerWidth <= 560) return 1;
@@ -2035,28 +2509,43 @@ initializeThaJMedia();
   }
 
   function getMaximumIndex() {
-    return Math.max(0, trendingMovies.length - getVisibleCards());
+    return Math.max(
+      0,
+      trendingMovies.length - getVisibleCards()
+    );
   }
 
   function updateTrendingPosition() {
-    const track = document.getElementById("thajTrendingTrack");
-    const dots = document.querySelectorAll("#thajTrendingDots button");
+    const track = $("#thajTrendingTrack");
+    const dots = $$("#thajTrendingDots button");
 
     if (!track) return;
 
-    currentIndex = Math.min(currentIndex, getMaximumIndex());
+    currentIndex = Math.min(
+      currentIndex,
+      getMaximumIndex()
+    );
 
-    const cards = track.querySelectorAll(".thaj-trending-card");
+    const cards = track.querySelectorAll(
+      ".thaj-trending-card"
+    );
+
     if (!cards.length) return;
 
-    const cardWidth = cards[0].getBoundingClientRect().width;
-    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    const cardWidth =
+      cards[0].getBoundingClientRect().width;
+
+    const gap =
+      parseFloat(getComputedStyle(track).gap) || 0;
 
     track.style.transform =
       `translateX(-${currentIndex * (cardWidth + gap)}px)`;
 
     dots.forEach((dot, index) => {
-      dot.classList.toggle("active", index === currentIndex);
+      dot.classList.toggle(
+        "active",
+        index === currentIndex
+      );
     });
   }
 
@@ -2074,7 +2563,10 @@ initializeThaJMedia();
     restartAutoSlide();
   }
 
-  /* ---------- AUTO SLIDE ---------- */
+
+  /* =======================================================
+     46. TRENDING AUTO SLIDE
+     ======================================================= */
 
   function stopAutoSlide() {
     if (autoSlideTimer) {
@@ -2086,18 +2578,18 @@ initializeThaJMedia();
   function startAutoSlide() {
     stopAutoSlide();
 
-    if (getMaximumIndex() <= 0) return;
+    if (
+      getMaximumIndex() <= 0 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) return;
 
     autoSlideTimer = setInterval(() => {
       const max = getMaximumIndex();
 
-      if (currentIndex >= max) {
-        currentIndex = 0;
-        updateTrendingPosition();
-      } else {
-        currentIndex++;
-        updateTrendingPosition();
-      }
+      currentIndex =
+        currentIndex >= max ? 0 : currentIndex + 1;
+
+      updateTrendingPosition();
     }, 4000);
   }
 
@@ -2105,21 +2597,26 @@ initializeThaJMedia();
     startAutoSlide();
   }
 
-  /* ---------- TOUCH / SWIPE ---------- */
+
+  /* =======================================================
+     47. TRENDING TOUCH / SWIPE
+     ======================================================= */
 
   function setupTrendingSwipe(section) {
-    const slider = section.querySelector(".thaj-trending-slider");
+    const slider = section.querySelector(
+      ".thaj-trending-slider"
+    );
+
+    if (!slider) return;
 
     let startX = 0;
-    let endX = 0;
 
     slider.addEventListener("touchstart", event => {
       startX = event.touches[0].clientX;
     }, { passive: true });
 
     slider.addEventListener("touchend", event => {
-      endX = event.changedTouches[0].clientX;
-
+      const endX = event.changedTouches[0].clientX;
       const difference = startX - endX;
 
       if (Math.abs(difference) > 45) {
@@ -2128,38 +2625,28 @@ initializeThaJMedia();
     }, { passive: true });
   }
 
-  /* ---------- LIVE DATA CONNECTION ---------- */
+
+  /* =======================================================
+     48. TRENDING REFRESH & INITIALIZATION
+     ======================================================= */
 
   function refreshTrending() {
     renderTrending();
   }
 
-  function connectToExistingMovieLoader() {
-    if (typeof window.loadMovies !== "function") return;
-
-    if (window.loadMovies.__thajTrendingWrapped) return;
-
-    const originalLoader = window.loadMovies;
-
-    const wrappedLoader = async function (...args) {
-      const result = await originalLoader.apply(this, args);
-      refreshTrending();
-      return result;
-    };
-
-    wrappedLoader.__thajTrendingWrapped = true;
-    window.loadMovies = wrappedLoader;
-  }
-
-  /* ---------- INITIALIZATION ---------- */
+  window.refreshThajTrending = refreshTrending;
 
   function initializeTrending() {
     addTrendingStyles();
     createTrendingSection();
-    connectToExistingMovieLoader();
     renderTrending();
 
-    // Wait for the initial Supabase movie request to finish.
+    window.addEventListener(
+      "resize",
+      updateTrendingPosition
+    );
+
+    // Wait for the initial Supabase movie request.
     let attempts = 0;
 
     const waitForMovies = setInterval(() => {
@@ -2177,16 +2664,53 @@ initializeThaJMedia();
         clearInterval(waitForMovies);
       }
     }, 500);
-
-    window.addEventListener("resize", updateTrendingPosition);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeTrending);
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeTrending
+    );
   } else {
     initializeTrending();
   }
 
 })();
 
-/* END OF AUTOMATED TRENDING TOP 5 */
+
+/* =========================================================
+   49. INITIALIZE WEBSITE
+   ========================================================= */
+
+async function initializeThaJMedia() {
+  observeRevealElements();
+  animateStatistics();
+  updateHeader();
+  updateScrollEffects();
+
+  if (!db) {
+    showNotification(
+      "Database unavailable",
+      "Please check the Supabase connection."
+    );
+
+    return;
+  }
+
+  await loadMovies();
+  await loadStories();
+
+  subscribeToMovieUpdates();
+  subscribeToStoryUpdates();
+
+  console.log(
+    "ThaJ_Media TV Network initialized successfully."
+  );
+}
+
+initializeThaJMedia();
+
+
+/* =========================================================
+   END OF THAJ_MEDIA TV NETWORK SCRIPT
+   ========================================================= */
