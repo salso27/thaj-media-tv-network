@@ -1489,3 +1489,704 @@ initializeThaJMedia();
 /* =========================================================
    END OF THAJ_MEDIA TV NETWORK SCRIPT
    ========================================================= */
+
+/* =========================================================
+   THAJ_MEDIA — AUTOMATED TRENDING TOP 5
+   Automatic latest movies + cinematic slider
+========================================================= */
+
+(function () {
+  "use strict";
+
+  const STYLE_ID = "thaj-trending-styles";
+  const SECTION_ID = "thaj-trending-section";
+
+  let trendingMovies = [];
+  let currentIndex = 0;
+  let autoSlideTimer = null;
+
+  /* ---------- CSS ---------- */
+
+  function addTrendingStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+
+    style.textContent = `
+      #${SECTION_ID} {
+        position: relative;
+        width: 100%;
+        padding: 75px 0;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 15% 20%, rgba(30,110,190,.13), transparent 45%),
+          linear-gradient(135deg,#080d1b,#0b1328 55%,#080d1b);
+        color: #f5f8ff;
+      }
+
+      #${SECTION_ID} * {
+        box-sizing: border-box;
+      }
+
+      #${SECTION_ID} .thaj-trending-inner {
+        width: min(1240px,92%);
+        margin: auto;
+      }
+
+      #${SECTION_ID} .thaj-trending-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      #${SECTION_ID} .thaj-trending-kicker {
+        color: #65cfff;
+        font-size: 11px;
+        letter-spacing: 4px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      #${SECTION_ID} .thaj-trending-title {
+        font-family: Tahoma,Arial,sans-serif;
+        font-size: clamp(25px,4vw,43px);
+        line-height: 1.15;
+        font-weight: 900;
+        letter-spacing: -1.5px;
+        margin: 0;
+      }
+
+      #${SECTION_ID} .thaj-trending-title span {
+        color: #55caff;
+      }
+
+      #${SECTION_ID} .thaj-trending-subtitle {
+        color: #94a8c9;
+        font-size: 12px;
+        margin-top: 10px;
+      }
+
+      #${SECTION_ID} .thaj-trending-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #75e6bd;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        white-space: nowrap;
+      }
+
+      #${SECTION_ID} .thaj-live-dot {
+        width: 7px;
+        height: 7px;
+        background: #4ce5a5;
+        border-radius: 50%;
+        box-shadow: 0 0 12px #4ce5a5;
+        animation: thajLivePulse 1.5s infinite;
+      }
+
+      @keyframes thajLivePulse {
+        50% { opacity: .35; transform: scale(.7); }
+      }
+
+      #${SECTION_ID} .thaj-trending-slider {
+        position: relative;
+        overflow: hidden;
+      }
+
+      #${SECTION_ID} .thaj-trending-track {
+        display: flex;
+        gap: 20px;
+        transition: transform .75s cubic-bezier(.2,.75,.25,1);
+        will-change: transform;
+      }
+
+      #${SECTION_ID} .thaj-trending-card {
+        position: relative;
+        flex: 0 0 calc((100% - 40px) / 3);
+        min-width: 0;
+        overflow: hidden;
+        border-radius: 13px;
+        background: #111d35;
+        border: 1px solid rgba(115,174,255,.12);
+        cursor: pointer;
+        transform: translateY(0);
+        transition:
+          transform .4s ease,
+          border-color .4s ease,
+          box-shadow .4s ease;
+      }
+
+      #${SECTION_ID} .thaj-trending-card:hover {
+        transform: translateY(-9px);
+        border-color: rgba(80,195,255,.7);
+        box-shadow: 0 18px 45px rgba(0,0,0,.4);
+      }
+
+      #${SECTION_ID} .thaj-trending-poster {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        background: #172641;
+      }
+
+      #${SECTION_ID} .thaj-trending-poster img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        transition: transform .8s cubic-bezier(.2,.7,.2,1);
+      }
+
+      #${SECTION_ID} .thaj-trending-card:hover img {
+        transform: scale(1.09);
+      }
+
+      #${SECTION_ID} .thaj-trending-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          0deg,
+          rgba(3,8,19,.94),
+          rgba(3,8,19,.08) 70%
+        );
+      }
+
+      #${SECTION_ID} .thaj-trending-rank {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 2;
+        font-size: 23px;
+        font-weight: 900;
+        color: white;
+        text-shadow: 0 2px 12px rgba(0,0,0,.7);
+        font-style: italic;
+      }
+
+      #${SECTION_ID} .thaj-trending-rank small {
+        display: block;
+        font-size: 8px;
+        letter-spacing: 2px;
+        color: #63d1ff;
+        font-style: normal;
+      }
+
+      #${SECTION_ID} .thaj-trending-card-info {
+        padding: 15px 15px 18px;
+      }
+
+      #${SECTION_ID} .thaj-trending-category {
+        color: #63ceff;
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        font-weight: 800;
+      }
+
+      #${SECTION_ID} .thaj-trending-movie-title {
+        color: #f5f8ff;
+        font-size: 15px;
+        line-height: 1.4;
+        font-weight: 800;
+        margin: 8px 0 0;
+        font-family: Tahoma,Arial,sans-serif;
+      }
+
+      #${SECTION_ID} .thaj-trending-empty {
+        padding: 35px 20px;
+        text-align: center;
+        color: #91a5c5;
+        background: rgba(20,35,60,.5);
+        border: 1px solid rgba(115,174,255,.12);
+        border-radius: 12px;
+      }
+
+      #${SECTION_ID} .thaj-trending-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 23px;
+      }
+
+      #${SECTION_ID} .thaj-trending-dots {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+
+      #${SECTION_ID} .thaj-trending-dot {
+        width: 7px;
+        height: 7px;
+        border: 0;
+        border-radius: 10px;
+        background: #344663;
+        padding: 0;
+        cursor: pointer;
+        transition: .3s ease;
+      }
+
+      #${SECTION_ID} .thaj-trending-dot.active {
+        width: 25px;
+        background: #59caff;
+      }
+
+      #${SECTION_ID} .thaj-trending-arrows {
+        display: flex;
+        gap: 9px;
+      }
+
+      #${SECTION_ID} .thaj-trending-arrow {
+        width: 39px;
+        height: 39px;
+        border-radius: 50%;
+        border: 1px solid rgba(110,190,255,.3);
+        color: #dff5ff;
+        background: rgba(35,65,105,.35);
+        cursor: pointer;
+        font-size: 18px;
+        transition: .3s ease;
+      }
+
+      #${SECTION_ID} .thaj-trending-arrow:hover {
+        background: #168bd0;
+        border-color: #168bd0;
+        transform: scale(1.08);
+      }
+
+      @media(max-width:850px) {
+        #${SECTION_ID} .thaj-trending-card {
+          flex-basis: calc((100% - 20px) / 2);
+        }
+      }
+
+      @media(max-width:560px) {
+        #${SECTION_ID} {
+          padding: 52px 0;
+        }
+
+        #${SECTION_ID} .thaj-trending-inner {
+          width: 92%;
+        }
+
+        #${SECTION_ID} .thaj-trending-heading {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 13px;
+        }
+
+        #${SECTION_ID} .thaj-trending-card {
+          flex-basis: 82%;
+        }
+
+        #${SECTION_ID} .thaj-trending-track {
+          gap: 13px;
+        }
+
+        #${SECTION_ID} .thaj-trending-controls {
+          margin-top: 18px;
+        }
+
+        #${SECTION_ID} .thaj-trending-card-info {
+          padding: 12px;
+        }
+      }
+
+      @media(prefers-reduced-motion:reduce) {
+        #${SECTION_ID} *,
+        #${SECTION_ID} *::before,
+        #${SECTION_ID} *::after {
+          animation-duration: .01ms !important;
+          transition-duration: .01ms !important;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  /* ---------- CREATE SECTION ---------- */
+
+  function createTrendingSection() {
+    if (document.getElementById(SECTION_ID)) return;
+
+    const section = document.createElement("section");
+    section.id = SECTION_ID;
+
+    section.innerHTML = `
+      <div class="thaj-trending-inner">
+
+        <div class="thaj-trending-heading">
+          <div>
+            <div class="thaj-trending-kicker">
+              What's happening now
+            </div>
+
+            <h2 class="thaj-trending-title">
+              TRENDING <span>NOW.</span>
+            </h2>
+
+            <p class="thaj-trending-subtitle">
+              Discover the five latest releases on ThaJ_Media.
+            </p>
+          </div>
+
+          <div class="thaj-trending-live">
+            <span class="thaj-live-dot"></span>
+            AUTOMATIC UPDATES
+          </div>
+        </div>
+
+        <div class="thaj-trending-slider">
+          <div class="thaj-trending-track" id="thajTrendingTrack"></div>
+        </div>
+
+        <div class="thaj-trending-controls">
+          <div class="thaj-trending-dots" id="thajTrendingDots"></div>
+
+          <div class="thaj-trending-arrows">
+            <button class="thaj-trending-arrow"
+              id="thajTrendingPrev" aria-label="Previous movies">‹</button>
+
+            <button class="thaj-trending-arrow"
+              id="thajTrendingNext" aria-label="Next movies">›</button>
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    const possibleAnchors = [
+      "#featuredSection",
+      "#featured",
+      ".featured-section",
+      "#moviesSection",
+      "#movies",
+      ".movies-section",
+      "#movieGrid",
+      ".movies-grid"
+    ];
+
+    let anchor = null;
+
+    for (const selector of possibleAnchors) {
+      anchor = document.querySelector(selector);
+      if (anchor) break;
+    }
+
+    if (anchor) {
+      const target = anchor.closest("section") || anchor;
+      target.parentNode.insertBefore(section, target);
+    } else {
+      const footer = document.querySelector("footer");
+      if (footer) {
+        footer.parentNode.insertBefore(section, footer);
+      } else {
+        document.body.appendChild(section);
+      }
+    }
+
+    document.getElementById("thajTrendingPrev")
+      .addEventListener("click", () => moveTrending(-1));
+
+    document.getElementById("thajTrendingNext")
+      .addEventListener("click", () => moveTrending(1));
+
+    section.addEventListener("mouseenter", stopAutoSlide);
+    section.addEventListener("mouseleave", startAutoSlide);
+    section.addEventListener("focusin", stopAutoSlide);
+    section.addEventListener("focusout", startAutoSlide);
+
+    setupTrendingSwipe(section);
+  }
+
+  /* ---------- GET LATEST FIVE ---------- */
+
+  function getLatestFive() {
+    const source = Array.isArray(window.allMovies)
+      ? window.allMovies
+      : [];
+
+    return source
+      .filter(movie => movie && movie.published !== false)
+      .sort((a, b) => {
+        const dateA = new Date(a.created_at || a.updated_at || 0).getTime();
+        const dateB = new Date(b.created_at || b.updated_at || 0).getTime();
+        return dateB - dateA;
+      })
+      .slice(0, 5);
+  }
+
+  /* ---------- RENDER ---------- */
+
+  function renderTrending() {
+    const track = document.getElementById("thajTrendingTrack");
+    const dots = document.getElementById("thajTrendingDots");
+
+    if (!track || !dots) return;
+
+    trendingMovies = getLatestFive();
+
+    track.innerHTML = "";
+    dots.innerHTML = "";
+    currentIndex = 0;
+
+    if (!trendingMovies.length) {
+      track.innerHTML = `
+        <div class="thaj-trending-empty">
+          New movies will appear here automatically after publication.
+        </div>
+      `;
+      return;
+    }
+
+    trendingMovies.forEach((movie, index) => {
+      const card = document.createElement("article");
+      card.className = "thaj-trending-card";
+      card.dataset.movieId = movie.id;
+
+      const poster = typeof getMoviePoster === "function"
+        ? getMoviePoster(movie)
+        : (movie.poster_url || "");
+
+      const title = typeof getMovieTitle === "function"
+        ? getMovieTitle(movie)
+        : (movie.title || "Untitled Movie");
+
+      const category = typeof getMovieCategory === "function"
+        ? getMovieCategory(movie)
+        : (movie.category || "Movie");
+
+      const image = document.createElement("div");
+      image.className = "thaj-trending-poster";
+
+      const img = document.createElement("img");
+      img.src = poster;
+      img.alt = title;
+      img.loading = "lazy";
+      img.onerror = function () {
+        this.style.opacity = "0";
+      };
+
+      const overlay = document.createElement("div");
+      overlay.className = "thaj-trending-overlay";
+
+      const rank = document.createElement("div");
+      rank.className = "thaj-trending-rank";
+      rank.innerHTML = String(index + 1).padStart(2, "0") +
+        "<small>TRENDING</small>";
+
+      image.append(img, overlay, rank);
+
+      const info = document.createElement("div");
+      info.className = "thaj-trending-card-info";
+
+      const categoryText = document.createElement("div");
+      categoryText.className = "thaj-trending-category";
+      categoryText.textContent = category;
+
+      const movieTitle = document.createElement("h3");
+      movieTitle.className = "thaj-trending-movie-title";
+      movieTitle.textContent = title;
+
+      info.append(categoryText, movieTitle);
+      card.append(image, info);
+
+      card.addEventListener("click", () => {
+        if (typeof window.openMovieModal === "function") {
+          window.openMovieModal(movie);
+        } else if (typeof openMovieModal === "function") {
+          openMovieModal(movie);
+        }
+      });
+
+      track.appendChild(card);
+
+      const dot = document.createElement("button");
+      dot.className = "thaj-trending-dot";
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Show trending movie " + (index + 1));
+
+      dot.addEventListener("click", () => {
+        currentIndex = index;
+        updateTrendingPosition();
+        restartAutoSlide();
+      });
+
+      dots.appendChild(dot);
+    });
+
+    updateTrendingPosition();
+    startAutoSlide();
+  }
+
+  /* ---------- SLIDER MOVEMENT ---------- */
+
+  function getVisibleCards() {
+    if (window.innerWidth <= 560) return 1;
+    if (window.innerWidth <= 850) return 2;
+    return 3;
+  }
+
+  function getMaximumIndex() {
+    return Math.max(0, trendingMovies.length - getVisibleCards());
+  }
+
+  function updateTrendingPosition() {
+    const track = document.getElementById("thajTrendingTrack");
+    const dots = document.querySelectorAll("#thajTrendingDots button");
+
+    if (!track) return;
+
+    currentIndex = Math.min(currentIndex, getMaximumIndex());
+
+    const cards = track.querySelectorAll(".thaj-trending-card");
+    if (!cards.length) return;
+
+    const cardWidth = cards[0].getBoundingClientRect().width;
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+
+    track.style.transform =
+      `translateX(-${currentIndex * (cardWidth + gap)}px)`;
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle("active", index === currentIndex);
+    });
+  }
+
+  function moveTrending(direction) {
+    const max = getMaximumIndex();
+
+    if (max <= 0) return;
+
+    currentIndex += direction;
+
+    if (currentIndex > max) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = max;
+
+    updateTrendingPosition();
+    restartAutoSlide();
+  }
+
+  /* ---------- AUTO SLIDE ---------- */
+
+  function stopAutoSlide() {
+    if (autoSlideTimer) {
+      clearInterval(autoSlideTimer);
+      autoSlideTimer = null;
+    }
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+
+    if (getMaximumIndex() <= 0) return;
+
+    autoSlideTimer = setInterval(() => {
+      const max = getMaximumIndex();
+
+      if (currentIndex >= max) {
+        currentIndex = 0;
+        updateTrendingPosition();
+      } else {
+        currentIndex++;
+        updateTrendingPosition();
+      }
+    }, 4000);
+  }
+
+  function restartAutoSlide() {
+    startAutoSlide();
+  }
+
+  /* ---------- TOUCH / SWIPE ---------- */
+
+  function setupTrendingSwipe(section) {
+    const slider = section.querySelector(".thaj-trending-slider");
+
+    let startX = 0;
+    let endX = 0;
+
+    slider.addEventListener("touchstart", event => {
+      startX = event.touches[0].clientX;
+    }, { passive: true });
+
+    slider.addEventListener("touchend", event => {
+      endX = event.changedTouches[0].clientX;
+
+      const difference = startX - endX;
+
+      if (Math.abs(difference) > 45) {
+        moveTrending(difference > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  /* ---------- LIVE DATA CONNECTION ---------- */
+
+  function refreshTrending() {
+    renderTrending();
+  }
+
+  function connectToExistingMovieLoader() {
+    if (typeof window.loadMovies !== "function") return;
+
+    if (window.loadMovies.__thajTrendingWrapped) return;
+
+    const originalLoader = window.loadMovies;
+
+    const wrappedLoader = async function (...args) {
+      const result = await originalLoader.apply(this, args);
+      refreshTrending();
+      return result;
+    };
+
+    wrappedLoader.__thajTrendingWrapped = true;
+    window.loadMovies = wrappedLoader;
+  }
+
+  /* ---------- INITIALIZATION ---------- */
+
+  function initializeTrending() {
+    addTrendingStyles();
+    createTrendingSection();
+    connectToExistingMovieLoader();
+    renderTrending();
+
+    // Wait for the initial Supabase movie request to finish.
+    let attempts = 0;
+
+    const waitForMovies = setInterval(() => {
+      attempts++;
+
+      if (
+        Array.isArray(window.allMovies) &&
+        window.allMovies.length > 0
+      ) {
+        renderTrending();
+        clearInterval(waitForMovies);
+      }
+
+      if (attempts >= 30) {
+        clearInterval(waitForMovies);
+      }
+    }, 500);
+
+    window.addEventListener("resize", updateTrendingPosition);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeTrending);
+  } else {
+    initializeTrending();
+  }
+
+})();
+
+/* END OF AUTOMATED TRENDING TOP 5 */
