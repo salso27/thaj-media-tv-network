@@ -1,33 +1,38 @@
 
 /* =========================================================
    THAJ_MEDIA TV APP
-   PREMIUM STREAMING APP — VERSION 4.0
-   Supabase + Movies + Player + Search + Watchlist + History
+   COMPLETE STREAMING APPLICATION
+   VERSION 4.1 — INTEGRATED BUILD
 ========================================================= */
 
 const SUPABASE_URL = "https://oebqdjbmemppmurcyufr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU";
 
-const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => [...document.querySelectorAll(selector)];
+const STORAGE = {
+  watchlist: "thaj_tv_watchlist_v4",
+  history: "thaj_tv_history_v4"
+};
 
-let supabaseClient = null;
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+let db = null;
 let allMovies = [];
 let activeMovie = null;
-let activeCategory = "All";
-let searchTimer = null;
+let activeCategory = "all";
+let searchResults = [];
+let playerSession = 0;
 
-const WATCHLIST_KEY = "thaj_media_watchlist_v2";
-const HISTORY_KEY = "thaj_media_history_v2";
-
-const HISTORY_LIMIT = 30;
+if (window.supabase?.createClient) {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
 
 /* =========================================================
-   1. BASIC HELPERS
+   1. UTILITIES
 ========================================================= */
 
 function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, (char) => ({
+  return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -36,36 +41,976 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
-function getStored(key, fallback = []) {
+function readStorage(key) {
   try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(value) ? value : fallback;
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
   } catch {
-    return fallback;
+    return [];
   }
 }
 
-function saveStored(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.warn("Storage error:", error);
+  }
 }
 
-function showToast(message) {
-  const toast = $("#toast");
+function movieId(movie) {
+  return String(movie?.id ?? movie?.title ?? "");
+}
 
-  if (!toast) return;
+function findMovie(id) {
+  return allMovies.find(movie => movieId(movie) === String(id));
+}
 
-  toast.textContent = message;
-  toast.classList.add("show");
+function poster(movie) {
+  return movie?.poster_url || movie?.poster || "./assets/logo.png";
+}
 
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
+function toast(message) {
+  const element = $("#toast");
+
+  if (!element) {
+    console.log(message);
+    return;
+  }
+
+  element.textContent = message;
+  element.classList.add("show");
+
+  clearTimeout(toast.timer);
+
+  toast.timer = setTimeout(() => {
+    element.classList.remove("show");
   }, 2800);
 }
 
+function yearOf(movie) {
+  if (!movie?.updated_at) return "";
+
+  const date = new Date(movie.updated_at);
+
+  return Number.isNaN(date.getTime())
+    ? ""
+    : String(date.getFullYear());
+}
+
+/* =========================================================
+   2. SUPABASE MOVIE LOADING
+========================================================= */
+
+async function loadMovies() {
+  if (!db) {
+    showMovieError("Movie service is unavailable. Check the Supabase connection.");
+    return;
+  }
+
+  try {
+    const { data, error } = await db
+      .from("movies")
+      .select("*")
+      .eq("published", true)
+      .order("updated_at", { ascending: false });
+
+    if (error) throw error;
+
+    allMovies = Array.isArray(data) ? data : [];
+
+    renderAllSections();
+  } catch (error) {
+    console.error("Supabase movie error:", error);
+    showMovieError("Unable to load movies. Please try again.");
+  }
+}
+
+function showMovieError(message) {
+  const html = `<div class="empty-state">${escapeHTML(message)}</div>`;
+
+  ["#latestMovies", "#trendingMovies"].forEach(selector => {
+    const container = $(selector);
+    if (container) container.innerHTML = html;
+  });
+}
+
+/* =========================================================
+   3. MOVIE CARDS
+========================================================= */
+
+function movieCard(movie, badge = "") {
+  const id = movieId(movie);
+  const saved = getWatchlist().includes(id);
+
+  return `
+    <article class="movie-card" data-movie-id="${escapeHTML(id)}">
+      <div class="movie-poster">
+        <img
+          src="${escapeHTML(poster(movie))}"
+          alt="${escapeHTML(movie.title || "Movie")}"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='./assets/logo.png';"
+        >
+
+        ${badge ? `<span class="movie-badge">${escapeHTML(badge)}</span>` : ""}
+
+        <button
+          type="button"
+          class="movie-save-btn"
+          data-save-id="${escapeHTML(id)}"
+          aria-label="${saved ? "Remove from watchlist" : "Save to watchlist"}"
+        >${saved ? "♥" : "＋"}</button>
+      </div>
+
+      <div class="movie-info">
+        <div class="movie-title">${escapeHTML(movie.title || "Untitled Movie")}</div>
+        <div class="movie-meta">
+          ${escapeHTML(movie.category || "Entertainment")}
+          ${yearOf(movie) ? " • " + yearOf(movie) : ""}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderCollection(container, movies, emptyText) {
+  if (!container) return;
+
+  container.innerHTML = movies.length
+    ? movies.map(movie => movieCard(movie)).join("")
+    : `<div class="empty-state">${escapeHTML(emptyText)}</div>`;
+}
+
+function renderAllSections() {
+  renderLatest();
+  renderTrending();
+  renderWatchlist();
+  renderHistory();
+}
+
+function renderLatest() {
+  let movies = [...allMovies];
+
+  if (activeCategory !== "all") {
+    movies = movies.filter(movie =>
+      String(movie.category || "").toLowerCase() === activeCategory
+    );
+  }
+
+  renderCollection(
+    $("#latestMovies"),
+    movies,
+    "No movies available in this category."
+  );
+}
+
+function renderTrending() {
+  const featured = allMovies.filter(movie => movie.featured === true);
+
+  renderCollection(
+    $("#trendingMovies"),
+    featured.length ? featured : allMovies.slice(0, 10),
+    "New trending movies are coming soon."
+  );
+}
+
+/* =========================================================
+   4. CATEGORY FILTERS
+========================================================= */
+
+function selectCategory(category, button) {
+  const value = String(category || "all").trim().toLowerCase();
+
+  activeCategory = ["all", "for you"].includes(value)
+    ? "all"
+    : value;
+
+  $$("#categoryList button").forEach(item => {
+    const selected = item === button;
+    item.classList.toggle("active", selected);
+    item.setAttribute("aria-selected", selected ? "true" : "false");
+  });
+
+  renderLatest();
+}
+
+$("#categoryList")?.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  selectCategory(
+    button.dataset.category ||
+    button.dataset.filter ||
+    button.textContent,
+    button
+  );
+});
+
+/* =========================================================
+   5. MOVIE DETAILS
+========================================================= */
+
+function openMovie(movieOrId) {
+  const movie = typeof movieOrId === "object"
+    ? movieOrId
+    : findMovie(movieOrId);
+
+  if (!movie) return;
+
+  activeMovie = movie;
+
+  const details = $("#movieDetails");
+  const backdrop = $("#detailBackdrop");
+
+  if (backdrop) {
+    backdrop.style.backgroundImage =
+      `linear-gradient(0deg,#070910,transparent 85%),url("${poster(movie)}")`;
+  }
+
+  const title = $("#detailTitle");
+  const meta = $("#detailMeta");
+  const description = $("#detailDescription");
+
+  if (title) title.textContent = movie.title || "Untitled Movie";
+
+  if (meta) {
+    meta.textContent = [
+      movie.category || "Entertainment",
+      yearOf(movie)
+    ].filter(Boolean).join(" • ");
+  }
+
+  if (description) {
+    description.textContent = movie.description ||
+      "Discover this movie on ThaJ_Media TV Network.";
+  }
+
+  updateSaveButton();
+
+  if (details) {
+    details.style.display = "block";
+    details.classList.add("active", "open");
+    document.body.style.overflow = "hidden";
+  }
+
+  addToHistory(movie);
+}
+
+function closeMovieDetails() {
+  const details = $("#movieDetails");
+
+  if (details) {
+    details.style.display = "none";
+    details.classList.remove("active", "open");
+  }
+
+  if (!document.body.classList.contains("player-open")) {
+    document.body.style.overflow = "";
+  }
+}
+
+$("#detailClose")?.addEventListener("click", closeMovieDetails);
+
+$("#movieDetails")?.addEventListener("click", event => {
+  if (event.target === $("#movieDetails")) closeMovieDetails();
+});
+
+/* =========================================================
+   6. WATCHLIST
+========================================================= */
+
+function getWatchlist() {
+  return readStorage(STORAGE.watchlist).map(String);
+}
+
+function toggleWatchlist(movie) {
+  if (!movie) return;
+
+  const id = movieId(movie);
+  let items = getWatchlist();
+
+  if (items.includes(id)) {
+    items = items.filter(item => item !== id);
+    toast("Removed from your watchlist.");
+  } else {
+    items.unshift(id);
+    toast("Added to your watchlist.");
+  }
+
+  writeStorage(STORAGE.watchlist, items);
+
+  updateSaveButton();
+  renderLatest();
+  renderTrending();
+  renderWatchlist();
+}
+
+function updateSaveButton() {
+  const button = $("#saveMovieBtn");
+  if (!button || !activeMovie) return;
+
+  button.textContent = getWatchlist().includes(movieId(activeMovie))
+    ? "♥ Saved"
+    : "＋ Add to Watchlist";
+}
+
+function renderWatchlist() {
+  const container = $("#watchlistMovies");
+  if (!container) return;
+
+  const movies = getWatchlist()
+    .map(findMovie)
+    .filter(Boolean);
+
+  renderCollection(container, movies, "Your watchlist is empty.");
+}
+
+$("#saveMovieBtn")?.addEventListener("click", () => {
+  toggleWatchlist(activeMovie);
+});
+
+$("#watchlistBtn")?.addEventListener("click", showWatchlist);
+
+$("#heroWatchlistBtn")?.addEventListener("click", () => {
+  if (activeMovie) toggleWatchlist(activeMovie);
+  else showWatchlist();
+});
+
+function showWatchlist() {
+  restoreHomeSections();
+
+  const heading = $("#latestSection h2, #latestSection .section-title");
+  if (heading) heading.textContent = "My Watchlist";
+
+  renderCollection(
+    $("#latestMovies"),
+    getWatchlist().map(findMovie).filter(Boolean),
+    "Your watchlist is empty. Save movies to find them here."
+  );
+
+  ["#trendingSection", "#continueWatchingSection", "#recentlyWatchedSection"]
+    .forEach(selector => {
+      const section = $(selector);
+      if (section) section.style.display = "none";
+    });
+
+  if ($("#latestSection")) {
+    $("#latestSection").style.display = "block";
+    $("#latestSection").scrollIntoView({ behavior: "smooth" });
+  }
+
+  updateNavigation("watchlist");
+}
+
+/* =========================================================
+   7. RECENTLY WATCHED & CONTINUE WATCHING
+========================================================= */
+
+function getHistory() {
+  return readStorage(STORAGE.history);
+}
+
+function addToHistory(movie) {
+  if (!movie) return;
+
+  const id = movieId(movie);
+
+  let history = getHistory().filter(item =>
+    String(item.id) !== id
+  );
+
+  history.unshift({
+    id,
+    watchedAt: new Date().toISOString()
+  });
+
+  writeStorage(STORAGE.history, history.slice(0, 30));
+  renderHistory();
+}
+
+function getHistoryMovies() {
+  return getHistory()
+    .map(item => findMovie(item.id))
+    .filter(Boolean);
+}
+
+function renderHistory() {
+  const movies = getHistoryMovies();
+
+  const continueSection = $("#continueWatchingSection");
+  const recentSection = $("#recentlyWatchedSection");
+
+  if (continueSection) {
+    continueSection.style.display = movies.length ? "" : "none";
+  }
+
+  if (recentSection) {
+    recentSection.style.display = movies.length ? "" : "none";
+  }
+
+  renderContinueWatching(movies);
+  renderCollection(
+    $("#recentlyWatchedMovies"),
+    movies.slice(0, 10),
+    "Movies you open will appear here."
+  );
+}
+
+function renderContinueWatching(movies = getHistoryMovies()) {
+  const container = $("#continueWatchingMovies");
+  if (!container) return;
+
+  if (!movies.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = movies.slice(0, 10).map(movie => `
+    <article class="movie-card continue-card" data-movie-id="${escapeHTML(movieId(movie))}">
+      <img
+        src="${escapeHTML(poster(movie))}"
+        alt="${escapeHTML(movie.title || "Movie")}"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='./assets/logo.png';"
+      >
+      <div class="continue-card-info">
+        <div class="movie-title">${escapeHTML(movie.title || "Untitled Movie")}</div>
+        <div class="movie-meta">Recently opened</div>
+        <div class="progress-track"><span style="width:100%"></span></div>
+      </div>
+    </article>
+  `).join("");
+}
+
+$("#clearHistoryBtn")?.addEventListener("click", () => {
+  writeStorage(STORAGE.history, []);
+  renderHistory();
+  toast("Viewing history cleared.");
+});
+
+/* =========================================================
+   8. VIDEO SOURCE PARSERS
+========================================================= */
+
+function getYouTubeId(url) {
+  if (!url) return null;
+
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+
+    if (host === "youtu.be" || host.endsWith(".youtu.be")) {
+      return parsed.pathname.split("/").filter(Boolean)[0] || null;
+    }
+
+    if (host.includes("youtube.com")) {
+      if (parsed.pathname === "/watch") {
+        return parsed.searchParams.get("v");
+      }
+
+      const parts = parsed.pathname.split("/").filter(Boolean);
+
+      if (["embed", "shorts", "live"].includes(parts[0])) {
+        return parts[1] || null;
+      }
+    }
+  } catch {}
+
+  return null;
+}
+
+function getDriveId(url) {
+  if (!url) return null;
+
+  const value = String(url);
+
+  const patterns = [
+    /\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /[?&]id=([a-zA-Z0-9_-]+)/
+  ];
+
+  for (const pattern of patterns) {
+    const match = value.match(pattern);
+    if (match) return match[1];
+  }
+
+  return null;
+}
+
+function getPlayerSource(movie) {
+  if (!movie) return null;
+
+  const urls = [
+    movie.youtube_url,
+    movie.drive_url,
+    movie.movie_url
+  ].filter(Boolean);
+
+  const preferred = String(movie.media_source || "").toLowerCase();
+
+  const youtube = urls.find(url => getYouTubeId(url));
+  const drive = urls.find(url => getDriveId(url));
+
+  if (preferred.includes("youtube") && youtube) {
+    return {
+      type: "youtube",
+      url: `https://www.youtube-nocookie.com/embed/${getYouTubeId(youtube)}?autoplay=1&playsinline=1&rel=0&controls=1`
+    };
+  }
+
+  if (preferred.includes("drive") && drive) {
+    return {
+      type: "drive",
+      url: `https://drive.google.com/file/d/${getDriveId(drive)}/preview`
+    };
+  }
+
+  if (youtube) {
+    return {
+      type: "youtube",
+      url: `https://www.youtube-nocookie.com/embed/${getYouTubeId(youtube)}?autoplay=1&playsinline=1&rel=0&controls=1`
+    };
+  }
+
+  if (drive) {
+    return {
+      type: "drive",
+      url: `https://drive.google.com/file/d/${getDriveId(drive)}/preview`
+    };
+  }
+
+  const direct = urls.find(url => {
+    try {
+      return ["http:", "https:"].includes(new URL(url).protocol);
+    } catch {
+      return false;
+    }
+  });
+
+  return direct ? { type: "direct", url: direct } : null;
+}
+
+/* =========================================================
+   9. VIDEO PLAYER
+========================================================= */
+
+function ensurePlayer() {
+  let player = $("#videoPlayer");
+
+  if (!player) {
+    player = document.createElement("section");
+    player.id = "videoPlayer";
+    player.className = "video-player";
+    document.body.appendChild(player);
+  }
+
+  if (!$("#playerStage", player)) {
+    player.innerHTML = `
+      <div class="player-header">
+        <button id="playerClose" type="button" aria-label="Close player">✕</button>
+        <strong id="playerTitle">ThaJ_Media TV</strong>
+        <span></span>
+      </div>
+      <div class="player-stage" id="playerStage"></div>
+      <div class="player-footer">Enjoy your entertainment with ThaJ_Media TV Network.</div>
+    `;
+  }
+
+  $("#playerClose", player)?.addEventListener("click", closeVideoPlayer);
+
+  return player;
+}
+
+function watchMovie(movie = activeMovie) {
+  if (!movie) {
+    toast("Please select a movie first.");
+    return;
+  }
+
+  const source = getPlayerSource(movie);
+
+  if (!source) {
+    toast("No valid playback link is available.");
+    return;
+  }
+
+  activeMovie = movie;
+  addToHistory(movie);
+  closeMovieDetails();
+
+  const player = ensurePlayer();
+  const stage = $("#playerStage", player);
+
+  const session = ++playerSession;
+
+  $("#playerTitle", player).textContent =
+    movie.title || "Now Playing";
+
+  stage.innerHTML = `
+    <div class="player-loading" id="playerLoading">
+      <span>Loading your movie...</span>
+    </div>
+  `;
+
+  if (source.type === "direct") {
+    const video = document.createElement("video");
+
+    video.src = source.url;
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+
+    video.style.cssText =
+      "width:100%;height:100%;object-fit:contain;background:#000";
+
+    video.addEventListener("loadeddata", () => {
+      if (session === playerSession) {
+        $("#playerLoading")?.remove();
+      }
+    });
+
+    video.addEventListener("error", () => {
+      if (session === playerSession) {
+        const loading = $("#playerLoading");
+        if (loading) loading.textContent = "Unable to play this video.";
+      }
+    });
+
+    stage.appendChild(video);
+  } else {
+    const iframe = document.createElement("iframe");
+
+    iframe.src = source.url;
+    iframe.title = movie.title || "ThaJ_Media movie";
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+    iframe.style.cssText =
+      "width:100%;height:100%;border:0;background:#000";
+
+    iframe.addEventListener("load", () => {
+      if (session === playerSession) {
+        $("#playerLoading")?.remove();
+      }
+    });
+
+    stage.appendChild(iframe);
+
+    setTimeout(() => {
+      if (session !== playerSession) return;
+
+      const loading = $("#playerLoading");
+
+      if (loading) {
+        loading.innerHTML = `
+          <span>Video taking longer than expected?</span>
+          <button class="btn-secondary" id="playerExternal" type="button">
+            Open video source
+          </button>
+        `;
+
+        $("#playerExternal")?.addEventListener("click", () => {
+          window.open(source.url, "_blank", "noopener,noreferrer");
+        });
+      }
+    }, 15000);
+  }
+
+  player.style.display = "flex";
+  player.classList.add("active", "open");
+  document.body.classList.add("player-open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeVideoPlayer() {
+  const player = $("#videoPlayer");
+  if (!player) return;
+
+  playerSession++;
+
+  const video = $("video", player);
+
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+
+  const iframe = $("iframe", player);
+
+  if (iframe) iframe.src = "about:blank";
+
+  player.style.display = "none";
+  player.classList.remove("active", "open");
+
+  document.body.classList.remove("player-open");
+  document.body.style.overflow = "";
+}
+
+$("#watchNowBtn")?.addEventListener("click", () => watchMovie(activeMovie));
+
+/* =========================================================
+   10. DOWNLOAD HANDLING
+========================================================= */
+
+function downloadMovie(movie = activeMovie) {
+  if (!movie) return;
+
+  if (movie.download_enabled === false) {
+    toast("Downloads are disabled for this movie.");
+    return;
+  }
+
+  const price = Number(movie.download_price || 0);
+
+  if (
+    String(movie.download_type || "").toLowerCase() === "paid" ||
+    movie.is_paid === true ||
+    price > 0
+  ) {
+    toast(
+      price > 0
+        ? `Paid download: TZS ${price.toLocaleString()}`
+        : "This is a paid download."
+    );
+    return;
+  }
+
+  const urls = [
+    movie.download_url,
+    movie.drive_url,
+    movie.movie_url
+  ].filter(Boolean);
+
+  const drive = urls.find(url => getDriveId(url));
+
+  let url = null;
+
+  if (drive) {
+    url = `https://drive.google.com/uc?export=download&id=${getDriveId(drive)}`;
+  } else {
+    url = urls.find(value => {
+      try {
+        return ["http:", "https:"].includes(new URL(value).protocol);
+      } catch {
+        return false;
+      }
+    });
+  }
+
+  if (!url) {
+    toast("No download link is available.");
+    return;
+  }
+
+  window.open(url, "_blank", "noopener,noreferrer");
+  toast("Opening download source.");
+}
+
+$("#downloadBtn")?.addEventListener("click", () => {
+  downloadMovie(activeMovie);
+});
+
+/* =========================================================
+   11. SEARCH
+========================================================= */
+
+function openSearch() {
+  const panel = $("#searchPanel");
+  if (!panel) return;
+
+  panel.style.display = "block";
+  panel.classList.add("active", "open");
+
+  setTimeout(() => $("#movieSearch")?.focus(), 100);
+}
+
+function closeSearch() {
+  const panel = $("#searchPanel");
+  if (!panel) return;
+
+  panel.style.display = "none";
+  panel.classList.remove("active", "open");
+}
+
+$("#searchOpen")?.addEventListener("click", openSearch);
+$("#searchClose")?.addEventListener("click", closeSearch);
+
+$("#movieSearch")?.addEventListener("input", event => {
+  const query = event.target.value.trim().toLowerCase();
+  const container = $("#searchResults");
+
+  if (!container) return;
+
+  if (!query) {
+    searchResults = [];
+    container.innerHTML = "";
+    return;
+  }
+
+  searchResults = allMovies.filter(movie => {
+    const searchable = [
+      movie.title,
+      movie.category,
+      movie.description
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  renderCollection(
+    container,
+    searchResults,
+    "No movies match your search."
+  );
+});
+
+/* =========================================================
+   12. GLOBAL MOVIE CARD INTERACTIONS
+========================================================= */
+
+document.addEventListener("click", event => {
+  const saveButton = event.target.closest("[data-save-id]");
+
+  if (saveButton) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const movie = findMovie(saveButton.dataset.saveId);
+    if (movie) toggleWatchlist(movie);
+
+    return;
+  }
+
+  const card = event.target.closest("[data-movie-id]");
+
+  if (card) {
+    const movie = findMovie(card.dataset.movieId);
+
+    if (movie) {
+      closeSearch();
+      openMovie(movie);
+    }
+  }
+});
+
+/* =========================================================
+   13. NAVIGATION
+========================================================= */
+
+function updateNavigation(page) {
+  $$(".nav-item").forEach(button => {
+    const active = button.dataset.page === page;
+
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
+  });
+}
+
+function restoreHomeSections() {
+  [
+    "#trendingSection",
+    "#continueWatchingSection",
+    "#recentlyWatchedSection",
+    "#latestSection"
+  ].forEach(selector => {
+    const section = $(selector);
+    if (section) section.style.display = "";
+  });
+
+  const heading = $("#latestSection h2, #latestSection .section-title");
+
+  if (heading) heading.textContent = "New Releases";
+
+  renderAllSections();
+}
+
+function handleNavigation(page) {
+  if (page === "home") {
+    restoreHomeSections();
+    updateNavigation("home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  if (page === "discover") {
+    restoreHomeSections();
+    updateNavigation("discover");
+
+    ($("#categoryList") || $("#latestSection"))?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    return;
+  }
+
+  if (page === "watchlist") {
+    showWatchlist();
+    return;
+  }
+
+  if (page === "profile") {
+    updateNavigation("profile");
+    toast("Welcome to ThaJ_Media TV Network.");
+  }
+}
+
+$$(".nav-item").forEach(button => {
+  button.addEventListener("click", () => {
+    handleNavigation(button.dataset.page);
+  });
+});
+
+$("#profileBtn")?.addEventListener("click", () => {
+  toast("Welcome to ThaJ_Media TV Network.");
+});
+
+$("#exploreBtn")?.addEventListener("click", () => {
+  $("#categoryList")?.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+});
+
+$("#notificationBtn")?.addEventListener("click", () => {
+  toast("You are all caught up. Stay tuned for new releases.");
+});
+
+/* =========================================================
+   14. REVEAL ANIMATIONS
+========================================================= */
+
+function initialiseReveal() {
+  const elements = $$(".reveal");
+
+  if (!("IntersectionObserver" in window)) {
+    elements.forEach(element => element.classList.add("visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  elements.forEach(element => observer.observe(element));
+}
+
+/* =========================================================
+   15. APP LOADER
+========================================================= */
+
 function hideLoader() {
   const loader = $("#appLoader");
-
   if (!loader) return;
 
   loader.style.opacity = "0";
@@ -76,1048 +1021,41 @@ function hideLoader() {
   }, 550);
 }
 
-function normaliseCategory(category = "") {
-  return String(category).trim().toLowerCase();
-}
-
-function getMovieId(movie) {
-  return String(movie.id ?? movie.title ?? "");
-}
-
-function getPoster(movie) {
-  return movie.poster_url || movie.poster || "./assets/logo.png";
-}
-
-function getMovieYear(movie) {
-  if (movie.release_year) return movie.release_year;
-
-  if (movie.updated_at) {
-    return new Date(movie.updated_at).getFullYear();
-  }
-
-  return "";
-}
-
-function getMovieDescription(movie) {
-  return movie.description || "Discover this title on ThaJ_Media TV.";
-}
-
 /* =========================================================
-   2. SUPABASE CONNECTION
+   16. SERVICE WORKER
 ========================================================= */
 
-function loadSupabaseLibrary() {
-  return new Promise((resolve, reject) => {
-    if (window.supabase?.createClient) {
-      resolve();
-      return;
-    }
-
-    const existing = document.querySelector(
-      'script[src*="supabase-js"]'
-    );
-
-    if (existing) {
-      existing.addEventListener("load", resolve, { once: true });
-      existing.addEventListener("error", reject, { once: true });
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src =
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-
-    script.onload = resolve;
-    script.onerror = reject;
-
-    document.head.appendChild(script);
-  });
-}
-
-async function connectSupabase() {
-  try {
-    await loadSupabaseLibrary();
-
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-
-    return true;
-  } catch (error) {
-    console.error("Supabase connection error:", error);
-    showToast("Unable to connect. Check your internet.");
-    return false;
-  }
-}
-
-/* =========================================================
-   3. LOAD MOVIES
-========================================================= */
-
-async function loadMovies() {
-  try {
-    const connected = await connectSupabase();
-
-    if (!connected) {
-      hideLoader();
-      return;
-    }
-
-    const { data, error } = await supabaseClient
-      .from("movies")
-      .select("*")
-      .eq("published", true)
-      .order("updated_at", { ascending: false });
-
-    if (error) throw error;
-
-    allMovies = data || [];
-
-    renderHome();
-    renderContinueWatching();
-    renderRecentlyWatched();
-
-    hideLoader();
-
-    console.log("ThaJ_Media movies loaded:", allMovies.length);
-
-  } catch (error) {
-    console.error("Movie loading error:", error);
-    showToast("Movies could not be loaded.");
-    hideLoader();
-  }
-}
-
-/* =========================================================
-   4. MOVIE CARD
-========================================================= */
-
-function movieCard(movie) {
-  const id = escapeHTML(getMovieId(movie));
-  const title = escapeHTML(movie.title || "Untitled Movie");
-  const category = escapeHTML(movie.category || "Movie");
-  const poster = escapeHTML(getPoster(movie));
-  const year = escapeHTML(getMovieYear(movie));
-
-  const isFeatured = movie.featured === true;
-
-  return `
-    <article class="movie-card" data-movie-id="${id}"
-      tabindex="0" role="button"
-      aria-label="Open ${title}">
-
-      <div class="movie-poster">
-        <img
-          src="${poster}"
-          alt="${title}"
-          loading="lazy"
-          onerror="this.onerror=null;this.src='./assets/logo.png';"
-        >
-
-        ${isFeatured
-          ? '<span class="movie-badge">Featured</span>'
-          : ""}
-      </div>
-
-      <div class="movie-info">
-        <h3 class="movie-title">${title}</h3>
-        <p class="movie-meta">
-          ${category}${year ? " • " + year : ""}
-        </p>
-      </div>
-    </article>
-  `;
-}
-
-function renderMovieList(container, movies, emptyMessage = "No movies available yet.") {
-  if (!container) return;
-
-  if (!movies.length) {
-    container.innerHTML = `
-      <div class="empty-state">${escapeHTML(emptyMessage)}</div>
-    `;
-    return;
-  }
-
-  container.innerHTML = movies.map(movieCard).join("");
-}
-
-/* =========================================================
-   5. HOME PAGE
-========================================================= */
-
-function renderHome() {
-  const trending = allMovies.filter(movie => movie.featured === true);
-  const latest = [...allMovies];
-
-  renderMovieList(
-    $("#trendingMovies"),
-    trending.length ? trending : latest.slice(0, 10),
-    "Trending movies will appear here."
-  );
-
-  renderMovieList(
-    $("#latestMovies"),
-    latest,
-    "New movies will appear here."
-  );
-
-  renderCategories();
-}
-
-function renderCategories() {
-  const categoryList = $("#categoryList");
-  if (!categoryList) return;
-
-  const categories = [
-    "All",
-    ...new Set(
-      allMovies
-        .map(movie => movie.category)
-        .filter(Boolean)
-    )
-  ];
-
-  categoryList.innerHTML = categories.map(category => {
-    const active =
-      normaliseCategory(category) === normaliseCategory(activeCategory);
-
-    return `
-      <button
-        class="category-pill ${active ? "active" : ""}"
-        data-category="${escapeHTML(category)}"
-        type="button">
-        ${escapeHTML(category === "All" ? "For You" : category)}
-      </button>
-    `;
-  }).join("");
-}
-
-function applyCategory(category) {
-  activeCategory = category || "All";
-
-  const filtered = activeCategory === "All"
-    ? allMovies
-    : allMovies.filter(movie =>
-        normaliseCategory(movie.category) ===
-        normaliseCategory(activeCategory)
-      );
-
-  renderMovieList(
-    $("#latestMovies"),
-    filtered,
-    "No movies found in this category."
-  );
-
-  $$("#categoryList [data-category]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      normaliseCategory(button.dataset.category) ===
-      normaliseCategory(activeCategory)
-    );
-  });
-
-  const latestSection = $("#latestSection");
-
-  if (latestSection) {
-    latestSection.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-}
-
-/* =========================================================
-   6. MOVIE DETAILS
-========================================================= */
-
-function findMovie(id) {
-  return allMovies.find(movie => getMovieId(movie) === String(id));
-}
-
-function openMovie(movie) {
-  if (!movie) return;
-
-  activeMovie = movie;
-
-  const details = $("#movieDetails");
-  if (!details) return;
-
-  const backdrop = $("#detailBackdrop");
-  const title = $("#detailTitle");
-  const meta = $("#detailMeta");
-  const description = $("#detailDescription");
-
-  if (backdrop) {
-    backdrop.style.backgroundImage =
-      `linear-gradient(0deg,#070910,transparent 85%), url("${getPoster(movie)}")`;
-  }
-
-  if (title) title.textContent = movie.title || "Untitled Movie";
-
-  if (meta) {
-    const parts = [
-      movie.category,
-      getMovieYear(movie),
-      movie.language
-    ].filter(Boolean);
-
-    meta.textContent = parts.join(" • ");
-  }
-
-  if (description) {
-    description.textContent = getMovieDescription(movie);
-  }
-
-  details.classList.add("active");
-  details.setAttribute("aria-hidden", "false");
-
-  document.body.style.overflow = "hidden";
-}
-
-function closeMovieDetails() {
-  const details = $("#movieDetails");
-
-  if (!details) return;
-
-  details.classList.remove("active");
-  details.setAttribute("aria-hidden", "true");
-
-  document.body.style.overflow = "";
-  activeMovie = null;
-}
-
-/* =========================================================
-   7. YOUTUBE AND GOOGLE DRIVE URL PARSERS
-========================================================= */
-
-function getYouTubeId(url = "") {
-  if (!url) return null;
-
-  const patterns = [
-    /youtu\.be\/([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
-    /youtube-nocookie\.com\/embed\/([a-zA-Z0-9_-]{11})/
-  ];
-
-  for (const pattern of patterns) {
-    const match = String(url).match(pattern);
-    if (match) return match[1];
-  }
-
-  return null;
-}
-
-function getDriveId(url = "") {
-  if (!url) return null;
-
-  const patterns = [
-    /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/,
-    /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/,
-    /drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/
-  ];
-
-  for (const pattern of patterns) {
-    const match = String(url).match(pattern);
-    if (match) return match[1];
-  }
-
-  return null;
-}
-
-function getMoviePlayerSource(movie) {
-  if (!movie) return null;
-
-  const possibleUrls = [
-    movie.movie_url,
-    movie.youtube_url,
-    movie.drive_url,
-    movie.trailer_url
-  ].filter(Boolean);
-
-  for (const rawUrl of possibleUrls) {
-    const url = String(rawUrl).trim();
-
-    const youtubeId = getYouTubeId(url);
-
-    if (youtubeId) {
-      return {
-        type: "iframe",
-        url:
-          `https://www.youtube-nocookie.com/embed/${youtubeId}` +
-          "?autoplay=1&playsinline=1&rel=0&controls=1"
-      };
-    }
-
-    const driveId = getDriveId(url);
-
-    if (driveId) {
-      return {
-        type: "iframe",
-        url: `https://drive.google.com/file/d/${driveId}/preview`
-      };
-    }
-
-    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-      return {
-        type: "video",
-        url
-      };
-    }
-
-    if (/^https?:\/\//i.test(url)) {
-      return {
-        type: "iframe",
-        url
-      };
-    }
-  }
-
-  return null;
-}
-
-/* =========================================================
-   8. RECENTLY WATCHED AND CONTINUE WATCHING
-========================================================= */
-
-function getHistory() {
-  return getStored(HISTORY_KEY);
-}
-
-function addToHistory(movie) {
-  if (!movie) return;
-
-  const history = getHistory();
-  const id = getMovieId(movie);
-
-  const updated = [
-    {
-      id,
-      title: movie.title || "",
-      category: movie.category || "",
-      poster_url: getPoster(movie),
-      watched_at: new Date().toISOString()
-    },
-    ...history.filter(item => String(item.id) !== id)
-  ].slice(0, HISTORY_LIMIT);
-
-  saveStored(HISTORY_KEY, updated);
-
-  renderContinueWatching();
-  renderRecentlyWatched();
-}
-
-function getHistoryMovies() {
-  const history = getHistory();
-
-  return history
-    .map(item => findMovie(item.id))
-    .filter(Boolean);
-}
-
-function renderContinueWatching() {
-  const section = $("#continueWatchingSection");
-  const container = $("#continueWatchingMovies");
-
-  if (!container) return;
-
-  const movies = getHistoryMovies().slice(0, 10);
-
-  if (section) {
-    section.style.display = movies.length ? "" : "none";
-  }
-
-  if (!movies.length) {
-    container.innerHTML = "";
-    return;
-  }
-
-  container.innerHTML = movies.map(movie => `
-    <article class="continue-card"
-      data-movie-id="${escapeHTML(getMovieId(movie))}"
-      tabindex="0" role="button">
-
-      <img
-        src="${escapeHTML(getPoster(movie))}"
-        alt="${escapeHTML(movie.title || "Movie")}"
-        loading="lazy"
-        onerror="this.onerror=null;this.src='./assets/logo.png';"
-      >
-
-      <div class="continue-card-info">
-        <h3 class="movie-title">
-          ${escapeHTML(movie.title || "Untitled Movie")}
-        </h3>
-        <p class="movie-meta">Continue watching</p>
-        <div class="progress-track">
-          <span style="width: 8%"></span>
-        </div>
-      </div>
-    </article>
-  `).join("");
-}
-
-function renderRecentlyWatched() {
-  const section = $("#recentlyWatchedSection");
-  const container = $("#recentlyWatchedMovies");
-
-  if (!container) return;
-
-  const movies = getHistoryMovies().slice(0, 12);
-
-  if (section) {
-    section.style.display = movies.length ? "" : "none";
-  }
-
-  renderMovieList(
-    container,
-    movies,
-    "Your recently watched movies will appear here."
-  );
-}
-
-function clearHistory() {
-  if (!confirm("Clear your recently watched history?")) return;
-
-  saveStored(HISTORY_KEY, []);
-
-  renderContinueWatching();
-  renderRecentlyWatched();
-
-  showToast("Watch history cleared.");
-}
-
-/* =========================================================
-   9. IN-APP VIDEO PLAYER
-========================================================= */
-
-function createPlayer() {
-  let player = $("#thajPlayerOverlay");
-
-  if (player) return player;
-
-  player = document.createElement("div");
-  player.id = "thajPlayerOverlay";
-  player.className = "video-player";
-
-  player.innerHTML = `
-    <div class="player-header">
-      <button type="button" id="thajPlayerClose" aria-label="Close player">
-        ✕
-      </button>
-      <strong id="thajPlayerTitle">Now Playing</strong>
-      <button type="button" id="thajPlayerFullscreen" aria-label="Fullscreen">
-        ⛶
-      </button>
-    </div>
-
-    <div class="player-stage" id="thajPlayerStage">
-      <div class="player-loading" id="thajPlayerLoading">
-        <span>Loading your movie...</span>
-      </div>
-    </div>
-
-    <div class="player-footer">
-      <span>ThaJ_Media TV Network</span>
-      <a id="thajPlayerExternal" target="_blank"
-        rel="noopener noreferrer" hidden>Open externally</a>
-    </div>
-  `;
-
-  document.body.appendChild(player);
-
-  $("#thajPlayerClose").addEventListener("click", closeVideoPlayer);
-
-  $("#thajPlayerFullscreen").addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await player.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch (error) {
-      console.warn("Fullscreen unavailable:", error);
-    }
-  });
-
-  return player;
-}
-
-function watchMovie(movie = activeMovie) {
-  if (!movie) return;
-
-  const source = getMoviePlayerSource(movie);
-
-  if (!source) {
-    showToast("No playable movie link is available.");
-    return;
-  }
-
-  const player = createPlayer();
-  const stage = $("#thajPlayerStage");
-  const loading = $("#thajPlayerLoading");
-  const title = $("#thajPlayerTitle");
-  const external = $("#thajPlayerExternal");
-
-  stage.querySelectorAll("iframe, video").forEach(element => element.remove());
-
-  if (loading) loading.style.display = "flex";
-
-  if (title) title.textContent = movie.title || "Now Playing";
-
-  if (external) {
-    external.href = source.url;
-    external.hidden = false;
-  }
-
-  if (source.type === "video") {
-    const video = document.createElement("video");
-
-    video.src = source.url;
-    video.controls = true;
-    video.autoplay = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-
-    video.addEventListener("loadeddata", () => {
-      if (loading) loading.style.display = "none";
-    });
-
-    video.addEventListener("error", () => {
-      if (loading) {
-        loading.innerHTML =
-          '<span>Video could not be played. Try opening externally.</span>';
-      }
-    });
-
-    stage.appendChild(video);
-
-    video.play().catch(() => {});
-  } else {
-    const iframe = document.createElement("iframe");
-
-    iframe.src = source.url;
-    iframe.allow =
-      "autoplay; encrypted-media; fullscreen; picture-in-picture";
-    iframe.allowFullscreen = true;
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-    iframe.title = movie.title || "Movie player";
-
-    iframe.addEventListener("load", () => {
-      if (loading) loading.style.display = "none";
-    });
-
-    stage.appendChild(iframe);
-
-    /* Fallback: iframe providers may not expose load errors. */
-    setTimeout(() => {
-      if (loading && loading.style.display !== "none") {
-        loading.style.display = "none";
-      }
-    }, 12000);
-  }
-
-  player.classList.add("active");
-  player.style.display = "flex";
-
-  document.body.classList.add("player-open");
-  document.body.style.overflow = "hidden";
-
-  addToHistory(movie);
-  closeMovieDetails();
-}
-
-function closeVideoPlayer() {
-  const player = $("#thajPlayerOverlay");
-
-  if (!player) return;
-
-  player.querySelectorAll("iframe").forEach(iframe => {
-    iframe.src = "about:blank";
-  });
-
-  player.querySelectorAll("video").forEach(video => {
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-  });
-
-  player.classList.remove("active");
-  player.style.display = "none";
-
-  document.body.classList.remove("player-open");
-  document.body.style.overflow = "";
-}
-
-/* =========================================================
-   10. DOWNLOAD HANDLING
-========================================================= */
-
-function isPaidDownload(movie) {
-  const type = normaliseCategory(movie.download_type || "");
-
-  return (
-    type.includes("paid") ||
-    type.includes("premium") ||
-    Number(movie.download_price || 0) > 0
-  );
-}
-
-function getDownloadUrl(movie) {
-  const url =
-    movie.download_url ||
-    movie.movie_url ||
-    movie.drive_url ||
-    movie.youtube_url;
-
-  if (!url) return null;
-
-  const driveId = getDriveId(url);
-
-  if (driveId) {
-    return `https://drive.google.com/uc?export=download&id=${driveId}`;
-  }
-
-  return url;
-}
-
-function downloadMovie(movie = activeMovie) {
-  if (!movie) return;
-
-  if (movie.download_enabled === false) {
-    showToast("Downloads are not available for this movie.");
-    return;
-  }
-
-  if (isPaidDownload(movie)) {
-    showToast(
-      `This is a premium download. Price: TZS ${Number(movie.download_price || 0).toLocaleString()}`
-    );
-    return;
-  }
-
-  const url = getDownloadUrl(movie);
-
-  if (!url) {
-    showToast("No download link is available.");
-    return;
-  }
-
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
-/* =========================================================
-   11. WATCHLIST
-========================================================= */
-
-function getWatchlist() {
-  return getStored(WATCHLIST_KEY);
-}
-
-function isInWatchlist(movie) {
-  return getWatchlist().some(
-    item => String(item.id) === getMovieId(movie)
-  );
-}
-
-function toggleWatchlist(movie = activeMovie) {
-  if (!movie) return;
-
-  const watchlist = getWatchlist();
-  const id = getMovieId(movie);
-  const exists = watchlist.some(item => String(item.id) === id);
-
-  const updated = exists
-    ? watchlist.filter(item => String(item.id) !== id)
-    : [
-        {
-          id,
-          title: movie.title || "",
-          category: movie.category || "",
-          poster_url: getPoster(movie)
-        },
-        ...watchlist
-      ];
-
-  saveStored(WATCHLIST_KEY, updated);
-
-  updateSaveButton();
-  showToast(exists ? "Removed from My List." : "Added to My List.");
-
-  if (getCurrentPage() === "watchlist") {
-    renderWatchlist();
-  }
-}
-
-function updateSaveButton() {
-  const button = $("#saveMovieBtn");
-
-  if (!button || !activeMovie) return;
-
-  button.textContent = isInWatchlist(activeMovie)
-    ? "✓ Saved to My List"
-    : "+ Add to My List";
-}
-
-function renderWatchlist() {
-  const container = $("#latestMovies");
-  if (!container) return;
-
-  const movies = getWatchlist()
-    .map(item => findMovie(item.id))
-    .filter(Boolean);
-
-  renderMovieList(
-    container,
-    movies,
-    "Your saved movies will appear here."
-  );
-
-  const heading = $("#latestSection");
-  if (heading) heading.style.display = "";
-}
-
-/* =========================================================
-   12. SEARCH
-========================================================= */
-
-function openSearch() {
-  const panel = $("#searchPanel");
-  if (!panel) return;
-
-  panel.classList.add("active");
-  panel.setAttribute("aria-hidden", "false");
-
-  setTimeout(() => $("#movieSearch")?.focus(), 100);
-}
-
-function closeSearch() {
-  const panel = $("#searchPanel");
-  if (!panel) return;
-
-  panel.classList.remove("active");
-  panel.setAttribute("aria-hidden", "true");
-}
-
-function searchMovies(query) {
-  const container = $("#searchResults");
-  if (!container) return;
-
-  const term = normaliseCategory(query);
-
-  if (!term) {
-    container.innerHTML = "";
-    return;
-  }
-
-  const results = allMovies.filter(movie => {
-    const searchable = [
-      movie.title,
-      movie.category,
-      movie.description,
-      movie.language
-    ].join(" ").toLowerCase();
-
-    return searchable.includes(term);
-  });
-
-  renderMovieList(
-    container,
-    results,
-    "No movies match your search."
-  );
-}
-
-/* =========================================================
-   13. NAVIGATION
-========================================================= */
-
-function getCurrentPage() {
-  return document.querySelector(".nav-item.active")?.dataset.page || "home";
-}
-
-function navigateTo(page) {
-  $$(".nav-item").forEach(item => {
-    item.classList.toggle("active", item.dataset.page === page);
-  });
-
-  closeMovieDetails();
-  closeSearch();
-
-  const home = $("#homePage");
-
-  if (page === "home" || page === "discover") {
-    if (home) home.style.display = "";
-    if (page === "discover") {
-      $("#categoryList")?.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    renderHome();
-    return;
-  }
-
-  if (page === "watchlist") {
-    if (home) home.style.display = "";
-    renderWatchlist();
-
-    $("#latestSection")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-    return;
-  }
-
-  if (page === "profile") {
-    showToast("Welcome to ThaJ_Media TV.");
-  }
-}
-
-/* =========================================================
-   14. EVENT LISTENERS
-========================================================= */
-
-function bindMovieCards() {
-  document.addEventListener("click", event => {
-    const card = event.target.closest("[data-movie-id]");
-    if (!card) return;
-
-    const movie = findMovie(card.dataset.movieId);
-    if (movie) openMovie(movie);
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-
-    const card = event.target.closest("[data-movie-id]");
-    if (!card) return;
-
-    event.preventDefault();
-
-    const movie = findMovie(card.dataset.movieId);
-    if (movie) openMovie(movie);
-  });
-}
-
-function bindEvents() {
-  $("#searchOpen")?.addEventListener("click", openSearch);
-  $("#searchClose")?.addEventListener("click", closeSearch);
-
-  $("#movieSearch")?.addEventListener("input", event => {
-    clearTimeout(searchTimer);
-
-    searchTimer = setTimeout(() => {
-      searchMovies(event.target.value);
-    }, 250);
-  });
-
-  $("#detailClose")?.addEventListener("click", closeMovieDetails);
-
-  $("#watchNowBtn")?.addEventListener("click", () => {
-    if (activeMovie) watchMovie(activeMovie);
-  });
-
-  $("#downloadBtn")?.addEventListener("click", () => {
-    if (activeMovie) downloadMovie(activeMovie);
-  });
-
-  $("#saveMovieBtn")?.addEventListener("click", () => {
-    if (activeMovie) toggleWatchlist(activeMovie);
-  });
-
-  $("#categoryList")?.addEventListener("click", event => {
-    const button = event.target.closest("[data-category]");
-    if (!button) return;
-
-    applyCategory(button.dataset.category);
-  });
-
-  $("#exploreBtn")?.addEventListener("click", () => {
-    $("#categoryList")?.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-  });
-
-  $("#heroWatchlistBtn")?.addEventListener("click", () => {
-    navigateTo("watchlist");
-  });
-
-  $("#watchlistBtn")?.addEventListener("click", () => {
-    navigateTo("watchlist");
-  });
-
-  $("#profileBtn")?.addEventListener("click", () => {
-    navigateTo("profile");
-  });
-
-  $("#clearHistoryBtn")?.addEventListener("click", clearHistory);
-
-  $$(".nav-item").forEach(item => {
-    item.addEventListener("click", () => {
-      navigateTo(item.dataset.page);
-    });
-  });
-
-  $("#movieDetails")?.addEventListener("click", event => {
-    if (event.target.id === "movieDetails") {
-      closeMovieDetails();
-    }
-  });
-
-  $("#searchPanel")?.addEventListener("click", event => {
-    if (event.target.id === "searchPanel") {
-      closeSearch();
-    }
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      closeSearch();
-      closeMovieDetails();
-      closeVideoPlayer();
-    }
-  });
-
-  bindMovieCards();
-}
-
-/* =========================================================
-   15. SERVICE WORKER
-========================================================= */
-
-function registerServiceWorker() {
-  if (!("serviceWorker" in navigator)) return;
-
+if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js")
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration => {
+        console.log("ThaJ_Media service worker ready:", registration.scope);
+      })
       .catch(error => {
-        console.warn("Service worker registration failed:", error);
+        console.warn("Service worker registration error:", error);
       });
   });
 }
 
 /* =========================================================
-   16. APP STARTUP
+   17. APP INITIALISATION
 ========================================================= */
 
-async function startApp() {
-  bindEvents();
-  registerServiceWorker();
-
-  renderContinueWatching();
-  renderRecentlyWatched();
+async function initialiseApp() {
+  initialiseReveal();
 
   await loadMovies();
+
+  renderWatchlist();
+  renderHistory();
+
+  hideLoader();
+
+  console.log("ThaJ_Media TV App v4.1 ready.");
 }
 
-document.addEventListener("DOMContentLoaded", startApp);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initialiseApp, { once: true });
+} else {
+  initialiseApp();
+}
