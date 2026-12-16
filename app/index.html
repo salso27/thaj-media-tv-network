@@ -4,17 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
     <meta name="theme-color" content="#070910">
     <meta name="description" content="ThaJ_Media TV - Entertainment Without Borders.">
+
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ThaJ_Media TV">
 
     <title>ThaJ_Media TV</title>
 
-    <link rel="stylesheet" href="style.css">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://oebqdjbmemppmurcyufr.supabase.co">
+
+    <link rel="stylesheet" href="./style.css">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
 
 </head>
 
@@ -22,7 +30,7 @@
 
     <!-- APP LOADER -->
     <div class="app-loader" id="appLoader">
-        <img src="assets/logo.png" class="loader-logo" alt="ThaJ_Media">
+        <img src="./assets/logo.png" class="loader-logo" alt="ThaJ_Media">
         <div class="loader-name">THAJ_<span>MEDIA</span></div>
         <div class="loader-line"></div>
     </div>
@@ -32,7 +40,7 @@
     <header class="app-header">
 
         <a href="#" class="brand">
-            <img src="assets/logo.png" class="brand-logo" alt="Logo">
+            <img src="./assets/logo.png" class="brand-logo" alt="Logo">
             <div class="brand-name">ThaJ_<span>Media</span></div>
         </a>
 
@@ -42,12 +50,12 @@
                 ⌕
             </button>
 
-            <button class="icon-btn" aria-label="Notifications">
+            <button class="icon-btn" id="notificationBtn" aria-label="Notifications">
                 ♧
             </button>
 
             <img
-                src="assets/ceo.jpeg"
+                src="./assets/ceo.jpeg"
                 class="profile-avatar"
                 alt="Profile"
                 onerror="this.style.display='none'"
@@ -135,7 +143,7 @@
 
             <div class="section-heading">
                 <h2 class="section-title">Trending <span>Now</span></h2>
-                <a href="#" class="see-all">See all →</a>
+                <a href="#trendingMovies" class="see-all">See all →</a>
             </div>
 
             <div class="movie-row" id="trendingMovies">
@@ -166,7 +174,7 @@
 
             <div class="section-heading">
                 <h2 class="section-title">Latest <span>Releases</span></h2>
-                <a href="#" class="see-all">See all →</a>
+                <a href="#latestMovies" class="see-all">See all →</a>
             </div>
 
             <div class="movie-row" id="latestMovies">
@@ -201,7 +209,7 @@
             <div class="featured-card">
 
                 <img
-                    src="assets/backgrounds/cinematic-bg.jpg"
+                    src="./assets/backgrounds/cinematic-bg.jpg"
                     alt="Editor's choice"
                     onerror="this.style.display='none'"
                 >
@@ -230,7 +238,7 @@
             <div class="section-heading">
                 <h2 class="section-title">Discover <span>Movies</span></h2>
 
-                <button class="icon-btn" id="searchClose">
+                <button class="icon-btn" id="searchClose" aria-label="Close search">
                     ✕
                 </button>
             </div>
@@ -260,7 +268,7 @@
 
                 <img id="detailBackdrop" src="" alt="Movie">
 
-                <button class="detail-close" id="detailClose">
+                <button class="detail-close" id="detailClose" aria-label="Close movie details">
                     ←
                 </button>
 
@@ -301,6 +309,79 @@
     </main>
 
 
+    <!-- IN-APP CINEMATIC VIDEO PLAYER -->
+    <section
+        class="video-player"
+        id="videoPlayer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Video player"
+        aria-hidden="true"
+    >
+
+        <div class="player-header">
+
+            <button
+                class="player-close"
+                id="playerClose"
+                aria-label="Close video player"
+            >
+                ✕
+            </button>
+
+            <div class="player-heading">
+                <div class="player-brand">THAJ_<span>MEDIA</span></div>
+                <div class="player-title" id="playerTitle">
+                    Now Playing
+                </div>
+            </div>
+
+        </div>
+
+        <div class="player-stage">
+
+            <div class="player-loading" id="playerLoading">
+                <div class="player-spinner"></div>
+                <p>Preparing your movie...</p>
+            </div>
+
+            <iframe
+                id="videoFrame"
+                src="about:blank"
+                title="ThaJ_Media Video Player"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+
+        </div>
+
+        <div class="player-footer">
+
+            <div class="player-footer-label">
+                <span class="player-live-dot"></span>
+                THAJ_MEDIA CINEMA
+            </div>
+
+            <p>
+                Enjoy your movie experience.
+            </p>
+
+            <a
+                id="playerExternalLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+            >
+                Open original video
+            </a>
+
+        </div>
+
+    </section>
+
+
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
 
@@ -328,11 +409,11 @@
 
 
     <!-- NOTIFICATIONS -->
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
     <!-- APP JAVASCRIPT -->
-    <script src="app.js"></script>
+    <script src="./app.js"></script>
 
 </body>
 </html>
