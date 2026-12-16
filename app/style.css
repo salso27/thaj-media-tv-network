@@ -2,7 +2,7 @@
 /* =====================================================
    THAJ_MEDIA TV APP
    PREMIUM CINEMATIC DESIGN SYSTEM
-   Version 1.0
+   Version 2.0
 ===================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
@@ -37,7 +37,9 @@ html {
 
 body {
     min-height: 100vh;
-    background: var(--bg);
+    background:
+        radial-gradient(ellipse at 50% -20%, rgba(216,180,106,.08), transparent 45%),
+        var(--bg);
     color: var(--white);
     font-family: 'DM Sans', sans-serif;
     overflow-x: hidden;
@@ -130,8 +132,9 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(7,9,16,.84);
+    background: rgba(7,9,16,.88);
     backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     border-bottom: 1px solid rgba(255,255,255,.04);
 }
 
@@ -234,17 +237,33 @@ img {
     overflow: hidden;
     display: flex;
     align-items: flex-end;
+    isolation: isolate;
     background:
-        linear-gradient(to top, #070910 1%, rgba(7,9,16,.45) 45%, transparent 100%),
-        linear-gradient(to right, rgba(7,9,16,.8), transparent),
-        url('../assets/backgrounds/hero-bg.jpg') center/cover no-repeat;
+        radial-gradient(ellipse at 78% 25%, rgba(216,180,106,.18), transparent 38%),
+        radial-gradient(ellipse at 25% 40%, rgba(42,62,99,.35), transparent 48%),
+        linear-gradient(135deg, #111827 0%, #070910 55%, #251b12 100%);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(115deg, transparent 20%, rgba(255,255,255,.025) 50%, transparent 75%);
 }
 
 .hero::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(0deg, #070910 0%, transparent 55%);
+    background: linear-gradient(
+        0deg,
+        #070910 0%,
+        rgba(7,9,16,.75) 25%,
+        rgba(7,9,16,.15) 75%,
+        transparent 100%
+    );
     pointer-events: none;
 }
 
@@ -448,7 +467,9 @@ img {
     min-height: 190px;
     overflow: hidden;
     border-radius: 16px;
-    background: var(--surface);
+    background:
+        radial-gradient(ellipse at 80% 25%, rgba(216,180,106,.2), transparent 40%),
+        linear-gradient(120deg, #182238, #0a0d17 70%, #302414);
     display: flex;
     align-items: flex-end;
     padding: 20px;
@@ -469,8 +490,9 @@ img {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, rgba(7,9,16,.95), rgba(7,9,16,.3)),
-                linear-gradient(0deg, rgba(7,9,16,.5), transparent);
+    background:
+        linear-gradient(90deg, rgba(7,9,16,.95), rgba(7,9,16,.3)),
+        linear-gradient(0deg, rgba(7,9,16,.5), transparent);
 }
 
 .featured-text {
@@ -547,6 +569,7 @@ img {
     background: rgba(11,15,25,.94);
     border-top: 1px solid rgba(255,255,255,.08);
     backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
 }
 
 .nav-item {
