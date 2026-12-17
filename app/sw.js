@@ -4,7 +4,7 @@
    PRODUCTION SERVICE WORKER
 ========================================================= */
 
-"use strict";
+"use strict"; 
 
 const CACHE_VERSION = "thaj-media-tv-v5.0.0";
 const APP_CACHE = `${CACHE_VERSION}-shell`;
