@@ -1,19 +1,15 @@
 
 {
   "id": "./",
-  "name": "ThaJ_Media TV",
+  "name": "ThaJ_Media TV Network",
   "short_name": "ThaJ_Media",
-  "description": "Entertainment Without Borders. Discover and enjoy movies from around the world.",
+  "description": "Entertainment Without Borders. Discover and watch movies and series from around the world.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait",
-  "background_color": "#070910",
-  "theme_color": "#070910",
+  "orientation": "portrait-primary",
+  "background_color": "#080a12",
+  "theme_color": "#080a12",
   "categories": [
     "entertainment",
     "video",
@@ -31,12 +27,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./assets/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
