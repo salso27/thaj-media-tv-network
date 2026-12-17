@@ -464,7 +464,7 @@ function renderTrending() {
     const container = $("#trendingMovies");
     if (!container) return;
 
-    const trending = getTrendingMovies().slice(0, 10);
+    const trending = getTrendingMovies().slice(0, 5);
 
     container.innerHTML = trending.length
         ? trending.map((movie, index) =>
