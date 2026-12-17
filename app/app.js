@@ -1669,3 +1669,142 @@ if (document.readyState === "loading") {
 } else {
     startApp();
 }
+
+/* =========================================
+   THAJ_MEDIA — CLASSIC TRENDING DESIGN
+   Replace the old Trending appearance
+========================================= */
+
+.trending-top-ten,
+#trendingMovies {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 12px 5px 24px;
+    scrollbar-width: none;
+}
+
+.trending-top-ten::-webkit-scrollbar,
+#trendingMovies::-webkit-scrollbar {
+    display: none;
+}
+
+/* Each trending card */
+#trendingMovies .ranked-movie-card {
+    flex: 0 0 190px;
+    width: 190px;
+    min-height: unset;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: relative;
+    gap: 0;
+    text-align: left;
+    overflow: visible;
+}
+
+/* Ranking number above poster */
+#trendingMovies .trending-rank {
+    position: relative;
+    inset: auto;
+    display: block;
+    order: 0;
+    width: 100%;
+    margin: 0 0 9px;
+    padding: 0;
+    font-family: Outfit, sans-serif;
+    font-size: 13px;
+    line-height: 1.2;
+    font-weight: 800;
+    font-style: normal;
+    letter-spacing: 2px;
+    color: var(--gold);
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+}
+
+/* Poster frame */
+#trendingMovies .ranked-movie-card .movie-poster {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #151b28;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+
+/* Same poster size for every movie */
+#trendingMovies .ranked-movie-card .movie-poster img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: auto;
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+/* Remove the plus/save button from poster appearance */
+#trendingMovies .movie-save-button {
+    display: none !important;
+}
+
+/* Movie title below poster */
+#trendingMovies .ranked-movie-card .movie-card-info {
+    display: block;
+    width: 100%;
+    padding: 11px 2px 0;
+    text-align: left;
+}
+
+#trendingMovies .ranked-movie-card .movie-card-info h3 {
+    display: block;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #fff;
+}
+
+#trendingMovies .ranked-movie-card .movie-card-info p {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #a5adbd;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    #trendingMovies {
+        gap: 17px;
+        padding: 10px 3px 22px;
+    }
+
+    #trendingMovies .ranked-movie-card {
+        flex: 0 0 170px;
+        width: 170px;
+    }
+
+    #trendingMovies .ranked-movie-card .movie-poster {
+        aspect-ratio: 2 / 3;
+    }
+
+    #trendingMovies .ranked-movie-card .movie-card-info h3 {
+        font-size: 13px;
+    }
+}
+
+/* Desktop */
+@media (min-width: 1000px) {
+    #trendingMovies .ranked-movie-card {
+        flex-basis: 205px;
+        width: 205px;
+    }
+}
