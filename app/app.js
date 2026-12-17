@@ -1,9 +1,10 @@
 
 /* =========================================================
    THAJ_MEDIA TV NETWORK
-   V8.0 — PREMIUM STREAMING ENGINE
-   Unified Trending & Hero • Supabase • Watchlist
-   HLS Support • Fullscreen Player • Mobile Optimisation
+   V9.0 — CLASSIC CINEMA STREAMING ENGINE
+   Premium Trending Top 5
+   Supabase • Watchlist • History
+   HLS • Fullscreen Player • Mobile Optimisation
 ========================================================= */
 
 "use strict";
@@ -16,8 +17,8 @@ const SUPABASE_URL = "https://oebqdjbmemppmurcyufr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU";
 
 const STORAGE_KEYS = {
-    watchlist: "thaj_tv_watchlist_v8",
-    history: "thaj_tv_history_v8"
+    watchlist: "thaj_tv_watchlist_v9",
+    history: "thaj_tv_history_v9"
 };
 
 const HERO_INTERVAL = 6500;
@@ -168,17 +169,8 @@ async function loadMovies() {
 
 
 /* =========================================================
-   04. UNIFIED TRENDING ORDER
+   04. TRENDING ORDER & HERO
 ========================================================= */
-
-/*
-   The same movie ordering is used by:
-   - Hero slider
-   - Trending Top 10
-
-   Therefore Trending No.1 and the first Hero movie
-   always refer to the same movie.
-*/
 
 function getTrendingMovies() {
     return [...allMovies].sort((a, b) => {
@@ -239,6 +231,7 @@ function renderHero(index = 0) {
         const description = $("#heroDescription");
 
         if (title) title.textContent = "Entertainment Without Borders";
+
         if (description) {
             description.textContent =
                 "Discover movies and stories on ThaJ_Media TV.";
@@ -371,6 +364,7 @@ function bindHeroEvents() {
 
 /* =========================================================
    05. MOVIE CARDS
+   Classic Trending Cards + Standard Movie Cards
 ========================================================= */
 
 function movieCard(movie, options = {}) {
@@ -384,12 +378,49 @@ function movieCard(movie, options = {}) {
         ? escapeHTML(movie.poster_url)
         : "";
 
+    if (rank) {
+        return `
+            <article
+                class="movie-card ranked-movie-card classic-trending-card"
+                data-movie-id="${escapeHTML(movie.id)}">
+
+                <div class="trending-poster-wrap">
+
+                    <span class="trending-rank">
+                        ${rank}
+                    </span>
+
+                    <div class="movie-poster trending-poster">
+
+                        ${
+                            poster
+                            ? `<img
+                                src="${poster}"
+                                alt="${escapeHTML(movie.title)}"
+                                loading="lazy"
+                                onerror="this.style.display='none'">`
+                            : `<div class="poster-placeholder">
+                                THAJ<br>MEDIA
+                               </div>`
+                        }
+
+                    </div>
+
+                </div>
+
+                <div class="movie-card-info trending-card-info">
+                    <h3>${escapeHTML(movie.title)}</h3>
+                    <p>${escapeHTML(movie.category)}</p>
+                </div>
+
+            </article>
+        `;
+    }
+
     return `
         <article
-            class="movie-card ${rank ? "ranked-movie-card" : ""}"
+            class="movie-card"
             data-movie-id="${escapeHTML(movie.id)}">
-
-            ${rank ? `<span class="trending-rank">${rank}</span>` : ""}
 
             <div class="movie-poster">
 
@@ -400,7 +431,9 @@ function movieCard(movie, options = {}) {
                         alt="${escapeHTML(movie.title)}"
                         loading="lazy"
                         onerror="this.style.display='none'">`
-                    : `<div class="poster-placeholder">THAJ<br>MEDIA</div>`
+                    : `<div class="poster-placeholder">
+                        THAJ<br>MEDIA
+                       </div>`
                 }
 
                 <div class="movie-card-overlay">
@@ -465,6 +498,11 @@ function renderTrending() {
     if (!container) return;
 
     const trending = getTrendingMovies().slice(0, 5);
+
+    const heading = $("#trendingSection h2");
+    if (heading) heading.textContent = "Trending Top 5";
+
+    container.classList.add("trending-top-ten");
 
     container.innerHTML = trending.length
         ? trending.map((movie, index) =>
@@ -752,7 +790,6 @@ function openMovieDetails(id) {
 
     if (saveButton) {
         updateDetailSaveButton();
-
         saveButton.onclick = () => toggleWatchlist(movie);
     }
 
@@ -991,7 +1028,7 @@ async function enterPlayerFullscreen() {
             try {
                 await screen.orientation.lock("landscape");
             } catch {
-                // Orientation locking is not supported on every device.
+                // Optional device capability.
             }
         }
     } catch (error) {
@@ -1012,7 +1049,7 @@ async function exitPlayerFullscreen() {
     try {
         screen.orientation?.unlock?.();
     } catch {
-        // Orientation unlock is optional.
+        // Optional device capability.
     }
 }
 
@@ -1571,7 +1608,7 @@ async function startApp() {
         renderContinueWatching();
         renderRecentlyWatched();
 
-        console.info("ThaJ_Media TV V8 is ready.");
+        console.info("ThaJ_Media TV V9 is ready.");
 
     } catch (error) {
         console.error("Application startup error:", error);
