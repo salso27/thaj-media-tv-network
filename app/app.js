@@ -1,9 +1,9 @@
 
 /* =========================================================
    THAJ_MEDIA TV NETWORK
-   V7.0 — PREMIUM STREAMING ENGINE
-   Cinematic Hero Slider • Supabase • Watchlist
-   Trending Top 10 • Fullscreen Player
+   V8.0 — PREMIUM STREAMING ENGINE
+   Unified Trending & Hero • Supabase • Watchlist
+   HLS Support • Fullscreen Player • Mobile Optimisation
 ========================================================= */
 
 "use strict";
@@ -16,8 +16,8 @@ const SUPABASE_URL = "https://oebqdjbmemppmurcyufr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_z7ljzV_dTIaCtJG5wWVBIg_hxp3yzpU";
 
 const STORAGE_KEYS = {
-    watchlist: "thaj_tv_watchlist_v7",
-    history: "thaj_tv_history_v7"
+    watchlist: "thaj_tv_watchlist_v8",
+    history: "thaj_tv_history_v8"
 };
 
 const HERO_INTERVAL = 6500;
@@ -32,14 +32,18 @@ let heroIndex = 0;
 let heroTimer = null;
 let playerRetryTimer = null;
 let heroControls = null;
+let hlsInstance = null;
 
 
 /* =========================================================
    02. HELPERS
 ========================================================= */
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = document) =>
+    root.querySelector(selector);
+
+const $$ = (selector, root = document) =>
+    [...root.querySelectorAll(selector)];
 
 function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, char => ({
@@ -96,6 +100,28 @@ function emptyMessage(message) {
     return `<div class="empty-state">${escapeHTML(message)}</div>`;
 }
 
+function normaliseMovie(movie) {
+    return {
+        ...movie,
+        title: movie.title || "Untitled Movie",
+        category: movie.category || "International",
+        description: movie.description ||
+            "Discover this movie on ThaJ_Media TV.",
+        poster_url: movie.poster_url || ""
+    };
+}
+
+function movieDate(movie) {
+    const date = new Date(movie.updated_at || 0).getTime();
+    return Number.isFinite(date) ? date : 0;
+}
+
+function isFeatured(movie) {
+    return movie.featured === true ||
+        movie.featured === 1 ||
+        movie.featured === "true";
+}
+
 
 /* =========================================================
    03. SUPABASE
@@ -124,7 +150,7 @@ async function loadMovies() {
         .order("updated_at", { ascending: false });
 
     if (result.error) {
-        console.warn("Primary query failed:", result.error.message);
+        console.warn("Primary movie query failed:", result.error.message);
 
         result = await supabaseClient
             .from("movies")
@@ -134,13 +160,7 @@ async function loadMovies() {
 
     if (result.error) throw result.error;
 
-    allMovies = (result.data || []).map(movie => ({
-        ...movie,
-        title: movie.title || "Untitled Movie",
-        category: movie.category || "International",
-        description: movie.description || "Discover this movie on ThaJ_Media TV.",
-        poster_url: movie.poster_url || ""
-    }));
+    allMovies = (result.data || []).map(normaliseMovie);
 
     prepareFeaturedMovies();
     renderHome();
@@ -148,32 +168,30 @@ async function loadMovies() {
 
 
 /* =========================================================
-   04. FEATURED MOVIE ROTATION
+   04. UNIFIED TRENDING ORDER
 ========================================================= */
 
 /*
-   Featured movies are selected from Supabase.
+   The same movie ordering is used by:
+   - Hero slider
+   - Trending Top 10
 
-   If fewer than two movies are marked featured,
-   the slider uses the available movie library so
-   the opening screen can still rotate.
+   Therefore Trending No.1 and the first Hero movie
+   always refer to the same movie.
 */
 
+function getTrendingMovies() {
+    return [...allMovies].sort((a, b) => {
+        if (isFeatured(a) !== isFeatured(b)) {
+            return Number(isFeatured(b)) - Number(isFeatured(a));
+        }
+
+        return movieDate(b) - movieDate(a);
+    });
+}
+
 function prepareFeaturedMovies() {
-    const selected = allMovies.filter(movie => movie.featured === true);
-
-    featuredMovies = selected.length >= 2
-        ? selected
-        : [...allMovies];
-
-    featuredMovies = featuredMovies
-        .filter(movie => movie.poster_url)
-        .slice(0, 10);
-
-    if (!featuredMovies.length) {
-        featuredMovies = [...allMovies].slice(0, 10);
-    }
-
+    featuredMovies = getTrendingMovies().slice(0, 10);
     heroIndex = 0;
 }
 
@@ -214,36 +232,56 @@ function createHeroControls() {
 
 function renderHero(index = 0) {
     const hero = $(".cinema-hero");
-    if (!hero || !featuredMovies.length) return;
+    if (!hero) return;
+
+    if (!featuredMovies.length) {
+        const title = $("#heroTitle");
+        const description = $("#heroDescription");
+
+        if (title) title.textContent = "Entertainment Without Borders";
+        if (description) {
+            description.textContent =
+                "Discover movies and stories on ThaJ_Media TV.";
+        }
+
+        return;
+    }
 
     heroIndex = (index + featuredMovies.length) % featuredMovies.length;
 
     const movie = featuredMovies[heroIndex];
 
     const background = $(".hero-background", hero);
-    const title = $(".hero-content h1, #heroTitle", hero);
-    const description = $(".hero-content p, #heroDescription", hero);
+    const title = $("#heroTitle") || $(".hero-content h1", hero);
+    const description =
+        $("#heroDescription") || $(".hero-content p", hero);
+
     const watchButton = $("#exploreBtn");
     const saveButton = $("#heroWatchlistBtn");
 
     if (background) {
         background.style.opacity = "0.35";
 
-        const image = new Image();
+        if (movie.poster_url) {
+            const image = new Image();
 
-        image.onload = () => {
-            background.style.backgroundImage =
-                `url("${movie.poster_url.replace(/"/g, "%22")}")`;
+            image.onload = () => {
+                background.style.backgroundImage =
+                    `url("${movie.poster_url.replace(/"/g, "%22")}")`;
 
-            background.style.opacity = "1";
-        };
+                background.style.opacity = "1";
+            };
 
-        image.onerror = () => {
+            image.onerror = () => {
+                background.style.backgroundImage = "none";
+                background.style.opacity = "1";
+            };
+
+            image.src = movie.poster_url;
+        } else {
             background.style.backgroundImage = "none";
             background.style.opacity = "1";
-        };
-
-        image.src = movie.poster_url;
+        }
     }
 
     if (title) {
@@ -282,6 +320,8 @@ function startHeroRotation() {
     stopHeroRotation();
 
     if (featuredMovies.length <= 1) return;
+    if (document.hidden) return;
+    if ($("#videoPlayer")?.classList.contains("active")) return;
 
     heroTimer = setInterval(nextHero, HERO_INTERVAL);
 }
@@ -313,7 +353,6 @@ function bindHeroEvents() {
         if (!dot) return;
 
         const index = Number(dot.dataset.heroIndex);
-
         if (!Number.isInteger(index)) return;
 
         renderHero(index);
@@ -399,14 +438,16 @@ function movieCard(movie, options = {}) {
 ========================================================= */
 
 function renderHome() {
+    prepareFeaturedMovies();
+
     renderHero();
     renderCategories();
     renderTrending();
     renderLatest();
     renderContinueWatching();
     renderRecentlyWatched();
-    updateFooterYear();
 
+    updateFooterYear();
     startHeroRotation();
 }
 
@@ -423,16 +464,7 @@ function renderTrending() {
     const container = $("#trendingMovies");
     if (!container) return;
 
-    const trending = [...allMovies]
-        .sort((a, b) => {
-            if (a.featured !== b.featured) {
-                return Number(b.featured) - Number(a.featured);
-            }
-
-            return new Date(b.updated_at || 0) -
-                   new Date(a.updated_at || 0);
-        })
-        .slice(0, 10);
+    const trending = getTrendingMovies().slice(0, 10);
 
     container.innerHTML = trending.length
         ? trending.map((movie, index) =>
@@ -453,10 +485,7 @@ function renderLatest() {
         );
     }
 
-    movies.sort((a, b) =>
-        new Date(b.updated_at || 0) -
-        new Date(a.updated_at || 0)
-    );
+    movies.sort((a, b) => movieDate(b) - movieDate(a));
 
     container.innerHTML = movies.length
         ? movies.map(movie => movieCard(movie)).join("")
@@ -486,7 +515,9 @@ function saveMovieData(movie) {
         download_url: movie.download_url,
         download_enabled: movie.download_enabled,
         download_type: movie.download_type,
-        download_price: movie.download_price
+        download_price: movie.download_price,
+        featured: movie.featured,
+        updated_at: movie.updated_at
     };
 }
 
@@ -518,6 +549,13 @@ function toggleWatchlist(movie) {
     if ($("#latestSection")?.dataset.view === "watchlist") {
         renderWatchlist();
     }
+
+    if (currentMovie &&
+        String(currentMovie.id) === String(movie.id)) {
+        updateDetailSaveButton();
+    }
+
+    renderHero();
 }
 
 function renderWatchlist() {
@@ -529,6 +567,19 @@ function renderWatchlist() {
     container.innerHTML = list.length
         ? list.map(movie => movieCard(movie)).join("")
         : emptyMessage("Your watchlist is empty. Save movies to watch later.");
+}
+
+function updateDetailSaveButton() {
+    const saveButton = $("#saveMovieBtn");
+    if (!saveButton || !currentMovie) return;
+
+    const saved = getWatchlist().some(
+        item => String(item.id) === String(currentMovie.id)
+    );
+
+    saveButton.textContent = saved
+        ? "Remove from My List"
+        : "Add to My List";
 }
 
 function showWatchlist() {
@@ -559,7 +610,6 @@ function showWatchlist() {
     });
 
     renderWatchlist();
-
     heading?.scrollIntoView({ behavior: "smooth" });
 }
 
@@ -701,25 +751,9 @@ function openMovieDetails(id) {
     const saveButton = $("#saveMovieBtn");
 
     if (saveButton) {
-        const saved = getWatchlist().some(
-            item => String(item.id) === String(movie.id)
-        );
+        updateDetailSaveButton();
 
-        saveButton.textContent = saved
-            ? "Remove from My List"
-            : "Add to My List";
-
-        saveButton.onclick = () => {
-            toggleWatchlist(movie);
-
-            const nowSaved = getWatchlist().some(
-                item => String(item.id) === String(movie.id)
-            );
-
-            saveButton.textContent = nowSaved
-                ? "Remove from My List"
-                : "Add to My List";
-        };
+        saveButton.onclick = () => toggleWatchlist(movie);
     }
 
     const downloadButton = $("#downloadBtn");
@@ -756,7 +790,7 @@ function getYouTubeId(url) {
             return parsed.pathname.split("/").filter(Boolean)[0] || null;
         }
 
-        if (host.includes("youtube.com")) {
+        if (host === "youtube.com" || host.endsWith(".youtube.com")) {
             if (parsed.searchParams.get("v")) {
                 return parsed.searchParams.get("v");
             }
@@ -795,6 +829,10 @@ function isDirectVideo(url) {
     return /\.(mp4|webm|ogg|m3u8)(\?|#|$)/i.test(url || "");
 }
 
+function isHLS(url) {
+    return /\.m3u8(\?|#|$)/i.test(url || "");
+}
+
 function getPlayerSource(movie) {
     const youtube = movie.youtube_url || "";
     const drive = movie.drive_url || "";
@@ -806,19 +844,18 @@ function getPlayerSource(movie) {
 
     if (preferred.includes("youtube")) {
         candidates.push(youtube, main);
-    }
-
-    if (preferred.includes("drive")) {
+    } else if (preferred.includes("drive")) {
         candidates.push(drive, main);
-    }
-
-    if (preferred.includes("direct") || preferred.includes("video")) {
+    } else if (
+        preferred.includes("direct") ||
+        preferred.includes("video")
+    ) {
         candidates.push(main, youtube, drive);
     }
 
     candidates.push(youtube, drive, main);
 
-    for (const url of candidates.filter(Boolean)) {
+    for (const url of [...new Set(candidates.filter(Boolean))]) {
         const youtubeId = getYouTubeId(url);
 
         if (youtubeId) {
@@ -838,10 +875,21 @@ function getPlayerSource(movie) {
         }
 
         if (isDirectVideo(url)) {
-            return {
-                type: "direct",
-                url
-            };
+            try {
+                const parsed = new URL(url);
+
+                if (!["http:", "https:"].includes(parsed.protocol)) {
+                    continue;
+                }
+
+                return {
+                    type: "direct",
+                    url,
+                    hls: isHLS(url)
+                };
+            } catch {
+                continue;
+            }
         }
     }
 
@@ -850,7 +898,7 @@ function getPlayerSource(movie) {
 
 
 /* =========================================================
-   11. PLAYER
+   11. PLAYER UI
 ========================================================= */
 
 function setPlayerLoading(loading) {
@@ -875,11 +923,8 @@ function playerMessage(title, message, retry = true) {
 
     overlay.innerHTML = `
         <div class="thaj-player-message-content">
-
             <div class="thaj-player-logo">TM</div>
-
             <h3>${escapeHTML(title)}</h3>
-
             <p>${escapeHTML(message)}</p>
 
             ${
@@ -893,7 +938,6 @@ function playerMessage(title, message, retry = true) {
             }
 
             <small>THAJ_MEDIA TV NETWORK</small>
-
         </div>
     `;
 
@@ -904,8 +948,81 @@ function playerMessage(title, message, retry = true) {
     });
 }
 
+function createFullscreenButton() {
+    const header = $(".player-header", $("#videoPlayer") || document);
+    if (!header) return;
+
+    if ($("#playerFullscreenBtn")) return;
+
+    const button = document.createElement("button");
+
+    button.id = "playerFullscreenBtn";
+    button.className = "player-fullscreen-btn";
+    button.type = "button";
+    button.textContent = "⛶ Fullscreen";
+    button.setAttribute("aria-label", "Open fullscreen player");
+
+    button.style.cssText = `
+        border: 1px solid rgba(255,255,255,.2);
+        background: rgba(255,255,255,.08);
+        color: #fff;
+        border-radius: 8px;
+        padding: 9px 13px;
+        margin-left: 10px;
+        cursor: pointer;
+        font-size: 13px;
+    `;
+
+    button.addEventListener("click", enterPlayerFullscreen);
+
+    header.appendChild(button);
+}
+
+async function enterPlayerFullscreen() {
+    const stage = $("#playerStage");
+    if (!stage) return;
+
+    try {
+        if (!document.fullscreenElement) {
+            await stage.requestFullscreen();
+        }
+
+        if (screen.orientation?.lock) {
+            try {
+                await screen.orientation.lock("landscape");
+            } catch {
+                // Orientation locking is not supported on every device.
+            }
+        }
+    } catch (error) {
+        console.warn("Fullscreen request unavailable:", error);
+        showToast("Rotate your phone for landscape viewing.");
+    }
+}
+
+async function exitPlayerFullscreen() {
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        }
+    } catch (error) {
+        console.warn("Could not exit fullscreen:", error);
+    }
+
+    try {
+        screen.orientation?.unlock?.();
+    } catch {
+        // Orientation unlock is optional.
+    }
+}
+
 function clearPlayerContent() {
     clearTimeout(playerRetryTimer);
+
+    if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+    }
 
     const stage = $("#playerStage");
     if (!stage) return;
@@ -929,6 +1046,11 @@ function clearPlayerContent() {
     removePlayerMessage();
 }
 
+
+/* =========================================================
+   12. PLAY MOVIE
+========================================================= */
+
 function playMovie(movie) {
     if (!movie) return;
 
@@ -938,9 +1060,10 @@ function playMovie(movie) {
     closeMovieDetails();
 
     const player = $("#videoPlayer");
+    const stage = $("#playerStage");
     const title = $("#playerTitle");
 
-    if (!player || !$("#playerStage")) {
+    if (!player || !stage) {
         showToast("Player could not be opened.");
         return;
     }
@@ -950,13 +1073,22 @@ function playMovie(movie) {
     if (title) title.textContent = movie.title;
 
     player.style.display = "flex";
-    player.classList.add("active", "open");
+    player.style.position = "fixed";
+    player.style.inset = "0";
+    player.style.width = "100%";
+    player.style.height = "100dvh";
+    player.style.zIndex = "10000";
 
+    player.classList.add("active", "open");
     document.body.classList.add("player-open");
 
+    createFullscreenButton();
     stopHeroRotation();
 
     addToHistory(movie);
+
+    const externalLink = $("#playerExternalLink");
+    if (externalLink) externalLink.style.display = "none";
 
     if (!currentPlayerSource) {
         setPlayerLoading(false);
@@ -1002,7 +1134,10 @@ function playEmbeddedVideo(source) {
     );
 
     frame.setAttribute("allowfullscreen", "");
-    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    frame.setAttribute(
+        "referrerpolicy",
+        "strict-origin-when-cross-origin"
+    );
 
     frame.onload = () => {
         setPlayerLoading(false);
@@ -1026,7 +1161,36 @@ function playEmbeddedVideo(source) {
     }, 12000);
 }
 
-function playDirectVideo(url) {
+function loadHLSLibrary() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+
+    if (window.thajHlsLoading) return window.thajHlsLoading;
+
+    window.thajHlsLoading = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+
+        script.src = "https://cdn.jsdelivr.net/npm/hls.js@latest";
+        script.async = true;
+
+        script.onload = () => {
+            if (window.Hls) {
+                resolve(window.Hls);
+            } else {
+                reject(new Error("HLS library unavailable."));
+            }
+        };
+
+        script.onerror = () => reject(
+            new Error("Could not load HLS library.")
+        );
+
+        document.head.appendChild(script);
+    });
+
+    return window.thajHlsLoading;
+}
+
+async function playDirectVideo(url) {
     const stage = $("#playerStage");
     if (!stage) return;
 
@@ -1038,14 +1202,17 @@ function playDirectVideo(url) {
     video.playsInline = true;
     video.preload = "metadata";
 
-    const source = document.createElement("source");
-    source.src = url;
-
-    video.appendChild(source);
-    video.append("Your browser does not support HTML video.");
+    video.style.cssText = `
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        background: #000;
+    `;
 
     const frame = $("#videoFrame");
-
     if (frame) frame.style.display = "none";
 
     stage.appendChild(video);
@@ -1060,9 +1227,62 @@ function playDirectVideo(url) {
 
         playerMessage(
             "Playback failed",
-            "This video file could not be played. The file may be unavailable or encoded in an unsupported format."
+            "This video file could not be played. It may be unavailable or encoded in an unsupported format."
         );
     });
+
+    if (isHLS(url)) {
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            video.src = url;
+        } else {
+            try {
+                const Hls = await loadHLSLibrary();
+
+                if (!video.isConnected) return;
+
+                if (Hls.isSupported()) {
+                    hlsInstance = new Hls();
+
+                    hlsInstance.loadSource(url);
+                    hlsInstance.attachMedia(video);
+
+                    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+                        video.play().catch(() => {
+                            setPlayerLoading(false);
+                        });
+                    });
+
+                    hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+                        if (data.fatal) {
+                            setPlayerLoading(false);
+
+                            playerMessage(
+                                "Streaming error",
+                                "The stream could not be loaded. Please check the video source."
+                            );
+                        }
+                    });
+
+                    return;
+                }
+
+                throw new Error("HLS is not supported.");
+            } catch (error) {
+                console.error("HLS playback error:", error);
+
+                setPlayerLoading(false);
+
+                playerMessage(
+                    "Streaming unavailable",
+                    "This HLS stream could not be played on this device."
+                );
+
+                return;
+            }
+        }
+    } else {
+        video.src = url;
+    }
 
     video.play().catch(() => {
         setPlayerLoading(false);
@@ -1070,7 +1290,9 @@ function playDirectVideo(url) {
     });
 }
 
-function closePlayer() {
+async function closePlayer() {
+    await exitPlayerFullscreen();
+
     clearPlayerContent();
 
     const player = $("#videoPlayer");
@@ -1084,12 +1306,15 @@ function closePlayer() {
 
     currentPlayerSource = null;
 
-    if (!document.hidden) startHeroRotation();
+    if (!document.hidden &&
+        $("#latestSection")?.dataset.view !== "watchlist") {
+        startHeroRotation();
+    }
 }
 
 
 /* =========================================================
-   12. DOWNLOADS
+   13. DOWNLOADS
 ========================================================= */
 
 function handleDownload(movie) {
@@ -1131,7 +1356,7 @@ function handleDownload(movie) {
 
 
 /* =========================================================
-   13. SEARCH
+   14. SEARCH
 ========================================================= */
 
 function openSearch() {
@@ -1171,7 +1396,7 @@ function searchMovies(query) {
 
 
 /* =========================================================
-   14. NAVIGATION
+   15. NAVIGATION
 ========================================================= */
 
 function navigateTo(page) {
@@ -1188,9 +1413,14 @@ function navigateTo(page) {
         restoreHomeSections();
 
         if (page === "discover") {
-            $("#latestSection")?.scrollIntoView({ behavior: "smooth" });
+            $("#latestSection")?.scrollIntoView({
+                behavior: "smooth"
+            });
         } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
         }
 
         return;
@@ -1203,7 +1433,7 @@ function navigateTo(page) {
 
 
 /* =========================================================
-   15. EVENTS
+   16. EVENTS
 ========================================================= */
 
 function bindEvents() {
@@ -1229,7 +1459,9 @@ function bindEvents() {
     });
 
     $("#editorialExploreBtn")?.addEventListener("click", () => {
-        $("#latestSection")?.scrollIntoView({ behavior: "smooth" });
+        $("#latestSection")?.scrollIntoView({
+            behavior: "smooth"
+        });
     });
 
     $("#notificationBtn")?.addEventListener("click", () => {
@@ -1252,13 +1484,12 @@ function bindEvents() {
 
         activeCategory = button.dataset.category.toLowerCase();
 
-        $$("#categoryList [data-category]").forEach(item => {
-            item.classList.toggle("active", item === button);
-        });
-
+        renderCategories();
         renderLatest();
 
-        $("#latestSection")?.scrollIntoView({ behavior: "smooth" });
+        $("#latestSection")?.scrollIntoView({
+            behavior: "smooth"
+        });
     });
 
     document.addEventListener("click", event => {
@@ -1268,7 +1499,8 @@ function bindEvents() {
         const movie = findMovie(card.dataset.movieId);
         if (!movie) return;
 
-        const action = event.target.closest("[data-action]")?.dataset.action;
+        const action =
+            event.target.closest("[data-action]")?.dataset.action;
 
         if (action === "save") {
             event.stopPropagation();
@@ -1303,14 +1535,27 @@ function bindEvents() {
         if (event.key === "Escape") {
             closeSearch();
             closeMovieDetails();
-            closePlayer();
+
+            if ($("#videoPlayer")?.classList.contains("active")) {
+                closePlayer();
+            }
+        }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+        const button = $("#playerFullscreenBtn");
+
+        if (button) {
+            button.textContent = document.fullscreenElement
+                ? "⛶ Exit Fullscreen"
+                : "⛶ Fullscreen";
         }
     });
 }
 
 
 /* =========================================================
-   16. START APPLICATION
+   17. START APPLICATION
 ========================================================= */
 
 async function startApp() {
@@ -1326,7 +1571,7 @@ async function startApp() {
         renderContinueWatching();
         renderRecentlyWatched();
 
-        console.info("ThaJ_Media TV V7 is ready.");
+        console.info("ThaJ_Media TV V8 is ready.");
 
     } catch (error) {
         console.error("Application startup error:", error);
@@ -1335,7 +1580,9 @@ async function startApp() {
             <div class="empty-state">
                 <h3>Connection unavailable</h3>
                 <p>We couldn't load the movie library. Check your internet connection and try again.</p>
-                <button type="button" onclick="location.reload()">Try Again</button>
+                <button type="button" onclick="location.reload()">
+                    Try Again
+                </button>
             </div>
         `;
 
@@ -1354,24 +1601,30 @@ async function startApp() {
 
 
 /* =========================================================
-   17. SERVICE WORKER
+   18. SERVICE WORKER
 ========================================================= */
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
             .then(registration => {
-                console.info("Service worker registered:", registration.scope);
+                console.info(
+                    "Service worker registered:",
+                    registration.scope
+                );
             })
             .catch(error => {
-                console.warn("Service worker registration failed:", error);
+                console.warn(
+                    "Service worker registration failed:",
+                    error
+                );
             });
     });
 }
 
 
 /* =========================================================
-   18. LAUNCH
+   19. LAUNCH
 ========================================================= */
 
 if (document.readyState === "loading") {
