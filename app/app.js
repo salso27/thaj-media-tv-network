@@ -1,8 +1,7 @@
-
 /* =========================================================
    THAJ_MEDIA TV NETWORK
-   V9.0 — CLASSIC CINEMA STREAMING ENGINE
-   Premium Trending Top 5
+   V9.1 — CLASSIC CINEMA STREAMING ENGINE
+   Trending Top 5 • Latest Release Dates
    Supabase • Watchlist • History
    HLS • Fullscreen Player • Mobile Optimisation
 ========================================================= */
@@ -10,7 +9,7 @@
 "use strict";
 
 /* =========================================================
-   01. CONFIGURATION 
+   01. CONFIGURATION
 ========================================================= */
 
 const SUPABASE_URL = "https://oebqdjbmemppmurcyufr.supabase.co";
@@ -112,9 +111,52 @@ function normaliseMovie(movie) {
     };
 }
 
+/* Return 0 when the database date is missing or invalid. */
 function movieDate(movie) {
-    const date = new Date(movie.updated_at || 0).getTime();
-    return Number.isFinite(date) ? date : 0;
+    const value = movie?.updated_at;
+
+    if (!value) return 0;
+
+    const timestamp = new Date(value).getTime();
+
+    return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+/* Format the posting date using Tanzania's local timezone. */
+function formatPostedDate(movie) {
+    const timestamp = movieDate(movie);
+
+    if (!timestamp) return "";
+
+    try {
+        return new Intl.DateTimeFormat("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            timeZone: "Africa/Dar_es_Salaam"
+        }).format(new Date(timestamp));
+    } catch (error) {
+        console.warn("Could not format movie date:", error);
+        return "";
+    }
+}
+
+/* Only show a date when a valid database date exists. */
+function getPostedDateMarkup(movie) {
+    const timestamp = movieDate(movie);
+    const formattedDate = formatPostedDate(movie);
+
+    if (!timestamp || !formattedDate) return "";
+
+    const isoDate = new Date(timestamp).toISOString();
+
+    return `
+        <time
+            class="movie-posted-date"
+            datetime="${escapeHTML(isoDate)}">
+            Posted: ${escapeHTML(formattedDate)}
+        </time>
+    `;
 }
 
 function isFeatured(movie) {
@@ -151,7 +193,10 @@ async function loadMovies() {
         .order("updated_at", { ascending: false });
 
     if (result.error) {
-        console.warn("Primary movie query failed:", result.error.message);
+        console.warn(
+            "Primary movie query failed:",
+            result.error.message
+        );
 
         result = await supabaseClient
             .from("movies")
@@ -163,7 +208,12 @@ async function loadMovies() {
 
     allMovies = (result.data || []).map(normaliseMovie);
 
+    /*
+       Prepare Hero once after loading fresh movie data.
+       Trending and Hero will therefore use the same order.
+    */
     prepareFeaturedMovies();
+
     renderHome();
 }
 
@@ -222,7 +272,7 @@ function createHeroControls() {
     `;
 }
 
-function renderHero(index = 0) {
+function renderHero(index = heroIndex) {
     const hero = $(".cinema-hero");
     if (!hero) return;
 
@@ -230,7 +280,9 @@ function renderHero(index = 0) {
         const title = $("#heroTitle");
         const description = $("#heroDescription");
 
-        if (title) title.textContent = "Entertainment Without Borders";
+        if (title) {
+            title.textContent = "Entertainment Without Borders";
+        }
 
         if (description) {
             description.textContent =
@@ -280,7 +332,9 @@ function renderHero(index = 0) {
     if (title) {
         title.textContent = movie.title;
         title.classList.remove("hero-transition");
+
         void title.offsetWidth;
+
         title.classList.add("hero-transition");
     }
 
@@ -306,15 +360,26 @@ function renderHero(index = 0) {
 
 function nextHero() {
     if (featuredMovies.length <= 1) return;
+
     renderHero(heroIndex + 1);
 }
 
+/*
+   Do not create another interval if one is already running.
+*/
 function startHeroRotation() {
-    stopHeroRotation();
+    if (heroTimer) return;
 
     if (featuredMovies.length <= 1) return;
     if (document.hidden) return;
-    if ($("#videoPlayer")?.classList.contains("active")) return;
+
+    if ($("#videoPlayer")?.classList.contains("active")) {
+        return;
+    }
+
+    if ($("#latestSection")?.dataset.view === "watchlist") {
+        return;
+    }
 
     heroTimer = setInterval(nextHero, HERO_INTERVAL);
 }
@@ -346,6 +411,7 @@ function bindHeroEvents() {
         if (!dot) return;
 
         const index = Number(dot.dataset.heroIndex);
+
         if (!Number.isInteger(index)) return;
 
         renderHero(index);
@@ -369,6 +435,7 @@ function bindHeroEvents() {
 
 function movieCard(movie, options = {}) {
     const rank = options.rank || null;
+    const showDate = options.showDate === true;
 
     const isSaved = getWatchlist().some(
         item => String(item.id) === String(movie.id)
@@ -459,6 +526,8 @@ function movieCard(movie, options = {}) {
             <div class="movie-card-info">
                 <h3>${escapeHTML(movie.title)}</h3>
                 <p>${escapeHTML(movie.category)}</p>
+
+                ${showDate ? getPostedDateMarkup(movie) : ""}
             </div>
 
         </article>
@@ -471,7 +540,10 @@ function movieCard(movie, options = {}) {
 ========================================================= */
 
 function renderHome() {
-    prepareFeaturedMovies();
+    /*
+       Do not reset featuredMovies or heroIndex here.
+       They are prepared once when fresh movies are loaded.
+    */
 
     renderHero();
     renderCategories();
@@ -500,7 +572,10 @@ function renderTrending() {
     const trending = getTrendingMovies().slice(0, 5);
 
     const heading = $("#trendingSection h2");
-    if (heading) heading.textContent = "Trending Top 5";
+
+    if (heading) {
+        heading.textContent = "Trending Top 5";
+    }
 
     container.classList.add("trending-top-ten");
 
@@ -526,7 +601,9 @@ function renderLatest() {
     movies.sort((a, b) => movieDate(b) - movieDate(a));
 
     container.innerHTML = movies.length
-        ? movies.map(movie => movieCard(movie)).join("")
+        ? movies.map(movie =>
+            movieCard(movie, { showDate: true })
+        ).join("")
         : emptyMessage("No movies found in this category.");
 }
 
@@ -593,7 +670,10 @@ function toggleWatchlist(movie) {
         updateDetailSaveButton();
     }
 
-    renderHero();
+    /*
+       Keep the current Hero slide instead of resetting to slide 1.
+    */
+    renderHero(heroIndex);
 }
 
 function renderWatchlist() {
@@ -604,7 +684,9 @@ function renderWatchlist() {
 
     container.innerHTML = list.length
         ? list.map(movie => movieCard(movie)).join("")
-        : emptyMessage("Your watchlist is empty. Save movies to watch later.");
+        : emptyMessage(
+            "Your watchlist is empty. Save movies to watch later."
+        );
 }
 
 function updateDetailSaveButton() {
@@ -632,7 +714,10 @@ function showWatchlist() {
         heading.dataset.view = "watchlist";
 
         const title = $("h2", heading);
-        if (title) title.textContent = "My Watchlist";
+
+        if (title) {
+            title.textContent = "My Watchlist";
+        }
     }
 
     [
@@ -644,11 +729,17 @@ function showWatchlist() {
         "#recentlyWatchedSection"
     ].forEach(selector => {
         const element = $(selector);
-        if (element) element.style.display = "none";
+
+        if (element) {
+            element.style.display = "none";
+        }
     });
 
     renderWatchlist();
-    heading?.scrollIntoView({ behavior: "smooth" });
+
+    heading?.scrollIntoView({
+        behavior: "smooth"
+    });
 }
 
 function restoreHomeSections() {
@@ -659,7 +750,10 @@ function restoreHomeSections() {
         heading.style.display = "";
 
         const title = $("h2", heading);
-        if (title) title.textContent = "Latest Releases";
+
+        if (title) {
+            title.textContent = "Latest Releases";
+        }
     }
 
     [
@@ -671,7 +765,10 @@ function restoreHomeSections() {
         "#recentlyWatchedSection"
     ].forEach(selector => {
         const element = $(selector);
-        if (element) element.style.display = "";
+
+        if (element) {
+            element.style.display = "";
+        }
     });
 
     renderHome();
@@ -806,7 +903,9 @@ function openMovieDetails(id) {
 function closeMovieDetails() {
     const panel = $("#movieDetails");
 
-    if (panel) panel.classList.remove("active", "open");
+    if (panel) {
+        panel.classList.remove("active", "open");
+    }
 
     document.body.classList.remove("modal-open");
 }
@@ -856,6 +955,7 @@ function getDriveId(url) {
 
     for (const pattern of patterns) {
         const match = url.match(pattern);
+
         if (match) return match[1];
     }
 
@@ -940,7 +1040,10 @@ function getPlayerSource(movie) {
 
 function setPlayerLoading(loading) {
     const element = $("#playerLoading");
-    if (element) element.style.display = loading ? "flex" : "none";
+
+    if (element) {
+        element.style.display = loading ? "flex" : "none";
+    }
 }
 
 function removePlayerMessage() {
@@ -981,7 +1084,9 @@ function playerMessage(title, message, retry = true) {
     stage.appendChild(overlay);
 
     $("#playerRetryBtn")?.addEventListener("click", () => {
-        if (currentMovie) playMovie(currentMovie);
+        if (currentMovie) {
+            playMovie(currentMovie);
+        }
     });
 }
 
@@ -997,7 +1102,11 @@ function createFullscreenButton() {
     button.className = "player-fullscreen-btn";
     button.type = "button";
     button.textContent = "⛶ Fullscreen";
-    button.setAttribute("aria-label", "Open fullscreen player");
+
+    button.setAttribute(
+        "aria-label",
+        "Open fullscreen player"
+    );
 
     button.style.cssText = `
         border: 1px solid rgba(255,255,255,.2);
@@ -1033,6 +1142,7 @@ async function enterPlayerFullscreen() {
         }
     } catch (error) {
         console.warn("Fullscreen request unavailable:", error);
+
         showToast("Rotate your phone for landscape viewing.");
     }
 }
@@ -1107,7 +1217,9 @@ function playMovie(movie) {
 
     clearPlayerContent();
 
-    if (title) title.textContent = movie.title;
+    if (title) {
+        title.textContent = movie.title;
+    }
 
     player.style.display = "flex";
     player.style.position = "fixed";
@@ -1125,7 +1237,10 @@ function playMovie(movie) {
     addToHistory(movie);
 
     const externalLink = $("#playerExternalLink");
-    if (externalLink) externalLink.style.display = "none";
+
+    if (externalLink) {
+        externalLink.style.display = "none";
+    }
 
     if (!currentPlayerSource) {
         setPlayerLoading(false);
@@ -1171,6 +1286,7 @@ function playEmbeddedVideo(source) {
     );
 
     frame.setAttribute("allowfullscreen", "");
+
     frame.setAttribute(
         "referrerpolicy",
         "strict-origin-when-cross-origin"
@@ -1199,9 +1315,13 @@ function playEmbeddedVideo(source) {
 }
 
 function loadHLSLibrary() {
-    if (window.Hls) return Promise.resolve(window.Hls);
+    if (window.Hls) {
+        return Promise.resolve(window.Hls);
+    }
 
-    if (window.thajHlsLoading) return window.thajHlsLoading;
+    if (window.thajHlsLoading) {
+        return window.thajHlsLoading;
+    }
 
     window.thajHlsLoading = new Promise((resolve, reject) => {
         const script = document.createElement("script");
@@ -1217,9 +1337,9 @@ function loadHLSLibrary() {
             }
         };
 
-        script.onerror = () => reject(
-            new Error("Could not load HLS library.")
-        );
+        script.onerror = () => {
+            reject(new Error("Could not load HLS library."));
+        };
 
         document.head.appendChild(script);
     });
@@ -1250,7 +1370,10 @@ async function playDirectVideo(url) {
     `;
 
     const frame = $("#videoFrame");
-    if (frame) frame.style.display = "none";
+
+    if (frame) {
+        frame.style.display = "none";
+    }
 
     stage.appendChild(video);
 
@@ -1283,27 +1406,34 @@ async function playDirectVideo(url) {
                     hlsInstance.loadSource(url);
                     hlsInstance.attachMedia(video);
 
-                    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-                        video.play().catch(() => {
-                            setPlayerLoading(false);
-                        });
-                    });
-
-                    hlsInstance.on(Hls.Events.ERROR, (event, data) => {
-                        if (data.fatal) {
-                            setPlayerLoading(false);
-
-                            playerMessage(
-                                "Streaming error",
-                                "The stream could not be loaded. Please check the video source."
-                            );
+                    hlsInstance.on(
+                        Hls.Events.MANIFEST_PARSED,
+                        () => {
+                            video.play().catch(() => {
+                                setPlayerLoading(false);
+                            });
                         }
-                    });
+                    );
+
+                    hlsInstance.on(
+                        Hls.Events.ERROR,
+                        (event, data) => {
+                            if (data.fatal) {
+                                setPlayerLoading(false);
+
+                                playerMessage(
+                                    "Streaming error",
+                                    "The stream could not be loaded. Please check the video source."
+                                );
+                            }
+                        }
+                    );
 
                     return;
                 }
 
                 throw new Error("HLS is not supported.");
+
             } catch (error) {
                 console.error("HLS playback error:", error);
 
@@ -1402,7 +1532,9 @@ function openSearch() {
 
     panel.classList.add("active", "open");
 
-    setTimeout(() => $("#movieSearch")?.focus(), 150);
+    setTimeout(() => {
+        $("#movieSearch")?.focus();
+    }, 150);
 }
 
 function closeSearch() {
@@ -1438,7 +1570,10 @@ function searchMovies(query) {
 
 function navigateTo(page) {
     $$(".nav-item").forEach(item => {
-        item.classList.toggle("active", item.dataset.page === page);
+        item.classList.toggle(
+            "active",
+            item.dataset.page === page
+        );
     });
 
     if (page === "watchlist") {
@@ -1608,7 +1743,7 @@ async function startApp() {
         renderContinueWatching();
         renderRecentlyWatched();
 
-        console.info("ThaJ_Media TV V9 is ready.");
+        console.info("ThaJ_Media TV V9.1 is ready.");
 
     } catch (error) {
         console.error("Application startup error:", error);
