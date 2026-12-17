@@ -39,8 +39,9 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (
+if (
     request.method !== "GET" ||
+    url.pathname === "/favicon.ico" ||
     url.origin !== self.location.origin ||
     url.pathname.includes("/rest/") ||
     url.pathname.includes("/storage/") ||
