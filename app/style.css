@@ -2,19 +2,22 @@
 /* =========================================================
    THAJ_MEDIA TV APP
    PREMIUM CINEMATIC DESIGN SYSTEM
-   VERSION 11.0
-   Responsive Streaming Experience
+   VERSION 12.0
+   Unified HTML + Mobile + Desktop
 ========================================================= */
 
-/* =========================
-   1. ROOT DESIGN SYSTEM
-========================= */
+/* =========================================================
+   1. DESIGN SYSTEM
+========================================================= */
 
 :root {
+    color-scheme: dark;
+
     --bg: #070910;
-    --bg-secondary: #0c101b;
-    --bg-card: #111725;
-    --bg-card-hover: #171f30;
+    --bg-secondary: #0b0f19;
+    --bg-tertiary: #101624;
+    --bg-card: #121a29;
+    --bg-card-hover: #192337;
 
     --gold: #d8ad58;
     --gold-light: #f0d18a;
@@ -34,15 +37,17 @@
     --radius-xl: 28px;
 
     --header-height: 76px;
-    --content-width: 1440px;
+    --content-width: 1500px;
 
-    --shadow: 0 15px 45px rgba(0,0,0,.35);
+    --shadow: 0 15px 45px rgba(0,0,0,.4);
+    --gold-shadow: 0 12px 35px rgba(216,173,88,.15);
+
     --transition: .3s ease;
 }
 
-/* =========================
-   2. RESET
-========================= */
+/* =========================================================
+   2. RESET AND BASE
+========================================================= */
 
 * {
     box-sizing: border-box;
@@ -51,6 +56,7 @@
 }
 
 html {
+    min-height: 100%;
     scroll-behavior: smooth;
     background: var(--bg);
     scrollbar-color: #343b49 var(--bg);
@@ -58,18 +64,28 @@ html {
 
 body {
     min-height: 100vh;
+    min-height: 100dvh;
+
     background:
         radial-gradient(
             ellipse at 50% -20%,
-            rgba(37,48,77,.22),
+            rgba(37,48,77,.18),
             transparent 55%
         ),
         var(--bg);
 
     color: var(--text);
     font-family: 'DM Sans', Arial, sans-serif;
+
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body,
+button,
+input {
+    font-family: 'DM Sans', Arial, sans-serif;
 }
 
 button,
@@ -78,7 +94,13 @@ input {
 }
 
 button {
+    color: inherit;
     cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: .5;
 }
 
 img {
@@ -91,6 +113,15 @@ a {
     text-decoration: none;
 }
 
+svg {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
@@ -99,13 +130,51 @@ input:focus-visible {
 }
 
 ::selection {
-    background: var(--gold);
     color: #080910;
+    background: var(--gold);
 }
 
-/* =========================
-   3. LOADER
-========================= */
+[hidden] {
+    display: none !important;
+}
+
+/* =========================================================
+   3. APP SHELL AND OVERLAY
+========================================================= */
+
+.app-shell {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    isolation: isolate;
+}
+
+.app-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+
+    background: rgba(0,0,0,.72);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity .3s ease, visibility .3s ease;
+}
+
+.app-overlay.active,
+.app-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* =========================================================
+   4. LOADING SCREEN
+========================================================= */
 
 .app-loader {
     position: fixed;
@@ -113,13 +182,23 @@ input:focus-visible {
     z-index: 99999;
 
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 22px;
 
-    background: #070910;
-    transition: opacity .6s ease, visibility .6s ease;
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(216,173,88,.09),
+            transparent 36%
+        ),
+        #070910;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+        opacity .6s ease,
+        visibility .6s ease;
 }
 
 .app-loader.hidden {
@@ -128,43 +207,79 @@ input:focus-visible {
     pointer-events: none;
 }
 
+.loader-content {
+    width: min(340px, 85%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+}
+
 .loader-logo {
     width: 96px;
     height: 96px;
     object-fit: contain;
     border-radius: 20px;
-    animation: loaderPulse 2s infinite ease-in-out;
+    animation: loaderPulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 8px 25px rgba(216,173,88,.12));
 }
 
-.app-loader::after {
+.loader-line {
+    width: 160px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(255,255,255,.09);
+}
+
+.loader-line::after {
     content: "";
-    width: 38px;
-    height: 38px;
-    border: 3px solid rgba(216,173,88,.18);
-    border-top-color: var(--gold);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gold);
+    animation: loaderProgress 1.5s ease-in-out infinite;
+}
+
+.loader-content p {
+    color: var(--gold-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.loader-status {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 2px;
 }
 
 @keyframes loaderPulse {
     50% {
-        transform: scale(1.06);
-        opacity: .75;
+        transform: scale(1.045);
+        opacity: .78;
     }
 }
 
-@keyframes spin {
-    to { transform: rotate(360deg); }
+@keyframes loaderProgress {
+    0% {
+        transform: translateX(-120%);
+    }
+    100% {
+        transform: translateX(350%);
+    }
 }
 
-/* =========================
-   4. HEADER
-========================= */
+/* =========================================================
+   5. HEADER
+========================================================= */
 
 .app-header {
     position: sticky;
     top: 0;
-    z-index: 1000;
+    z-index: 3000;
 
     width: 100%;
     height: var(--header-height);
@@ -175,7 +290,7 @@ input:focus-visible {
 
     padding: 0 clamp(16px, 5vw, 76px);
 
-    background: rgba(7,9,16,.88);
+    background: rgba(7,9,16,.94);
     border-bottom: 1px solid var(--border);
 
     backdrop-filter: blur(22px);
@@ -192,36 +307,44 @@ input:focus-visible {
 .brand-logo {
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     object-fit: contain;
     border-radius: 10px;
-    flex-shrink: 0;
 }
 
 .brand-name {
     color: var(--white);
     font-family: 'Outfit', sans-serif;
     font-size: 19px;
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: -.5px;
+    white-space: nowrap;
 }
 
-.app-header > div,
-.app-header .header-actions {
+.brand-name span,
+.player-brand span {
+    color: var(--gold);
+}
+
+.header-actions {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
 .icon-btn {
+    position: relative;
+
     width: 42px;
     height: 42px;
+    flex-shrink: 0;
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
     color: var(--white);
-    background: rgba(255,255,255,.06);
+    background: rgba(255,255,255,.055);
     border: 1px solid var(--border);
     border-radius: 50%;
 
@@ -237,7 +360,7 @@ input:focus-visible {
 .profile-avatar {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    flex-shrink: 0;
 
     display: flex;
     align-items: center;
@@ -245,28 +368,84 @@ input:focus-visible {
 
     color: #111;
     background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+    border: 0;
+    border-radius: 50%;
 
-    font-weight: 800;
     font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 900;
 }
 
-/* =========================
-   5. MAIN CONTENT
-========================= */
+/* Notification indicator */
+
+.notification-indicator {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+
+    width: 8px;
+    height: 8px;
+
+    background: #ef5350;
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #111;
+    background: var(--gold);
+    border: 2px solid var(--bg);
+    border-radius: 20px;
+
+    font-size: 9px;
+    font-weight: 900;
+}
+
+/* =========================================================
+   6. MAIN CONTENT
+========================================================= */
 
 .app-content {
     width: 100%;
     max-width: var(--content-width);
+    min-width: 0;
+
     margin: 0 auto;
     padding-bottom: 110px;
 }
 
-/* =========================
-   6. CINEMATIC HERO
-========================= */
+.section-kicker {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   7. HERO SECTION
+========================================================= */
 
 .cinema-hero {
     position: relative;
+    isolation: isolate;
+
+    width: 100%;
     min-height: 590px;
     height: min(72vh, 740px);
 
@@ -274,8 +453,6 @@ input:focus-visible {
     align-items: flex-end;
 
     overflow: hidden;
-    isolation: isolate;
-
     background: #101521;
 }
 
@@ -284,6 +461,7 @@ input:focus-visible {
     inset: 0;
     z-index: -3;
 
+    background-color: #111725;
     background-position: center 25%;
     background-size: cover;
     background-repeat: no-repeat;
@@ -293,7 +471,7 @@ input:focus-visible {
 }
 
 .cinema-hero:hover .hero-background {
-    transform: scale(1.07);
+    transform: scale(1.06);
 }
 
 .cinema-hero::before {
@@ -322,13 +500,18 @@ input:focus-visible {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: .13;
+    opacity: .1;
+
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
 }
 
 .hero-content {
+    position: relative;
+    z-index: 2;
+
     width: min(660px, 90%);
     padding: 0 0 105px clamp(22px, 7vw, 100px);
+
     animation: heroEnter .8s ease both;
 }
 
@@ -352,7 +535,20 @@ input:focus-visible {
     text-transform: uppercase;
 }
 
+.hero-live-dot,
+.player-live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 7px;
+
+    background: #65d58b;
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(101,213,139,.5);
+}
+
 .hero-brand-label {
+    margin-top: 15px;
     margin-bottom: 16px;
 }
 
@@ -379,8 +575,7 @@ input:focus-visible {
 .hero-content p,
 #heroDescription {
     max-width: 560px;
-    color: rgba(255,255,255,.78);
-
+    color: rgba(255,255,255,.8);
     font-size: 15px;
     line-height: 1.8;
 }
@@ -418,18 +613,21 @@ input:focus-visible {
 
 .btn-primary:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 28px rgba(216,173,88,.25);
+    box-shadow: var(--gold-shadow);
 }
 
 .btn-secondary {
     color: var(--white);
     background: rgba(255,255,255,.09);
     border: 1px solid rgba(255,255,255,.2);
+
     backdrop-filter: blur(12px);
 }
 
 .btn-secondary:hover {
-    background: rgba(255,255,255,.17);
+    color: var(--gold-light);
+    background: rgba(255,255,255,.15);
+    border-color: var(--gold-border);
 }
 
 .hero-bottom-label {
@@ -437,37 +635,48 @@ input:focus-visible {
     right: clamp(20px, 5vw, 75px);
     bottom: 55px;
 
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
     color: rgba(255,255,255,.6);
     font-size: 10px;
     letter-spacing: 3px;
-    text-transform: uppercase;
+}
+
+.hero-bottom-line {
+    width: 22px;
+    height: 1px;
+    background: var(--gold);
 }
 
 .hero-side-text {
     position: absolute;
     right: 20px;
     top: 50%;
-    writing-mode: vertical-rl;
 
+    writing-mode: vertical-rl;
     color: rgba(255,255,255,.5);
     font-size: 10px;
     letter-spacing: 4px;
 }
 
-/* Hero rotation controls */
+/* Hero slider controls */
 
-.hero-controls {
+.hero-controls,
+.hero-slider-controls {
     position: absolute;
     left: clamp(22px, 7vw, 100px);
-    bottom: 45px;
+    bottom: 43px;
+    z-index: 5;
 
     display: flex;
     align-items: center;
     gap: 9px;
-    z-index: 5;
 }
 
-.hero-dot {
+.hero-dot,
+.hero-slide-dot {
     width: 7px;
     height: 7px;
     padding: 0;
@@ -479,17 +688,54 @@ input:focus-visible {
     transition: var(--transition);
 }
 
-.hero-dot.active {
+.hero-dot.active,
+.hero-slide-dot.active {
     width: 26px;
     background: var(--gold);
 }
 
-/* =========================
-   7. CATEGORY SECTION
-========================= */
+.hero-slide-count {
+    margin-left: 8px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* =========================================================
+   8. CATEGORIES
+========================================================= */
 
 .category-section {
     padding: 30px clamp(18px, 5vw, 65px) 12px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 21px;
+}
+
+.section-heading h2,
+.movie-section h2 {
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(19px, 2.5vw, 25px);
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.section-heading h2::before {
+    content: "";
+    display: inline-block;
+
+    width: 4px;
+    height: 19px;
+    margin-right: 11px;
+
+    vertical-align: -3px;
+    background: var(--gold);
+    border-radius: 5px;
 }
 
 .category-list {
@@ -530,55 +776,19 @@ input:focus-visible {
     border-color: var(--gold);
 }
 
-/* =========================
-   8. MOVIE SECTIONS
-========================= */
+/* =========================================================
+   9. MOVIE SECTIONS
+========================================================= */
 
 .movie-section {
-    padding: 28px clamp(18px, 5vw, 65px);
     min-width: 0;
-}
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 21px;
-}
-
-.section-heading h2,
-.movie-section h2 {
-    color: var(--white);
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(19px, 2.5vw, 25px);
-    font-weight: 800;
-    letter-spacing: -.5px;
-}
-
-.section-heading h2::before {
-    content: "";
-    display: inline-block;
-
-    width: 4px;
-    height: 19px;
-
-    margin-right: 11px;
-    vertical-align: -3px;
-
-    background: var(--gold);
-    border-radius: 5px;
-}
-
-.section-heading p {
-    color: var(--muted);
-    font-size: 12px;
+    padding: 28px clamp(18px, 5vw, 65px);
 }
 
 .movie-row {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(145px, 175px);
+    grid-auto-columns: 175px;
 
     gap: 17px;
     overflow-x: auto;
@@ -588,6 +798,7 @@ input:focus-visible {
     scrollbar-width: thin;
     scrollbar-color: #323949 transparent;
     scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain;
 }
 
 .movie-row::-webkit-scrollbar {
@@ -599,9 +810,17 @@ input:focus-visible {
     border-radius: 10px;
 }
 
-/* =========================
-   9. STANDARD MOVIE CARDS
-========================= */
+.loading-placeholder {
+    grid-column: 1 / -1;
+    padding: 35px 15px;
+
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =========================================================
+   10. MOVIE CARDS
+========================================================= */
 
 .movie-card {
     position: relative;
@@ -619,25 +838,39 @@ input:focus-visible {
 }
 
 .movie-poster {
+    position: relative;
     width: 100%;
     aspect-ratio: 2 / 3;
 
-    object-fit: cover;
-    display: block;
-
+    overflow: hidden;
     background: #151c29;
     border-radius: 12px;
 
     box-shadow: 0 8px 25px rgba(0,0,0,.25);
-
-    transition: filter .3s ease, transform .4s ease;
 }
 
-.movie-card:hover .movie-poster {
+.movie-poster img,
+img.movie-poster,
+.movie-poster > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: inherit;
+    transition: transform .5s ease, filter .3s ease;
+}
+
+.movie-card:hover .movie-poster img,
+.movie-card:hover img.movie-poster {
+    transform: scale(1.045);
     filter: brightness(1.08);
 }
 
 .movie-card-info {
+    min-width: 0;
     padding: 10px 2px 4px;
 }
 
@@ -675,44 +908,50 @@ input:focus-visible {
     font-size: 10px;
 }
 
-.movie-rating,
-.movie-views {
-    display: inline-flex;
+/* Card overlay controls */
+
+.movie-card-overlay {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 8px;
+
+    padding: 10px;
+
+    background: linear-gradient(
+        0deg,
+        rgba(0,0,0,.72),
+        transparent 55%
+    );
+
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+.movie-card:hover .movie-card-overlay {
+    opacity: 1;
+}
+
+.movie-card-overlay button {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
     align-items: center;
-    gap: 5px;
-    margin-top: 7px;
+    justify-content: center;
 
-    color: var(--muted);
-    font-size: 11px;
+    color: var(--white);
+    background: rgba(10,12,18,.85);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 50%;
 }
 
-/* YouTube views display */
-
-.youtube-views,
-.movie-youtube-views,
-.youtube-view-count {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-
-    margin-top: 7px;
-    color: #c8cbd1;
-
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.youtube-views svg,
-.movie-youtube-views svg,
-.youtube-view-count svg {
-    width: 14px;
-    height: 14px;
-    color: #ff4545;
-}
-
-/* =========================
-   10. TRENDING TOP 5
-========================= */
+/* =========================================================
+   11. TRENDING TOP 5
+========================================================= */
 
 #trendingSection {
     padding-top: 38px;
@@ -721,9 +960,9 @@ input:focus-visible {
 #trendingMovies.trending-top-ten {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(220px, 280px);
-    gap: 22px;
+    grid-auto-columns: 270px;
 
+    gap: 22px;
     overflow-x: auto;
     padding: 8px 5px 20px;
 }
@@ -763,15 +1002,23 @@ input:focus-visible {
     min-width: 0;
     overflow: hidden;
     border-radius: 12px;
+    background: #151c29;
 }
 
 .trending-poster {
     width: 100%;
     aspect-ratio: 2 / 3;
     object-fit: cover;
-
     border-radius: 12px;
     transition: transform .5s ease;
+}
+
+.trending-poster-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
 }
 
 .ranked-movie-card:hover .trending-poster {
@@ -780,6 +1027,7 @@ input:focus-visible {
 
 .trending-card-info {
     grid-column: 1 / -1;
+    min-width: 0;
     padding-left: 76px;
     margin-top: -4px;
 }
@@ -796,12 +1044,12 @@ input:focus-visible {
     font-size: 11px;
 }
 
-/* =========================
-   11. CONTINUE WATCHING
-========================= */
+/* =========================================================
+   12. CONTINUE WATCHING
+========================================================= */
 
 .continue-row {
-    grid-auto-columns: minmax(250px, 340px);
+    grid-auto-columns: 320px;
 }
 
 .continue-row .movie-card {
@@ -814,7 +1062,6 @@ input:focus-visible {
 .continue-row .movie-poster {
     aspect-ratio: 16 / 10;
     height: 100%;
-    object-fit: cover;
     border-radius: 10px;
 }
 
@@ -839,9 +1086,9 @@ input:focus-visible {
     border-radius: inherit;
 }
 
-/* =========================
-   12. EDITORIAL BANNER
-========================= */
+/* =========================================================
+   13. EDITORIAL BANNER
+========================================================= */
 
 .editorial-banner {
     position: relative;
@@ -866,6 +1113,11 @@ input:focus-visible {
         linear-gradient(110deg, #151b2a, #0c101b);
 }
 
+.editorial-content {
+    position: relative;
+    z-index: 1;
+}
+
 .editorial-banner h2 {
     max-width: 550px;
     color: var(--white);
@@ -881,9 +1133,13 @@ input:focus-visible {
     line-height: 1.7;
 }
 
-/* =========================
-   13. FOOTER
-========================= */
+.editorial-banner .btn-primary {
+    margin-top: 18px;
+}
+
+/* =========================================================
+   14. FOOTER
+========================================================= */
 
 .app-footer {
     padding: 35px 20px 45px;
@@ -911,23 +1167,29 @@ input:focus-visible {
     line-height: 1.7;
 }
 
-.app-footer strong {
-    color: var(--gold);
+.app-footer span {
+    color: var(--muted-dark);
+    font-size: 9px;
+    letter-spacing: 1px;
 }
 
-/* =========================
-   14. SEARCH PANEL
-========================= */
+/* =========================================================
+   15. SEARCH PANEL
+========================================================= */
 
 .search-panel {
     position: fixed;
     inset: 0;
     z-index: 5000;
 
-    padding: 25px clamp(18px, 5vw, 70px);
+    display: flex;
+    flex-direction: column;
 
-    background: rgba(7,9,16,.98);
+    padding: 35px clamp(18px, 5vw, 70px);
+
+    background: rgba(7,9,16,.985);
     backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
 
     overflow-y: auto;
 
@@ -935,7 +1197,12 @@ input:focus-visible {
     visibility: hidden;
     pointer-events: none;
 
-    transition: .3s ease;
+    transform: translateY(12px);
+
+    transition:
+        opacity .3s ease,
+        visibility .3s ease,
+        transform .3s ease;
 }
 
 .search-panel.active,
@@ -943,48 +1210,98 @@ input:focus-visible {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+    transform: translateY(0);
 }
 
 .search-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
+    position: relative;
 
-    margin-bottom: 35px;
-}
-
-.search-input-wrap {
-    width: min(750px, 100%);
+    width: min(850px, 100%);
     margin: 0 auto;
 
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
+}
 
-    padding: 15px 18px;
+.search-header > .icon-btn {
+    align-self: flex-end;
+    margin-bottom: 12px;
+}
 
-    background: var(--bg-card);
-    border: 1px solid var(--border);
+.search-header h2 {
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(27px, 5vw, 42px);
+    font-weight: 900;
+}
+
+.search-header h2 span {
+    color: var(--gold);
+}
+
+.search-input-wrap {
+    width: 100%;
+    min-height: 58px;
+    margin-top: 15px;
+    padding: 0 18px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    background: #111725;
+    border: 1px solid rgba(255,255,255,.12);
     border-radius: 12px;
+
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.search-input-wrap:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(216,173,88,.09);
+}
+
+.search-input-wrap svg {
+    flex-shrink: 0;
+    color: var(--gold);
 }
 
 .search-input-wrap input,
 #movieSearch {
     width: 100%;
+    min-width: 0;
+
     color: var(--white);
     background: transparent;
     border: 0;
     outline: 0;
-    font-size: 16px;
+
+    font-size: 15px;
 }
 
 .search-input-wrap input::placeholder {
     color: var(--muted);
 }
 
+.search-input-wrap input:focus {
+    outline: none;
+}
+
+.search-clear {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+
+    color: var(--muted);
+    background: rgba(255,255,255,.08);
+    border: 0;
+    border-radius: 50%;
+}
+
 .search-results {
-    width: min(1000px, 100%);
+    width: min(1100px, 100%);
     margin: 30px auto;
 
     display: grid;
@@ -992,9 +1309,257 @@ input:focus-visible {
     gap: 20px;
 }
 
-/* =========================
-   15. MOVIE DETAILS
-========================= */
+.search-empty-state {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+
+    text-align: center;
+    color: var(--muted);
+}
+
+.search-empty-icon {
+    display: block;
+    margin-bottom: 15px;
+    color: var(--gold);
+    font-size: 40px;
+}
+
+.search-empty-state h3 {
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+}
+
+.search-empty-state p {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+/* =========================================================
+   16. NOTIFICATION CENTER
+========================================================= */
+
+.notification-panel {
+    position: fixed;
+    top: calc(var(--header-height) + 12px);
+    right: clamp(12px, 4vw, 65px);
+    z-index: 5500;
+
+    width: min(410px, calc(100vw - 24px));
+    max-height: min(620px, calc(100dvh - 110px));
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background: #101624;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 18px;
+
+    box-shadow: 0 25px 80px rgba(0,0,0,.65);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateY(-10px) scale(.98);
+    transform-origin: top right;
+
+    transition:
+        opacity .25s ease,
+        visibility .25s ease,
+        transform .25s ease;
+}
+
+.notification-panel.active,
+.notification-panel.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.notification-panel-header {
+    padding: 22px 20px 17px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.notification-panel-header h2 {
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.notification-panel-header .section-kicker {
+    font-size: 8px;
+    letter-spacing: 1.4px;
+}
+
+.notification-toolbar {
+    padding: 13px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid var(--border);
+}
+
+.notification-toolbar > span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.text-button {
+    padding: 5px 0;
+
+    color: var(--gold);
+    background: transparent;
+    border: 0;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.text-button:hover {
+    color: var(--gold-light);
+}
+
+.notification-list {
+    flex: 1;
+    min-height: 100px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.notification-item {
+    position: relative;
+
+    padding: 16px 18px;
+
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+
+    border-bottom: 1px solid var(--border);
+    transition: background .2s ease;
+}
+
+.notification-item:hover {
+    background: rgba(255,255,255,.035);
+}
+
+.notification-item.unread {
+    background: rgba(216,173,88,.055);
+}
+
+.notification-item.unread::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    right: 15px;
+
+    width: 7px;
+    height: 7px;
+
+    background: var(--gold);
+    border-radius: 50%;
+}
+
+.notification-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--gold);
+    background: rgba(216,173,88,.1);
+    border: 1px solid var(--gold-border);
+    border-radius: 11px;
+}
+
+.notification-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.notification-item-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.notification-item-content h3 {
+    padding-right: 12px;
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.notification-item-content p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.notification-item-content time {
+    display: block;
+    margin-top: 8px;
+    color: var(--muted-dark);
+    font-size: 9px;
+}
+
+.notification-empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.notification-empty-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--gold);
+    background: rgba(216,173,88,.09);
+    border: 1px solid var(--gold-border);
+    border-radius: 50%;
+
+    font-size: 24px;
+}
+
+.notification-empty-state h3 {
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: 17px;
+}
+
+.notification-empty-state p {
+    margin-top: 7px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   17. MOVIE DETAILS
+========================================================= */
 
 .movie-details {
     position: fixed;
@@ -1005,6 +1570,7 @@ input:focus-visible {
     overflow-y: auto;
 
     background: var(--bg);
+    overscroll-behavior: contain;
 }
 
 .movie-details.active,
@@ -1032,23 +1598,23 @@ input:focus-visible {
     background: #111725;
 }
 
-.detail-backdrop-wrap::after {
-    content: "";
+.detail-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background-color: #111725;
+    background-position: center 25%;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.detail-backdrop-overlay {
     position: absolute;
     inset: 0;
 
     background:
-        linear-gradient(0deg, var(--bg) 0%, transparent 70%),
+        linear-gradient(0deg, var(--bg) 0%, transparent 75%),
         linear-gradient(90deg, rgba(7,9,16,.75), transparent);
-}
-
-#detailBackdrop {
-    width: 100%;
-    height: 65vh;
-    min-height: 420px;
-
-    object-fit: cover;
-    object-position: center 25%;
 }
 
 .detail-topbar {
@@ -1063,6 +1629,17 @@ input:focus-visible {
     align-items: center;
 }
 
+.detail-topbar > span {
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.detail-topbar b {
+    color: var(--gold);
+}
+
 .detail-content {
     position: relative;
     z-index: 2;
@@ -1071,14 +1648,28 @@ input:focus-visible {
     margin: -190px auto 60px;
 }
 
-.detail-content h1 {
+.detail-content h1,
+.detail-content h2 {
     color: var(--white);
     font-family: 'Outfit', sans-serif;
     font-size: clamp(30px, 6vw, 58px);
     font-weight: 900;
+    line-height: 1.1;
 }
 
-.detail-content p {
+.detail-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+
+    color: var(--gold-light);
+    font-size: 12px;
+}
+
+.detail-content p,
+.detail-description {
     max-width: 750px;
     margin-top: 18px;
 
@@ -1094,9 +1685,9 @@ input:focus-visible {
     margin-top: 25px;
 }
 
-/* =========================
-   16. VIDEO PLAYER
-========================= */
+/* =========================================================
+   18. CINEMA PLAYER
+========================================================= */
 
 .video-player {
     position: fixed;
@@ -1114,9 +1705,11 @@ input:focus-visible {
     color: white;
 
     overflow: hidden;
+    overscroll-behavior: contain;
 }
 
-.video-player.active {
+.video-player.active,
+.video-player.open {
     display: flex;
 }
 
@@ -1132,15 +1725,63 @@ input:focus-visible {
     justify-content: space-between;
     gap: 15px;
 
-    background: rgba(7,9,16,.95);
+    background: #080a10;
     border-bottom: 1px solid rgba(255,255,255,.08);
 }
 
+.player-close {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: white;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+}
+
+.player-close:hover {
+    color: var(--gold);
+    border-color: var(--gold-border);
+}
+
 .player-heading {
+    min-width: 0;
+    flex: 1;
+
     color: var(--white);
     font-family: 'Outfit', sans-serif;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
+}
+
+.player-brand {
+    color: var(--white);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.player-title {
+    margin-top: 3px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-header-mark {
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2px;
 }
 
 .player-stage {
@@ -1158,8 +1799,10 @@ input:focus-visible {
 
 .player-stage iframe,
 .player-stage video {
-    display: block;
+    position: relative;
+    z-index: 1;
 
+    display: block;
     width: 100%;
     height: 100%;
 
@@ -1168,51 +1811,128 @@ input:focus-visible {
     object-fit: contain;
 }
 
+.player-loading,
 #playerLoading {
     position: absolute;
     inset: 0;
     z-index: 3;
 
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 15px;
 
     color: var(--gold);
     background: #000;
+    pointer-events: none;
+}
+
+.player-loading p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.player-spinner {
+    width: 38px;
+    height: 38px;
+
+    border: 3px solid rgba(216,173,88,.15);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .player-footer {
-    min-height: 48px;
-    padding: 10px 15px;
+    min-height: 42px;
+    padding: 8px 15px;
 
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 12px;
 
     color: var(--muted);
     background: #080a10;
-    font-size: 11px;
-    text-align: center;
+    border-top: 1px solid rgba(255,255,255,.06);
+
+    font-size: 10px;
+}
+
+.player-footer-label {
+    color: var(--gold-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.player-footer p {
+    color: var(--muted);
+}
+
+.player-footer a {
+    color: var(--gold);
+    font-size: 10px;
 }
 
 .thaj-player-promotion {
+    padding: 12px 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
     color: var(--gold);
+    background: #101624;
+    border-top: 1px solid var(--border);
 }
 
-.thaj-player-footer {
+.thaj-player-promotion strong {
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.thaj-player-promotion span {
     color: var(--muted);
     font-size: 10px;
 }
 
-/* =========================
-   17. BOTTOM NAVIGATION
-========================= */
+.thaj-player-promotion a {
+    color: var(--gold-light);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.thaj-player-footer {
+    padding: 8px 12px;
+
+    color: var(--muted-dark);
+    background: #070910;
+
+    font-size: 8px;
+    letter-spacing: 1.3px;
+    text-align: center;
+}
+
+/* =========================================================
+   19. BOTTOM NAVIGATION
+========================================================= */
 
 .bottom-navigation {
     position: fixed;
     left: 50%;
     bottom: 15px;
-    z-index: 1500;
+    z-index: 3000;
 
     transform: translateX(-50%);
 
@@ -1225,7 +1945,7 @@ input:focus-visible {
     justify-content: space-around;
     gap: 8px;
 
-    background: rgba(16,21,33,.94);
+    background: rgba(16,21,33,.96);
     border: 1px solid rgba(255,255,255,.1);
     border-radius: 18px;
 
@@ -1257,15 +1977,20 @@ input:focus-visible {
     transition: var(--transition);
 }
 
+.nav-item svg {
+    width: 20px;
+    height: 20px;
+}
+
 .nav-item.active,
 .nav-item:hover {
     color: var(--gold);
     background: rgba(216,173,88,.09);
 }
 
-/* =========================
-   18. TOAST
-========================= */
+/* =========================================================
+   20. TOAST MESSAGES
+========================================================= */
 
 .toast {
     position: fixed;
@@ -1273,6 +1998,7 @@ input:focus-visible {
     bottom: 100px;
     z-index: 20000;
 
+    width: max-content;
     max-width: calc(100% - 30px);
     padding: 13px 20px;
 
@@ -1298,9 +2024,9 @@ input:focus-visible {
     transform: translate(-50%, 0);
 }
 
-/* =========================
-   19. EMPTY STATES
-========================= */
+/* =========================================================
+   21. EMPTY STATES
+========================================================= */
 
 .empty-state,
 .no-results {
@@ -1312,31 +2038,9 @@ input:focus-visible {
     font-size: 13px;
 }
 
-/* =========================
-   20. SCROLLBAR
-========================= */
-
-::-webkit-scrollbar {
-    width: 7px;
-    height: 5px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #303746;
-    border-radius: 20px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--gold-dark);
-}
-
-/* =========================
-   21. TABLET RESPONSIVE
-========================= */
+/* =========================================================
+   22. TABLET
+========================================================= */
 
 @media (max-width: 900px) {
 
@@ -1358,13 +2062,13 @@ input:focus-visible {
     }
 
     #trendingMovies.trending-top-ten {
-        grid-auto-columns: minmax(205px, 250px);
+        grid-auto-columns: 245px;
     }
 }
 
-/* =========================
-   22. MOBILE RESPONSIVE
-========================= */
+/* =========================================================
+   23. MOBILE
+========================================================= */
 
 @media (max-width: 600px) {
 
@@ -1373,7 +2077,7 @@ input:focus-visible {
     }
 
     .app-header {
-        padding: 0 16px;
+        padding: 0 15px;
     }
 
     .brand {
@@ -1386,17 +2090,27 @@ input:focus-visible {
     }
 
     .brand-name {
-        font-size: 16px;
+        font-size: 15px;
+    }
+
+    .header-actions {
+        gap: 7px;
     }
 
     .icon-btn {
-        width: 37px;
-        height: 37px;
+        width: 36px;
+        height: 36px;
+    }
+
+    .icon-btn svg {
+        width: 18px;
+        height: 18px;
     }
 
     .profile-avatar {
-        width: 35px;
-        height: 35px;
+        width: 34px;
+        height: 34px;
+        font-size: 10px;
     }
 
     .cinema-hero {
@@ -1410,7 +2124,7 @@ input:focus-visible {
             linear-gradient(
                 0deg,
                 var(--bg) 0%,
-                rgba(7,9,16,.78) 30%,
+                rgba(7,9,16,.8) 30%,
                 rgba(7,9,16,.18) 100%
             ),
             linear-gradient(
@@ -1458,7 +2172,8 @@ input:focus-visible {
         font-size: 11px;
     }
 
-    .hero-controls {
+    .hero-controls,
+    .hero-slider-controls {
         left: 22px;
         bottom: 38px;
     }
@@ -1466,8 +2181,13 @@ input:focus-visible {
     .hero-bottom-label {
         right: 18px;
         bottom: 38px;
-        font-size: 8px;
-        letter-spacing: 2px;
+        gap: 7px;
+        font-size: 7px;
+        letter-spacing: 1.5px;
+    }
+
+    .hero-bottom-line {
+        width: 12px;
     }
 
     .hero-side-text {
@@ -1510,7 +2230,7 @@ input:focus-visible {
     }
 
     #trendingMovies.trending-top-ten {
-        grid-auto-columns: minmax(190px, 220px);
+        grid-auto-columns: 210px;
         gap: 15px;
     }
 
@@ -1529,7 +2249,7 @@ input:focus-visible {
     }
 
     .continue-row {
-        grid-auto-columns: minmax(245px, 290px);
+        grid-auto-columns: 275px;
     }
 
     .continue-row .movie-card {
@@ -1552,8 +2272,31 @@ input:focus-visible {
         height: 34px;
     }
 
+    /* Search on mobile */
+
     .search-panel {
-        padding: 18px 16px;
+        padding: 20px 16px 100px;
+    }
+
+    .search-header {
+        gap: 10px;
+    }
+
+    .search-header > .icon-btn {
+        margin-bottom: 8px;
+    }
+
+    .search-header h2 {
+        font-size: 27px;
+    }
+
+    .search-input-wrap {
+        min-height: 52px;
+        padding: 0 13px;
+    }
+
+    .search-input-wrap input {
+        font-size: 13px;
     }
 
     .search-results {
@@ -1561,12 +2304,37 @@ input:focus-visible {
         gap: 15px;
     }
 
+    /* Notifications on mobile */
+
+    .notification-panel {
+        top: calc(var(--header-height) + 8px);
+        right: 10px;
+
+        width: calc(100vw - 20px);
+        max-height: calc(100dvh - 100px);
+
+        border-radius: 15px;
+    }
+
+    .notification-panel-header {
+        padding: 18px 15px 14px;
+    }
+
+    .notification-toolbar {
+        padding: 11px 15px;
+    }
+
+    .notification-item {
+        padding: 14px 15px;
+    }
+
+    /* Movie details on mobile */
+
     .detail-backdrop-wrap {
         min-height: 55vh;
     }
 
-    #detailBackdrop {
-        height: 55vh;
+    .detail-backdrop {
         min-height: 350px;
     }
 
@@ -1575,7 +2343,8 @@ input:focus-visible {
         margin-top: -130px;
     }
 
-    .detail-content h1 {
+    .detail-content h1,
+    .detail-content h2 {
         font-size: 32px;
     }
 
@@ -1583,18 +2352,48 @@ input:focus-visible {
         font-size: 13px;
     }
 
+    .detail-actions {
+        gap: 8px;
+    }
+
+    /* Player on mobile */
+
     .player-header {
         min-height: 55px;
-        padding: 10px 14px;
+        padding: 8px 12px;
     }
 
     .player-heading {
-        font-size: 13px;
+        font-size: 12px;
+    }
+
+    .player-header-mark {
+        font-size: 8px;
     }
 
     .player-stage {
         width: 100%;
     }
+
+    .thaj-player-promotion {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .thaj-player-promotion > div {
+        width: 100%;
+    }
+
+    .player-footer {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .player-footer p {
+        display: none;
+    }
+
+    /* Bottom navigation */
 
     .bottom-navigation {
         bottom: 10px;
@@ -1614,9 +2413,9 @@ input:focus-visible {
     }
 }
 
-/* =========================
-   23. LANDSCAPE PLAYER
-========================= */
+/* =========================================================
+   24. LANDSCAPE CINEMA PLAYER
+========================================================= */
 
 @media (orientation: landscape) and (max-height: 500px) {
 
@@ -1629,15 +2428,14 @@ input:focus-visible {
         padding: 4px 12px;
     }
 
+    .player-close {
+        width: 30px;
+        height: 30px;
+    }
+
     .player-stage {
         flex: 1;
         min-height: 0;
-    }
-
-    .player-footer {
-        min-height: 25px;
-        padding: 3px;
-        font-size: 9px;
     }
 
     .player-stage iframe,
@@ -1646,11 +2444,22 @@ input:focus-visible {
         height: 100%;
         object-fit: contain;
     }
+
+    .player-footer {
+        min-height: 25px;
+        padding: 3px;
+        font-size: 9px;
+    }
+
+    .thaj-player-promotion,
+    .thaj-player-footer {
+        display: none;
+    }
 }
 
-/* =========================
-   24. REDUCED MOTION
-========================= */
+/* =========================================================
+   25. REDUCED MOTION
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
