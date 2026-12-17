@@ -8,6 +8,7 @@
   <title>ThaJ_Media TV | Entertainment Without Borders</title>
   <meta name="description" content="Discover and watch extraordinary movies and series from around the world on ThaJ_Media TV.">
   <meta name="theme-color" content="#070910">
+  <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,17 +27,22 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 
-<body>
+<body data-theme="dark">
 
   <!-- APP LOADER -->
-  <div class="app-loader" id="appLoader">
+  <div class="app-loader" id="appLoader" aria-label="Loading ThaJ Media">
     <div class="loader-content">
       <img src="./assets/logo.png" alt="ThaJ_Media" class="loader-logo">
       <div class="loader-line"></div>
       <p>ENTERTAINMENT WITHOUT BORDERS</p>
+      <span class="loader-status">PREPARING YOUR EXPERIENCE</span>
     </div>
   </div>
 
+  <!-- GLOBAL OVERLAY -->
+  <div class="app-overlay" id="appOverlay" aria-hidden="true"></div>
+
+  <!-- APPLICATION -->
   <div class="app-shell" id="appShell">
 
     <!-- HEADER -->
@@ -47,36 +53,54 @@
       </a>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="searchOpen" aria-label="Search movies">
-          <svg viewBox="0 0 24 24">
+
+        <button type="button"
+                class="icon-btn"
+                id="searchOpen"
+                aria-label="Search movies"
+                aria-controls="searchPanel"
+                aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="10.8" cy="10.8" r="6.8"></circle>
             <path d="m16 16 5 5"></path>
           </svg>
         </button>
 
-        <button type="button" class="icon-btn" id="notificationBtn" aria-label="Notifications">
-          <svg viewBox="0 0 24 24">
+        <button type="button"
+                class="icon-btn notification-button"
+                id="notificationBtn"
+                aria-label="Notifications"
+                aria-controls="notificationPanel"
+                aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
             <path d="M10 21h4"></path>
           </svg>
-          <span class="notification-indicator"></span>
+          <span class="notification-indicator" id="notificationIndicator" hidden></span>
+          <span class="notification-count" id="notificationCount" hidden>0</span>
         </button>
 
-        <button type="button" class="profile-avatar" id="profileBtn" aria-label="ThaJ_Media profile">
+        <button type="button"
+                class="profile-avatar"
+                id="profileBtn"
+                aria-label="ThaJ_Media profile">
           <span aria-hidden="true">TM</span>
         </button>
+
       </div>
     </header>
 
-    <!-- HOME -->
+    <!-- HOME PAGE -->
     <main class="app-content" id="homePage">
 
-      <!-- FEATURED HERO -->
-      <section class="cinema-hero">
+      <!-- CINEMATIC HERO -->
+      <section class="cinema-hero" id="cinemaHero">
+
         <div class="hero-background"></div>
         <div class="hero-grain"></div>
 
         <div class="hero-content">
+
           <div class="hero-eyebrow">
             <span class="hero-live-dot"></span>
             FEATURED ENTERTAINMENT
@@ -97,13 +121,17 @@
           </p>
 
           <div class="hero-actions">
+
             <button type="button" class="btn-primary" id="exploreBtn">
-              <span>▶</span> Watch Now
+              <span aria-hidden="true">▶</span>
+              Watch Now
             </button>
 
             <button type="button" class="btn-secondary" id="heroWatchlistBtn">
-              <span>＋</span> My List
+              <span aria-hidden="true">＋</span>
+              My List
             </button>
+
           </div>
 
           <div class="hero-bottom-label">
@@ -113,13 +141,18 @@
             <span class="hero-bottom-line"></span>
             <span>ENJOY</span>
           </div>
+
         </div>
 
-        <div class="hero-side-text">ENTERTAINMENT WITHOUT BORDERS</div>
+        <div class="hero-side-text">
+          ENTERTAINMENT WITHOUT BORDERS
+        </div>
+
       </section>
 
       <!-- CATEGORIES -->
-      <section class="category-section">
+      <section class="category-section" id="categoriesSection">
+
         <div class="section-heading">
           <div>
             <span class="section-kicker">EXPLORE YOUR WORLD</span>
@@ -128,138 +161,329 @@
         </div>
 
         <div class="category-list" id="categoryList">
-          <button type="button" class="category-pill active" data-category="all">For You</button>
-          <button type="button" class="category-pill" data-category="Nollywood">Nollywood</button>
-          <button type="button" class="category-pill" data-category="Korean">Korean</button>
-          <button type="button" class="category-pill" data-category="International">International</button>
-          <button type="button" class="category-pill" data-category="Series">Series</button>
+
+          <button type="button" class="category-pill active" data-category="all">
+            For You
+          </button>
+
+          <button type="button" class="category-pill" data-category="Nollywood">
+            Nollywood
+          </button>
+
+          <button type="button" class="category-pill" data-category="Korean">
+            Korean
+          </button>
+
+          <button type="button" class="category-pill" data-category="International">
+            International
+          </button>
+
+          <button type="button" class="category-pill" data-category="Series">
+            Series
+          </button>
+
         </div>
       </section>
 
       <!-- CONTINUE WATCHING -->
       <section class="movie-section" id="continueWatchingSection">
+
         <div class="section-heading">
           <div>
             <span class="section-kicker">PICK UP WHERE YOU LEFT OFF</span>
             <h2>Continue Watching</h2>
           </div>
         </div>
+
         <div class="movie-row continue-row" id="continueWatchingMovies"></div>
+
       </section>
 
-      <!-- TOP 10 -->
+      <!-- TRENDING TOP 5 -->
       <section class="movie-section" id="trendingSection">
+
         <div class="section-heading">
           <div>
             <span class="section-kicker">POPULAR RIGHT NOW</span>
-            <h2>Trending Top 10</h2>
+            <h2>Trending Top 5</h2>
           </div>
         </div>
+
         <div class="movie-row trending-top-ten" id="trendingMovies">
-          <div class="loading-placeholder">Discovering what's popular...</div>
+          <div class="loading-placeholder">
+            Discovering what's popular...
+          </div>
         </div>
+
       </section>
 
       <!-- EDITORIAL FEATURE -->
-      <section class="editorial-banner">
+      <section class="editorial-banner" id="editorialBanner">
+
         <div class="editorial-content">
-          <span class="section-kicker">THAJ_MEDIA ORIGINAL EXPERIENCE</span>
-          <h2>Every story deserves<br>a bigger screen.</h2>
+
+          <span class="section-kicker">
+            THAJ_MEDIA ORIGINAL EXPERIENCE
+          </span>
+
+          <h2>
+            Every story deserves<br>
+            a bigger screen.
+          </h2>
+
           <p>One destination. Endless entertainment.</p>
+
           <button type="button" class="btn-primary" id="editorialExploreBtn">
-            Discover More <span>→</span>
+            Discover More <span aria-hidden="true">→</span>
           </button>
+
         </div>
+
       </section>
 
-      <!-- LATEST -->
+      <!-- NEW RELEASES -->
       <section class="movie-section" id="latestSection">
+
         <div class="section-heading">
           <div>
             <span class="section-kicker">FRESH FROM OUR LIBRARY</span>
             <h2>New Releases</h2>
           </div>
         </div>
+
         <div class="movie-row" id="latestMovies">
           <div class="loading-placeholder">Loading movies...</div>
         </div>
+
       </section>
 
-      <!-- RECENT HISTORY -->
+      <!-- RECENTLY WATCHED -->
       <section class="movie-section" id="recentlyWatchedSection">
+
         <div class="section-heading">
           <div>
             <span class="section-kicker">YOUR VIEWING HISTORY</span>
             <h2>Recently Watched</h2>
           </div>
-          <button type="button" class="text-button" id="clearHistoryBtn">Clear History</button>
+
+          <button type="button" class="text-button" id="clearHistoryBtn">
+            Clear History
+          </button>
         </div>
+
         <div class="movie-row" id="recentlyWatchedMovies"></div>
+
       </section>
 
       <!-- FOOTER -->
       <footer class="app-footer">
+
         <img src="./assets/logo.png" alt="ThaJ_Media Logo">
+
         <p>Entertainment Without Borders.</p>
-        <span>© <span id="footerYear">2026</span> THAJ_MEDIA TV NETWORK</span>
+
+        <span>
+          © <span id="footerYear">2026</span>
+          THAJ_MEDIA TV NETWORK
+        </span>
+
       </footer>
+
     </main>
 
-    <!-- SEARCH -->
-    <section class="search-panel" id="searchPanel" aria-hidden="true">
+    <!-- SEARCH PANEL -->
+    <section class="search-panel"
+             id="searchPanel"
+             aria-hidden="true"
+             aria-label="Search movies">
+
       <div class="search-header">
-        <button type="button" class="icon-btn" id="searchClose" aria-label="Close search">✕</button>
+
+        <button type="button"
+                class="icon-btn search-close"
+                id="searchClose"
+                aria-label="Close search">
+          ✕
+        </button>
+
         <span class="section-kicker">FIND YOUR NEXT STORY</span>
+
         <h2>Search <span>ThaJ_Media.</span></h2>
+
         <div class="search-input-wrap">
-          <svg viewBox="0 0 24 24">
+
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="10.8" cy="10.8" r="6.8"></circle>
             <path d="m16 16 5 5"></path>
           </svg>
-          <input type="search" id="movieSearch" placeholder="Movies, series, categories..." autocomplete="off">
+
+          <input
+            type="search"
+            id="movieSearch"
+            placeholder="Movies, series, categories..."
+            autocomplete="off"
+            enterkeyhint="search"
+            aria-label="Search movies and series">
+
+          <button type="button"
+                  class="search-clear"
+                  id="searchClear"
+                  aria-label="Clear search"
+                  hidden>
+            ✕
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="search-results" id="searchResults" aria-live="polite">
+        <div class="search-empty-state">
+          <span class="search-empty-icon">⌕</span>
+          <h3>Find your next favourite</h3>
+          <p>Search movies, series and categories.</p>
         </div>
       </div>
-      <div class="search-results" id="searchResults"></div>
+
+    </section>
+
+    <!-- NOTIFICATION CENTER -->
+    <section class="notification-panel"
+             id="notificationPanel"
+             aria-hidden="true"
+             aria-label="Notifications">
+
+      <div class="notification-panel-header">
+
+        <div>
+          <span class="section-kicker">YOUR ENTERTAINMENT UPDATES</span>
+          <h2>Notifications</h2>
+        </div>
+
+        <button type="button"
+                class="icon-btn notification-close"
+                id="notificationClose"
+                aria-label="Close notifications">
+          ✕
+        </button>
+
+      </div>
+
+      <div class="notification-toolbar">
+
+        <span id="notificationSummary">Your latest updates</span>
+
+        <button type="button"
+                class="text-button"
+                id="markAllNotificationsRead">
+          Mark all as read
+        </button>
+
+      </div>
+
+      <div class="notification-list"
+           id="notificationList"
+           aria-live="polite">
+
+        <div class="notification-empty-state">
+          <div class="notification-empty-icon">♧</div>
+          <h3>You're all caught up</h3>
+          <p>New entertainment updates will appear here.</p>
+        </div>
+
+      </div>
+
     </section>
 
     <!-- MOVIE DETAILS -->
-    <section class="movie-details" id="movieDetails" aria-hidden="true">
+    <section class="movie-details"
+             id="movieDetails"
+             aria-hidden="true"
+             aria-label="Movie information">
+
       <div class="detail-backdrop-wrap">
         <div id="detailBackdrop" class="detail-backdrop"></div>
         <div class="detail-backdrop-overlay"></div>
       </div>
 
       <div class="detail-topbar">
-        <button type="button" class="icon-btn" id="detailClose" aria-label="Close details">✕</button>
+
+        <button type="button"
+                class="icon-btn"
+                id="detailClose"
+                aria-label="Close details">
+          ✕
+        </button>
+
         <span>THAJ_<b>MEDIA</b></span>
+
       </div>
 
       <div class="detail-content">
+
         <span class="section-kicker">MOVIE INFORMATION</span>
+
         <h2 id="detailTitle">Movie Title</h2>
+
         <div class="detail-meta" id="detailMeta"></div>
+
         <p class="detail-description" id="detailDescription"></p>
 
         <div class="detail-actions">
-          <button type="button" class="btn-primary" id="watchNowBtn">▶ Watch Now</button>
-          <button type="button" class="btn-secondary" id="downloadBtn">↓ Download</button>
-          <button type="button" class="btn-secondary" id="saveMovieBtn">♡ Save</button>
+
+          <button type="button" class="btn-primary" id="watchNowBtn">
+            ▶ Watch Now
+          </button>
+
+          <button type="button" class="btn-secondary" id="downloadBtn">
+            ↓ Download
+          </button>
+
+          <button type="button" class="btn-secondary" id="saveMovieBtn">
+            ♡ Save
+          </button>
+
         </div>
+
       </div>
+
     </section>
 
     <!-- CINEMA PLAYER -->
-    <section class="video-player" id="videoPlayer" role="dialog" aria-modal="true" aria-label="ThaJ_Media Cinema Player" aria-hidden="true">
+    <section class="video-player"
+             id="videoPlayer"
+             role="dialog"
+             aria-modal="true"
+             aria-label="ThaJ_Media Cinema Player"
+             aria-hidden="true">
+
       <div class="player-header">
-        <button type="button" class="player-close" id="playerClose" aria-label="Close player">✕</button>
+
+        <button type="button"
+                class="player-close"
+                id="playerClose"
+                aria-label="Close player">
+          ✕
+        </button>
+
         <div class="player-heading">
-          <div class="player-brand">THAJ_<span>MEDIA</span></div>
-          <div class="player-title" id="playerTitle">Now Playing</div>
+
+          <div class="player-brand">
+            THAJ_<span>MEDIA</span>
+          </div>
+
+          <div class="player-title" id="playerTitle">
+            Now Playing
+          </div>
+
         </div>
+
         <div class="player-header-mark">CINEMA</div>
+
       </div>
 
       <div class="player-stage" id="playerStage">
+
         <div class="player-loading" id="playerLoading">
           <div class="player-spinner"></div>
           <p>Preparing your movie...</p>
@@ -273,69 +497,138 @@
           allowfullscreen
           referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
+
       </div>
 
       <div class="player-footer">
+
         <div class="player-footer-label">
-          <span class="player-live-dot"></span> THAJ_MEDIA CINEMA
+          <span class="player-live-dot"></span>
+          THAJ_MEDIA CINEMA
         </div>
+
         <p>Your entertainment. Your world.</p>
-        <a id="playerExternalLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original video</a>
+
+        <a id="playerExternalLink"
+           href="#"
+           target="_blank"
+           rel="noopener noreferrer"
+           hidden>
+          Open original video
+        </a>
+
       </div>
 
       <div class="thaj-player-promotion">
+
         <div>
           <strong>WELCOME TO THAJ_MEDIA</strong><br>
           <span>Discover more entertainment on our official platform.</span>
         </div>
-        <a href="https://thaj-media-app.pages.dev/" target="_blank" rel="noopener noreferrer">EXPLORE APP</a>
-        <a href="https://thaj-media-tv-network.pages.dev/" target="_blank" rel="noopener noreferrer">VISIT WEBSITE</a>
+
+        <a href="https://thaj-media-app.pages.dev/"
+           target="_blank"
+           rel="noopener noreferrer">
+          EXPLORE APP
+        </a>
+
+        <a href="https://thaj-media-tv-network.pages.dev/"
+           target="_blank"
+           rel="noopener noreferrer">
+          VISIT WEBSITE
+        </a>
+
       </div>
 
-      <div class="thaj-player-footer">ENTERTAINMENT WITHOUT BORDERS · THAJ_MEDIA TV NETWORK</div>
+      <div class="thaj-player-footer">
+        ENTERTAINMENT WITHOUT BORDERS · THAJ_MEDIA TV NETWORK
+      </div>
+
     </section>
 
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-navigation" aria-label="Main navigation">
-      <button type="button" class="nav-item active" data-page="home" aria-label="Home">
-        <svg viewBox="0 0 24 24">
+
+      <button type="button"
+              class="nav-item active"
+              data-page="home"
+              aria-label="Home"
+              aria-current="page">
+
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path>
         </svg>
+
         <span>Home</span>
+
       </button>
 
-      <button type="button" class="nav-item" data-page="discover" aria-label="Discover">
-        <svg viewBox="0 0 24 24">
+      <button type="button"
+              class="nav-item"
+              data-page="discover"
+              aria-label="Discover">
+
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="10.8" cy="10.8" r="6.8"></circle>
           <path d="m16 16 5 5"></path>
         </svg>
+
         <span>Discover</span>
+
       </button>
 
-      <button type="button" class="nav-item" data-page="watchlist" id="watchlistBtn" aria-label="My List">
-        <svg viewBox="0 0 24 24">
+      <button type="button"
+              class="nav-item"
+              data-page="watchlist"
+              id="watchlistBtn"
+              aria-label="My List">
+
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M5 3h14v18l-7-4-7 4z"></path>
         </svg>
+
         <span>My List</span>
+
       </button>
 
-      <button type="button" class="nav-item" data-page="profile" aria-label="Profile">
-        <svg viewBox="0 0 24 24">
+      <button type="button"
+              class="nav-item"
+              data-page="profile"
+              aria-label="Profile">
+
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="8" r="4"></circle>
           <path d="M4 21a8 8 0 0 1 16 0"></path>
         </svg>
+
         <span>Profile</span>
+
       </button>
+
     </nav>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <!-- TOAST MESSAGES -->
+    <div class="toast"
+         id="toast"
+         role="status"
+         aria-live="polite"
+         aria-atomic="true">
+    </div>
+
   </div>
 
+  <!-- LIBRARIES -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- APPLICATION LOGIC -->
   <script src="./app.js"></script>
 
   <script>
-    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    const footerYear = document.getElementById("footerYear");
+    if (footerYear) {
+      footerYear.textContent = new Date().getFullYear();
+    }
   </script>
+
 </body>
 </html>
