@@ -1,2181 +1,1766 @@
 
-/* ============================================================
+/* =========================================================
    THAJ_MEDIA TV NETWORK
-   V6.0 — PREMIUM STREAMING DESIGN SYSTEM
-   Desktop Cinema | Mobile Streaming | Premium Player
-   ============================================================ */
+   V7.0 — PREMIUM CINEMATIC STREAMING DESIGN
+   Responsive • Mobile • Desktop • Fullscreen Player
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+/* =========================================================
+   01. DESIGN SYSTEM
+========================================================= */
 
 :root {
-  --bg: #080a12;
-  --bg-deep: #05060b;
-  --bg-soft: #0e1220;
-  --panel: #121827;
-  --panel-light: #1a2233;
-  --gold: #d8b36d;
-  --gold-light: #f1d69e;
-  --gold-dark: #98713b;
-  --white: #fff;
-  --muted: #a3aaba;
-  --muted-dark: #6e7789;
-  --line: rgba(255,255,255,.09);
-  --radius: 14px;
-  --header-height: 76px;
-  --nav-height: 72px;
-  --font: "DM Sans", sans-serif;
-  --display: "Outfit", sans-serif;
-  --content-width: 1760px;
-  --page-padding: clamp(20px, 5vw, 82px);
+    --bg: #070910;
+    --bg-deep: #04060b;
+    --bg-secondary: #0c101b;
+    --panel: #111725;
+    --panel-light: #171f30;
+
+    --gold: #d6ad58;
+    --gold-light: #f2d28a;
+    --gold-dark: #9e7835;
+
+    --white: #ffffff;
+    --text: #f4f5f8;
+    --muted: #9ba3b3;
+    --line: rgba(255,255,255,.09);
+
+    --header-height: 76px;
+    --content-width: 1440px;
+
+    --radius-sm: 9px;
+    --radius-md: 15px;
+    --radius-lg: 22px;
+
+    --shadow: 0 18px 55px rgba(0,0,0,.35);
+    --transition: .3s ease;
 }
 
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 html {
-  scroll-behavior: smooth;
-  background: var(--bg);
-  scrollbar-color: #343b4c var(--bg);
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+    background: var(--bg);
 }
 
 body {
-  min-height: 100vh;
-  overflow-x: hidden;
-  background:
-    radial-gradient(ellipse at 50% -30%, rgba(42,50,75,.22), transparent 55%),
-    var(--bg);
-  color: var(--white);
-  font-family: var(--font);
-  font-size: 14px;
-  -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
 body.player-open {
-  overflow: hidden;
+    overflow: hidden;
 }
 
 button,
-input {
-  font: inherit;
+input,
+textarea {
+    font: inherit;
 }
 
 button {
-  color: inherit;
-  border: 0;
-  cursor: pointer;
+    cursor: pointer;
 }
 
 button:focus-visible,
-input:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 4px;
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
 }
 
 a {
-  color: inherit;
-  text-decoration: none;
+    color: inherit;
+    text-decoration: none;
 }
 
 img {
-  display: block;
-  max-width: 100%;
-}
-
-svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+    display: block;
+    max-width: 100%;
 }
 
 ::selection {
-  background: var(--gold);
-  color: #111;
+    background: var(--gold);
+    color: #080a10;
 }
 
-/* ============================================================
-   APP LOADER
-   ============================================================ */
-
-.app-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(ellipse at center, #171b2b 0%, #080a12 62%);
-  transition: opacity .55s ease, visibility .55s ease;
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
 }
 
-.app-loader.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+::-webkit-scrollbar-track {
+    background: var(--bg);
 }
 
-.loader-content {
-  width: min(280px, 78%);
-  text-align: center;
+::-webkit-scrollbar-thumb {
+    background: #343b49;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-dark);
+}
+
+
+/* =========================================================
+   02. APP LOADER
+========================================================= */
+
+#appLoader {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 18px;
+    background: var(--bg-deep);
+    transition: opacity .45s ease, visibility .45s ease;
+}
+
+#appLoader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .loader-logo {
-  width: 104px;
-  height: 104px;
-  object-fit: contain;
-  margin: 0 auto 25px;
-  filter: drop-shadow(0 12px 28px rgba(216,179,109,.18));
-  animation: logoBreath 2.5s ease-in-out infinite;
+    font-family: 'Outfit', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--gold);
 }
 
-.loader-line {
-  width: 100%;
-  height: 2px;
-  position: relative;
-  overflow: hidden;
-  background: rgba(255,255,255,.09);
+.loader-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid rgba(214,173,88,.18);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: loaderSpin .8s linear infinite;
 }
 
-.loader-line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
-  animation: loaderMove 1.5s ease-in-out infinite;
+@keyframes loaderSpin {
+    to { transform: rotate(360deg); }
 }
 
-.loader-content p {
-  margin-top: 17px;
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 3px;
-}
 
-@keyframes loaderMove {
-  from { transform: translateX(-110%); }
-  to { transform: translateX(310%); }
-}
-
-@keyframes logoBreath {
-  0%,100% { transform: scale(1); opacity: .85; }
-  50% { transform: scale(1.055); opacity: 1; }
-}
-
-/* ============================================================
-   APP SHELL
-   ============================================================ */
-
-.app-shell {
-  min-height: 100vh;
-  padding-bottom: calc(var(--nav-height) + 22px);
-  opacity: 1;
-  transition: opacity .3s ease;
-}
-
-.app-content {
-  width: 100%;
-  max-width: var(--content-width);
-  margin: 0 auto;
-}
-
-/* ============================================================
-   HEADER
-   ============================================================ */
+/* =========================================================
+   03. HEADER
+========================================================= */
 
 .app-header {
-  width: 100%;
-  height: var(--header-height);
-  padding: 0 var(--page-padding);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 500;
-  background: rgba(8,10,18,.91);
-  border-bottom: 1px solid rgba(255,255,255,.055);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 0 clamp(18px, 5vw, 76px);
+    background: rgba(7,9,16,.91);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
 }
 
-.brand-logo {
-  width: 43px;
-  height: 43px;
-  object-fit: contain;
-  flex-shrink: 0;
+.brand img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
 }
 
 .brand-name {
-  font-family: var(--display);
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: -.8px;
-  white-space: nowrap;
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    white-space: nowrap;
 }
 
-.brand-name span,
-.player-brand span {
-  color: var(--gold);
+.brand-name span {
+    color: var(--gold);
 }
 
 .header-actions {
-  display: flex;
-  align-items: center;
-  gap: 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.icon-btn {
-  width: 42px;
-  height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(255,255,255,.055);
-  color: #e7e9ef;
-  position: relative;
-  transition: background .25s ease, color .25s ease, transform .25s ease;
+.header-icon,
+#searchOpen,
+#notificationBtn,
+#profileBtn {
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.045);
+    color: var(--white);
+    font-size: 18px;
+    transition: var(--transition);
 }
 
-.icon-btn:hover {
-  background: rgba(216,179,109,.16);
-  color: var(--gold-light);
-  transform: translateY(-2px);
+.header-icon:hover,
+#searchOpen:hover,
+#notificationBtn:hover,
+#profileBtn:hover {
+    color: var(--gold);
+    border-color: var(--gold-dark);
+    background: rgba(214,173,88,.1);
 }
 
-.notification-indicator {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  top: 8px;
-  right: 9px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 10px rgba(216,179,109,.7);
+#profileBtn {
+    background: linear-gradient(145deg, #d6ad58, #89652e);
+    color: #090b11;
+    border: 0;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
 }
 
-/* Brand avatar: personal CEO image is not displayed. */
-
-.profile-avatar {
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  padding: 2px;
-  background: linear-gradient(135deg, var(--gold-light), #76552b);
-  box-shadow: 0 4px 16px rgba(216,179,109,.15);
-}
-
+#profileBtn img,
 .profile-avatar img {
-  display: none !important;
+    display: none !important;
 }
 
+#profileBtn span,
 .profile-avatar::after {
-  content: "TM";
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #171c2b, #080a12);
-  color: var(--gold-light);
-  font-family: var(--display);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: -.5px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
 }
 
-/* ============================================================
-   SECTION HEADINGS
-   ============================================================ */
+
+/* =========================================================
+   04. MAIN CONTENT
+========================================================= */
+
+#appShell {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.app-main {
+    width: 100%;
+    max-width: var(--content-width);
+    margin: auto;
+    padding-bottom: 80px;
+}
+
+.content-section {
+    padding: 34px clamp(18px, 5vw, 76px);
+}
 
 .section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 21px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 23px;
 }
 
-.section-kicker {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--gold);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+.section-heading h2,
+.content-section h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 800;
+    letter-spacing: -.4px;
 }
 
-.section-heading h2 {
-  font-family: var(--display);
-  font-size: clamp(21px, 2.4vw, 28px);
-  line-height: 1.15;
-  font-weight: 800;
-  letter-spacing: -.7px;
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
 }
 
-.text-button {
-  padding: 8px 0;
-  background: transparent;
-  color: var(--gold-light);
-  font-size: 11px;
-  font-weight: 700;
-}
 
-.text-button:hover {
-  color: white;
-}
-
-/* ============================================================
-   CINEMATIC HERO
-   ============================================================ */
+/* =========================================================
+   05. CINEMATIC HERO / FEATURED MOVIE
+========================================================= */
 
 .cinema-hero {
-  min-height: 500px;
-  height: min(61vw, 650px);
-  max-height: 650px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at 78% 38%, rgba(119,91,49,.25), transparent 38%),
-    linear-gradient(110deg, #101626, #080a12 72%);
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    min-height: 570px;
+    height: min(68vw, 690px);
+    max-height: 720px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    background: #080b13;
 }
 
 .hero-background {
-  position: absolute;
-  inset: 0;
-  z-index: -3;
-  background:
-    linear-gradient(90deg,
-      #080a12 0%,
-      rgba(8,10,18,.95) 30%,
-      rgba(8,10,18,.56) 66%,
-      rgba(8,10,18,.15) 100%),
-    linear-gradient(0deg, #080a12 0%, transparent 40%);
-  background-position: center;
-  background-size: cover;
-  transition: background-image .5s ease;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-position: center 30%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    transform: scale(1.025);
+    transition:
+        background-image .8s ease,
+        opacity .7s ease,
+        transform 8s ease;
 }
 
-.hero-background::after {
-  content: "";
-  position: absolute;
-  right: -7%;
-  top: -10%;
-  width: 48%;
-  height: 120%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(216,179,109,.13), transparent 65%);
-  filter: blur(25px);
+.cinema-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(90deg,
+            rgba(5,7,13,.98) 0%,
+            rgba(5,7,13,.88) 30%,
+            rgba(5,7,13,.45) 62%,
+            rgba(5,7,13,.10) 100%),
+        linear-gradient(0deg,
+            var(--bg) 0%,
+            transparent 36%);
 }
 
-.hero-grain {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: .065;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+.cinema-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(5,7,13,.08), transparent 45%, rgba(5,7,13,.22));
+    pointer-events: none;
 }
 
 .hero-content {
-  width: min(760px, 78%);
-  padding: 55px clamp(24px, 7vw, 115px);
-  position: relative;
-  z-index: 2;
-  animation: heroEnter .8s ease both;
+    width: min(620px, 60%);
+    padding: 55px clamp(24px, 7vw, 105px);
+    animation: heroEnter .7s ease both;
 }
 
 @keyframes heroEnter {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .hero-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 27px;
-  color: #d8dbe2;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
 }
 
-.hero-live-dot,
-.player-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 13px rgba(216,179,109,.65);
+.hero-eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    background: var(--gold);
 }
 
-.hero-brand-label {
-  margin-bottom: 15px;
-  color: var(--gold-light);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 2.6px;
+.hero-content h1,
+#heroTitle {
+    max-width: 650px;
+    margin-bottom: 18px;
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(37px, 5.3vw, 70px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -2px;
+    text-wrap: balance;
 }
 
-.hero-brand-label span {
-  color: white;
+.hero-content p,
+#heroDescription {
+    max-width: 500px;
+    margin-bottom: 27px;
+    color: #c1c5cf;
+    font-size: 15px;
+    line-height: 1.8;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.hero-content h1 {
-  max-width: 680px;
-  font-family: var(--display);
-  font-size: clamp(44px, 6vw, 82px);
-  font-weight: 900;
-  line-height: .99;
-  letter-spacing: -3.8px;
+.hero-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
-.hero-content h1 span {
-  color: var(--gold-light);
+#exploreBtn,
+#heroWatchlistBtn,
+.hero-button {
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    transition: var(--transition);
 }
 
-.hero-description {
-  max-width: 455px;
-  margin-top: 23px;
-  color: #c1c6d0;
-  font-size: 13px;
-  line-height: 1.9;
+#exploreBtn {
+    background: var(--gold);
+    color: #080a10;
 }
 
-.hero-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 30px;
+#exploreBtn:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(214,173,88,.2);
 }
 
-.btn-primary,
-.btn-secondary {
-  min-height: 47px;
-  padding: 0 23px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 800;
-  transition:
-    transform .25s ease,
-    background .25s ease,
-    border-color .25s ease,
-    box-shadow .25s ease;
+#heroWatchlistBtn {
+    background: rgba(255,255,255,.09);
+    border-color: rgba(255,255,255,.2);
+    color: var(--white);
+    backdrop-filter: blur(10px);
 }
 
-.btn-primary {
-  color: #17130b;
-  background: linear-gradient(135deg, #f3dba9, #c59a50);
-  box-shadow: 0 9px 28px rgba(216,179,109,.16);
+#heroWatchlistBtn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
 }
 
-.btn-primary:hover {
-  transform: translateY(-3px);
-  background: linear-gradient(135deg, #fff0c8, #d5ad67);
-  box-shadow: 0 13px 35px rgba(216,179,109,.24);
+/* Hero slide indicators, used by the rotating featured slider */
+
+.hero-slider-controls {
+    position: absolute;
+    right: clamp(22px, 5vw, 75px);
+    bottom: 45px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
-.btn-primary span {
-  font-size: 15px;
+.hero-slide-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: rgba(255,255,255,.4);
+    transition: width .3s ease, background .3s ease;
 }
 
-.btn-secondary {
-  color: white;
-  border: 1px solid rgba(255,255,255,.16);
-  background: rgba(255,255,255,.075);
+.hero-slide-dot.active {
+    width: 27px;
+    background: var(--gold);
 }
 
-.btn-secondary:hover {
-  transform: translateY(-2px);
-  background: rgba(255,255,255,.14);
-  border-color: var(--gold);
+.hero-slide-count {
+    margin-left: 9px;
+    color: #d8d8d8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
-.hero-bottom-label {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-top: 48px;
-  color: #9299a8;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 1.7px;
+.hero-transition {
+    animation: heroEnter .65s ease both;
 }
 
-.hero-bottom-line {
-  width: 25px;
-  height: 1px;
-  background: rgba(216,179,109,.6);
+
+/* =========================================================
+   06. CATEGORY FILTERS
+========================================================= */
+
+#categoryList {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 0 12px;
+    scrollbar-width: none;
 }
 
-.hero-side-text {
-  position: absolute;
-  right: 28px;
-  top: 50%;
-  writing-mode: vertical-rl;
-  transform: translateY(-50%);
-  color: rgba(255,255,255,.27);
-  font-size: 8px;
-  letter-spacing: 4px;
+#categoryList::-webkit-scrollbar {
+    display: none;
 }
 
-/* ============================================================
-   CATEGORY SECTION
-   ============================================================ */
-
-.category-section,
-.movie-section {
-  padding: 36px var(--page-padding) 8px;
+#categoryList button {
+    flex: 0 0 auto;
+    padding: 10px 19px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: rgba(255,255,255,.035);
+    color: #c0c5d0;
+    font-size: 12px;
+    font-weight: 700;
+    transition: var(--transition);
 }
 
-.category-list {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 3px 1px 13px;
-  scrollbar-width: none;
+#categoryList button:hover,
+#categoryList button.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #080a10;
 }
 
-.category-list::-webkit-scrollbar,
-.movie-row::-webkit-scrollbar {
-  display: none;
-}
 
-.category-pill {
-  min-height: 39px;
-  padding: 0 19px;
-  flex-shrink: 0;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 30px;
-  background: rgba(255,255,255,.035);
-  color: #c6cbd5;
-  font-size: 11px;
-  font-weight: 700;
-  transition: all .25s ease;
-}
+/* =========================================================
+   07. MOVIE GRIDS AND CARDS
+========================================================= */
 
-.category-pill:hover,
-.category-pill.active {
-  border-color: var(--gold);
-  background: linear-gradient(135deg, var(--gold-light), #c69b52);
-  color: #16120b;
-  box-shadow: 0 5px 18px rgba(216,179,109,.12);
-}
-
-/* ============================================================
-   MOVIE ROWS
-   ============================================================ */
-
-.movie-row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 166px;
-  gap: 17px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding: 4px 2px 22px;
+#trendingMovies,
+#latestMovies,
+#searchResults,
+#continueWatchingMovies,
+#recentlyWatchedMovies {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px 17px;
 }
 
 .movie-card {
-  min-width: 0;
-  position: relative;
-  cursor: pointer;
-  animation: cardEnter .45s ease both;
-  transition: transform .3s ease;
-}
-
-@keyframes cardEnter {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+    position: relative;
+    min-width: 0;
+    cursor: pointer;
+    transition: transform .3s ease;
 }
 
 .movie-card:hover {
-  transform: translateY(-5px);
+    transform: translateY(-5px);
 }
 
 .movie-poster {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #1d2639, #0c101b);
-  box-shadow: 0 9px 22px rgba(0,0,0,.22);
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 2.85;
+    overflow: hidden;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #171e2b, #090c14);
+    box-shadow: 0 8px 22px rgba(0,0,0,.2);
 }
 
 .movie-poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .6s ease;
 }
 
 .movie-card:hover .movie-poster img {
-  transform: scale(1.065);
+    transform: scale(1.06);
 }
 
-.movie-poster::after {
-  content: "";
-  position: absolute;
-  inset: 40% 0 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(0deg, rgba(0,0,0,.4), transparent);
-  opacity: .65;
+.poster-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--gold);
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.4;
 }
 
-.movie-info {
-  padding: 11px 2px 0;
+.movie-card-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.42);
+    opacity: 0;
+    transition: opacity .3s ease;
 }
 
-.movie-info h3 {
-  overflow: hidden;
-  color: #f4f5f8;
-  font-family: var(--display);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.movie-card:hover .movie-card-overlay {
+    opacity: 1;
 }
 
-.movie-info p {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 10px;
+.movie-play-button {
+    width: 52px;
+    height: 52px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 50%;
+    background: rgba(214,173,88,.95);
+    color: #090b11;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 25px rgba(0,0,0,.4);
 }
 
-.movie-badge {
-  position: absolute;
-  top: 9px;
-  left: 9px;
-  z-index: 3;
-  padding: 5px 8px;
-  border-radius: 4px;
-  background: var(--gold);
-  color: #16120b;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: .8px;
+.movie-save-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 33px;
+    height: 33px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50%;
+    background: rgba(5,7,13,.75);
+    color: white;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
 }
 
-.movie-play-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  background: rgba(3,5,10,.35);
-  transition: opacity .25s ease;
+.movie-save-button.saved {
+    color: var(--gold);
+    border-color: var(--gold);
 }
 
-.movie-play-overlay span {
-  width: 46px;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 3px;
-  border: 1px solid rgba(255,255,255,.7);
-  border-radius: 50%;
-  background: rgba(8,10,18,.65);
-  color: white;
-  font-size: 16px;
-  backdrop-filter: blur(8px);
+.movie-card-info {
+    padding: 11px 2px 0;
 }
 
-.movie-card:hover .movie-play-overlay {
-  opacity: 1;
+.movie-card-info h3 {
+    overflow: hidden;
+    color: #f1f2f5;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.movie-save-btn {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 5;
-  width: 31px;
-  height: 31px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255,255,255,.3);
-  border-radius: 50%;
-  background: rgba(5,7,12,.8);
-  color: var(--gold-light);
-  font-size: 16px;
-  backdrop-filter: blur(8px);
-  transition: transform .2s ease, background .2s ease;
+.movie-card-info p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
 }
 
-.movie-save-btn:hover {
-  transform: scale(1.1);
-  background: #242b3b;
+
+/* =========================================================
+   08. TRENDING TOP 10
+========================================================= */
+
+#trendingSection {
+    padding-top: 32px;
 }
 
-/* ============================================================
-   TRENDING TOP 10 — CINEMATIC RANKING
-   ============================================================ */
-
-.trending-top-ten {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-flow: row;
-  gap: 24px 18px;
-  overflow: visible;
-  padding: 8px 2px 25px;
+#trendingMovies.trending-top-ten {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 25px 18px;
 }
 
 .ranked-movie-card {
-  min-width: 0;
-  padding-left: 25px;
-}
-
-.ranked-movie-card .movie-poster {
-  overflow: visible;
-  border-radius: 9px;
-  isolation: isolate;
-}
-
-.ranked-movie-card .movie-poster img {
-  position: relative;
-  z-index: 1;
-  width: calc(100% - 22px);
-  margin-left: auto;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0,0,0,.32);
-}
-
-.ranked-movie-card .movie-poster::after {
-  display: none;
+    position: relative;
+    padding-left: 15px;
 }
 
 .trending-rank {
-  position: absolute;
-  left: -28px;
-  bottom: -11px;
-  z-index: 2;
-  color: #090b12;
-  font-family: var(--display);
-  font-size: clamp(68px, 7vw, 112px);
-  font-weight: 900;
-  line-height: .9;
-  letter-spacing: -7px;
-  -webkit-text-stroke: 2px var(--gold-light);
-  text-shadow: 3px 5px 8px rgba(0,0,0,.6);
-  pointer-events: none;
+    position: absolute;
+    left: -3px;
+    bottom: 28px;
+    z-index: 4;
+    color: #080a10;
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(62px, 7vw, 105px);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .8;
+    -webkit-text-stroke: 2px var(--gold);
+    text-shadow:
+        3px 4px 0 rgba(0,0,0,.85),
+        0 8px 18px rgba(0,0,0,.55);
+    pointer-events: none;
 }
 
-.ranked-movie-card .movie-info {
-  padding-left: 0;
+.ranked-movie-card .movie-poster {
+    border: 1px solid rgba(255,255,255,.08);
 }
 
-.ranked-movie-card .movie-info h3 {
-  font-size: 12px;
+.ranked-movie-card:hover .trending-rank {
+    color: var(--gold);
+    -webkit-text-stroke-color: var(--gold-light);
 }
 
-/* ============================================================
-   CONTINUE WATCHING
-   ============================================================ */
-
-.continue-row {
-  grid-auto-columns: minmax(240px, 300px);
+.ranked-movie-card .movie-card-info {
+    padding-left: 5px;
 }
 
-.continue-card {
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--panel);
-  cursor: pointer;
+
+/* =========================================================
+   09. CONTINUE WATCHING
+========================================================= */
+
+#continueWatchingMovies,
+#recentlyWatchedMovies {
+    display: flex;
+    overflow-x: auto;
+    grid-template-columns: none;
+    gap: 16px;
+    padding-bottom: 12px;
+    scrollbar-width: thin;
 }
 
-.continue-card img {
-  width: 100%;
-  height: 125px;
-  object-fit: cover;
-  opacity: .83;
+#continueWatchingMovies .movie-card,
+#recentlyWatchedMovies .movie-card {
+    flex: 0 0 190px;
+    width: 190px;
 }
 
-.continue-progress {
-  height: 3px;
-  position: relative;
-  background: rgba(255,255,255,.2);
+#clearHistoryBtn {
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
 }
 
-.continue-progress span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 20%;
-  background: var(--gold);
+#clearHistoryBtn:hover {
+    color: var(--gold);
+    border-color: var(--gold-dark);
 }
 
-.continue-card-info {
-  padding: 12px;
-}
 
-.continue-card-info h3 {
-  font-size: 12px;
-  font-weight: 800;
-}
+/* =========================================================
+   10. EDITORIAL BANNER
+========================================================= */
 
-.continue-card-info p {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-/* ============================================================
-   EDITORIAL BANNER
-   ============================================================ */
-
+#editorialBanner,
 .editorial-banner {
-  min-height: 290px;
-  margin: 44px var(--page-padding) 20px;
-  padding: 40px clamp(25px, 6vw, 80px);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  border: 1px solid rgba(216,179,109,.2);
-  border-radius: 13px;
-  background:
-    radial-gradient(ellipse at 78% 30%, rgba(216,179,109,.17), transparent 34%),
-    linear-gradient(110deg, #171b2b, #101421 60%, #1b1a19);
+    position: relative;
+    margin: 28px clamp(18px, 5vw, 76px);
+    padding: 40px;
+    overflow: hidden;
+    border: 1px solid rgba(214,173,88,.2);
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(circle at 90% 20%, rgba(214,173,88,.17), transparent 35%),
+        linear-gradient(120deg, #151b2a, #0c101b);
 }
 
-.editorial-banner::after {
-  content: "TM";
-  position: absolute;
-  right: 7%;
-  top: 50%;
-  transform: translateY(-50%);
-  color: rgba(216,179,109,.055);
-  font-family: var(--display);
-  font-size: clamp(130px, 23vw, 290px);
-  font-weight: 900;
-  letter-spacing: -15px;
-  pointer-events: none;
+#editorialBanner h2,
+.editorial-banner h2 {
+    max-width: 600px;
+    margin-bottom: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(23px, 3vw, 34px);
+    font-weight: 800;
 }
 
-.editorial-content {
-  position: relative;
-  z-index: 2;
+#editorialBanner p,
+.editorial-banner p {
+    max-width: 520px;
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
 }
 
-.editorial-content h2 {
-  margin-top: 10px;
-  font-family: var(--display);
-  font-size: clamp(28px, 4vw, 45px);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -1.4px;
+#editorialExploreBtn {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--gold);
+    color: #090b11;
+    font-size: 12px;
+    font-weight: 800;
 }
 
-.editorial-content p {
-  margin: 14px 0 22px;
-  color: #b4bac7;
-  font-size: 12px;
-}
 
-/* ============================================================
-   FOOTER
-   ============================================================ */
+/* =========================================================
+   11. FOOTER
+========================================================= */
 
 .app-footer {
-  margin-top: 55px;
-  padding: 35px var(--page-padding) 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  border-top: 1px solid var(--line);
+    padding: 35px 20px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
 }
 
-.app-footer img {
-  width: 66px;
-  height: 66px;
-  object-fit: contain;
-  margin-bottom: 12px;
+.app-footer strong {
+    color: var(--gold);
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 1px;
 }
 
-.app-footer p {
-  color: #c6cbd4;
-  font-size: 12px;
+
+/* =========================================================
+   12. SEARCH PANEL
+========================================================= */
+
+#searchPanel {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+    padding: 35px clamp(18px, 5vw, 75px);
+    overflow-y: auto;
+    background: rgba(5,7,13,.98);
+    backdrop-filter: blur(20px);
 }
 
-.app-footer > span {
-  margin-top: 12px;
-  color: var(--muted-dark);
-  font-size: 9px;
-  letter-spacing: 1.3px;
+#searchPanel.active,
+#searchPanel.open {
+    display: block;
+    animation: fadeIn .25s ease;
 }
 
-/* ============================================================
-   SEARCH PANEL
-   ============================================================ */
-
-.search-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 1500;
-  display: none;
-  overflow-y: auto;
-  padding: 40px var(--page-padding);
-  background: rgba(8,10,18,.98);
-  backdrop-filter: blur(22px);
+#searchClose {
+    position: absolute;
+    top: 25px;
+    right: clamp(18px, 5vw, 75px);
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: white;
+    font-size: 22px;
 }
 
-.search-panel.active,
-.search-panel.open {
-  display: block;
-  animation: panelEnter .3s ease both;
+#movieSearch {
+    width: min(850px, 90%);
+    margin: 90px auto 35px;
+    padding: 18px 20px;
+    display: block;
+    border: 1px solid rgba(214,173,88,.35);
+    border-radius: 8px;
+    background: var(--panel);
+    color: white;
+    font-size: 17px;
 }
 
-@keyframes panelEnter {
-  from { opacity: 0; }
-  to { opacity: 1; }
+#movieSearch::placeholder {
+    color: #858d9d;
 }
 
-.search-header {
-  width: min(760px, 100%);
-  margin: 45px auto 25px;
-  position: relative;
+#searchResults {
+    max-width: var(--content-width);
+    margin: auto;
 }
 
-.search-header > .icon-btn {
-  position: absolute;
-  right: 0;
-  top: 0;
+
+/* =========================================================
+   13. MOVIE DETAILS
+========================================================= */
+
+#movieDetails {
+    position: fixed;
+    inset: 0;
+    z-index: 6000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgba(0,0,0,.83);
+    backdrop-filter: blur(10px);
 }
 
-.search-header h2 {
-  font-family: var(--display);
-  font-size: clamp(30px, 5vw, 48px);
-  font-weight: 800;
-}
-
-.search-header h2 span {
-  color: var(--gold-light);
-}
-
-.search-input-wrap {
-  height: 57px;
-  margin-top: 27px;
-  padding: 0 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid rgba(216,179,109,.35);
-  border-radius: 9px;
-  background: var(--panel);
-}
-
-.search-input-wrap svg {
-  color: var(--gold);
-  flex-shrink: 0;
-}
-
-.search-input-wrap input {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: white;
-  font-size: 14px;
-}
-
-.search-input-wrap input::placeholder {
-  color: #7e8798;
-}
-
-.search-results {
-  width: min(1100px, 100%);
-  margin: 30px auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 20px;
-}
-
-/* ============================================================
-   MOVIE DETAILS
-   ============================================================ */
-
-.movie-details {
-  position: fixed;
-  inset: 0;
-  z-index: 1400;
-  display: none;
-  overflow-y: auto;
-  background: #080a12;
-}
-
-.movie-details.active,
-.movie-details.open {
-  display: block;
-  animation: panelEnter .35s ease both;
-}
-
-.detail-backdrop-wrap {
-  height: min(68vh, 650px);
-  min-height: 350px;
-  position: absolute;
-  inset: 0 0 auto;
-  overflow: hidden;
-}
-
-.detail-backdrop {
-  position: absolute;
-  inset: -3%;
-  background-position: center 25%;
-  background-size: cover;
-  filter: blur(1px);
-  transform: scale(1.03);
-}
-
-.detail-backdrop-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(0deg, #080a12 0%, rgba(8,10,18,.72) 42%, rgba(8,10,18,.25) 100%),
-    linear-gradient(90deg, rgba(8,10,18,.7), transparent 80%);
-}
-
-.detail-topbar {
-  height: 75px;
-  padding: 0 var(--page-padding);
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.detail-topbar > span {
-  font-family: var(--display);
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.detail-topbar > span b {
-  color: var(--gold);
+#movieDetails.active,
+#movieDetails.open {
+    display: flex;
+    animation: fadeIn .25s ease;
 }
 
 .detail-content {
-  max-width: 850px;
-  padding: 120px var(--page-padding) 70px;
-  position: relative;
-  z-index: 2;
+    position: relative;
+    width: min(760px, 100%);
+    min-height: 400px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #101522;
+    box-shadow: var(--shadow);
 }
 
-.detail-content h2 {
-  max-width: 800px;
-  margin: 12px 0 15px;
-  font-family: var(--display);
-  font-size: clamp(36px, 6vw, 66px);
-  line-height: 1.02;
-  font-weight: 900;
-  letter-spacing: -2px;
+#detailBackdrop {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 260px;
+    background-position: center 30%;
+    background-size: cover;
+    opacity: .65;
+    mask-image: linear-gradient(to bottom, black, transparent);
 }
 
-.detail-meta {
-  color: var(--gold-light);
-  font-size: 12px;
-  font-weight: 700;
+.detail-info {
+    position: relative;
+    z-index: 1;
+    padding: 190px 35px 35px;
 }
 
-.detail-description {
-  max-width: 600px;
-  margin-top: 20px;
-  color: #c1c6d1;
-  font-size: 13px;
-  line-height: 1.9;
+#detailTitle {
+    margin-bottom: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(27px, 5vw, 40px);
+    font-weight: 900;
 }
 
-.detail-actions {
-  margin-top: 29px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 11px;
+#detailMeta {
+    margin-bottom: 17px;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
 }
 
-/* ============================================================
-   THAJ CINEMA PLAYER
-   ============================================================ */
-
-.video-player {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;
-  display: none;
-  flex-direction: column;
-  overflow-y: auto;
-  background:
-    radial-gradient(ellipse at 50% 0%, #1a2030, #07080d 65%);
-  animation: playerEnter .35s ease both;
+#detailDescription {
+    max-width: 620px;
+    margin-bottom: 25px;
+    color: #c0c5d0;
+    font-size: 14px;
+    line-height: 1.8;
 }
 
-.video-player.active,
-.video-player.open {
-  display: flex;
+#detailClose {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 5;
+    width: 39px;
+    height: 39px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50%;
+    background: rgba(0,0,0,.55);
+    color: white;
+    font-size: 21px;
 }
 
-@keyframes playerEnter {
-  from { opacity: 0; }
-  to { opacity: 1; }
+#watchNowBtn,
+#downloadBtn,
+#saveMovieBtn {
+    min-height: 43px;
+    margin: 0 8px 8px 0;
+    padding: 0 17px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255,255,255,.07);
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
 }
 
-.player-header {
-  min-height: 70px;
-  padding: 10px clamp(16px, 4vw, 60px);
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  border-bottom: 1px solid rgba(255,255,255,.08);
-  background: rgba(8,10,18,.94);
+#watchNowBtn {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #080a10;
 }
 
-.player-close {
-  width: 39px;
-  height: 39px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255,255,255,.13);
-  border-radius: 50%;
-  background: rgba(255,255,255,.055);
-  color: white;
-  font-size: 17px;
-  transition: all .2s ease;
+
+/* =========================================================
+   14. PREMIUM THAJ PLAYER
+========================================================= */
+
+#videoPlayer {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+    background: #000;
 }
 
-.player-close:hover {
-  color: var(--gold-light);
-  border-color: var(--gold);
-  transform: rotate(90deg);
+#videoPlayer.active,
+#videoPlayer.open {
+    display: flex;
 }
 
-.player-heading {
-  min-width: 0;
+#playerStage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
 }
 
-.player-brand {
-  font-family: var(--display);
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: .5px;
+#videoFrame,
+#playerStage video,
+#playerStage .thaj-direct-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+    object-fit: contain;
 }
 
-.player-title {
-  max-width: 65vw;
-  margin-top: 3px;
-  overflow: hidden;
-  color: #b0b7c5;
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+#playerTitle {
+    position: absolute;
+    top: max(20px, env(safe-area-inset-top));
+    left: 22px;
+    z-index: 100005;
+    max-width: calc(100% - 105px);
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-shadow: 0 2px 8px #000;
 }
 
-.player-header-mark {
-  margin-left: auto;
-  color: var(--gold);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 2px;
+#playerClose {
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    z-index: 100010;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 50%;
+    background: rgba(10,12,18,.75);
+    color: white;
+    font-size: 22px;
+    backdrop-filter: blur(10px);
 }
 
-.player-stage {
-  width: min(1200px, 94%);
-  aspect-ratio: 16 / 9;
-  max-height: calc(100vh - 190px);
-  min-height: 220px;
-  margin: 24px auto 0;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(216,179,109,.17);
-  border-radius: 10px;
-  background: #000;
-  box-shadow: 0 25px 80px rgba(0,0,0,.45);
+#playerClose:hover {
+    background: var(--gold);
+    color: #080a10;
 }
 
-.player-stage iframe,
-.player-stage video {
-  width: 100%;
-  height: 100%;
-  display: block;
-  border: 0;
-  background: #000;
+#playerLoading {
+    position: absolute;
+    inset: 0;
+    z-index: 100003;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 15px;
+    background: rgba(0,0,0,.82);
+    color: white;
+    font-size: 13px;
+    pointer-events: none;
 }
 
-.player-loading,
-.thaj-player-loading {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 25px;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at center, #1a2030, #080a12 70%);
-}
-
-.player-loading p,
-.thaj-player-loading p {
-  margin-top: 13px;
-  color: #b4bbc8;
-  font-size: 12px;
-}
-
-.player-spinner,
-.thaj-player-spinner {
-  width: 39px;
-  height: 39px;
-  border: 3px solid rgba(255,255,255,.12);
-  border-top-color: var(--gold);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.thaj-player-brand {
-  margin-bottom: 23px;
-  color: var(--gold-light);
-  font-family: var(--display);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 2px;
-}
-
-.thaj-player-brand-name b {
-  color: white;
-}
-
-.thaj-player-loading h3 {
-  margin-top: 22px;
-  font-family: var(--display);
-  font-size: 17px;
-}
-
-.thaj-player-message {
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 25px;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at center, #192033 0%, #080a12 75%);
-}
-
-.thaj-player-message-icon {
-  width: 52px;
-  height: 52px;
-  margin-bottom: 17px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 3px;
-  border: 1px solid rgba(216,179,109,.45);
-  border-radius: 50%;
-  color: var(--gold-light);
-  font-size: 18px;
-}
-
-.thaj-player-message h3 {
-  font-family: var(--display);
-  font-size: clamp(18px, 3vw, 25px);
-  font-weight: 800;
-}
-
-.thaj-player-message p {
-  max-width: 440px;
-  margin-top: 12px;
-  color: #b4bdcb;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.thaj-player-retry {
-  min-height: 42px;
-  margin-top: 20px;
-  padding: 0 24px;
-  border: 1px solid rgba(216,179,109,.5);
-  border-radius: 30px;
-  background: linear-gradient(135deg, #f1d69e, #b98e4b);
-  color: #15120c;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.thaj-player-footer {
-  margin-top: 28px;
-  color: #7d8799;
-  font-size: 8px;
-  letter-spacing: 2px;
-}
-
-.player-footer {
-  width: min(1200px, 94%);
-  margin: 16px auto 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.player-footer-label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--gold-light);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 1.7px;
-}
-
-.player-footer p {
-  color: var(--muted);
-  font-size: 11px;
+#playerLoading::before {
+    content: "";
+    width: 38px;
+    height: 38px;
+    border: 3px solid rgba(214,173,88,.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: loaderSpin .8s linear infinite;
 }
 
 #playerExternalLink {
-  display: none !important;
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
+
+/* Player promotion */
 
 .thaj-player-promotion {
-  width: min(1200px, 94%);
-  margin: 0 auto 20px;
-  padding: 15px 19px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  border: 1px solid rgba(216,179,109,.16);
-  border-radius: 8px;
-  background: linear-gradient(100deg, rgba(216,179,109,.09), rgba(255,255,255,.025));
-}
-
-.thaj-player-promotion span {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.thaj-player-promotion strong {
-  color: #f4f0e7;
-  font-family: var(--display);
-  font-size: 12px;
+    position: absolute;
+    left: 22px;
+    bottom: 22px;
+    z-index: 100006;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px;
+    border: 1px solid rgba(214,173,88,.25);
+    border-radius: 9px;
+    background: rgba(5,7,13,.83);
+    backdrop-filter: blur(14px);
 }
 
 .thaj-player-promotion a {
-  padding: 9px 14px;
-  border-radius: 5px;
-  background: var(--gold);
-  color: #15120c;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .7px;
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 800;
 }
 
-/* ============================================================
-   BOTTOM NAVIGATION
-   ============================================================ */
+.thaj-player-promotion a:hover {
+    color: white;
+}
 
-.bottom-navigation {
-  min-height: var(--nav-height);
-  position: fixed;
-  z-index: 800;
-  inset: auto 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(20px, 8vw, 90px);
-  padding: 8px 16px max(8px, env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(255,255,255,.08);
-  background: rgba(9,11,19,.95);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+.thaj-player-footer {
+    position: absolute;
+    right: 22px;
+    bottom: 25px;
+    z-index: 100006;
+    color: rgba(255,255,255,.65);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    pointer-events: none;
+}
+
+/* Branded player messages */
+
+.thaj-player-message {
+    position: absolute;
+    inset: 0;
+    z-index: 100008;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background:
+        radial-gradient(circle at center, rgba(214,173,88,.09), transparent 45%),
+        rgba(4,6,11,.97);
+    text-align: center;
+}
+
+.thaj-player-message-content {
+    width: min(420px, 100%);
+}
+
+.thaj-player-logo {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(214,173,88,.5);
+    border-radius: 17px;
+    background: linear-gradient(145deg, #d6ad58, #87632c);
+    color: #080a10;
+    font-family: 'Outfit', sans-serif;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.thaj-player-message h3 {
+    margin-bottom: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.thaj-player-message p {
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.thaj-player-message small {
+    display: block;
+    margin-top: 25px;
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.thaj-player-retry {
+    padding: 12px 25px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--gold);
+    color: #080a10;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   15. BOTTOM NAVIGATION
+========================================================= */
+
+.bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    min-height: 66px;
+    padding: 7px 12px max(7px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: rgba(8,10,17,.96);
+    backdrop-filter: blur(20px);
 }
 
 .nav-item {
-  min-width: 56px;
-  min-height: 48px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: transparent;
-  color: #818a9b;
-  transition: color .2s ease, transform .2s ease;
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-}
-
-.nav-item span {
-  font-size: 9px;
-  font-weight: 700;
-}
-
-.nav-item.active {
-  color: var(--gold-light);
-}
-
-.nav-item.active svg {
-  filter: drop-shadow(0 0 7px rgba(216,179,109,.28));
-}
-
-.nav-item:hover {
-  color: white;
-  transform: translateY(-2px);
-}
-
-/* ============================================================
-   TOAST
-   ============================================================ */
-
-.toast {
-  max-width: calc(100% - 35px);
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--nav-height) + 22px);
-  z-index: 5000;
-  padding: 13px 20px;
-  border: 1px solid rgba(216,179,109,.25);
-  border-radius: 8px;
-  background: #171e2c;
-  color: #f5f3ed;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  box-shadow: 0 12px 35px rgba(0,0,0,.4);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 12px);
-  transition: all .3s ease;
-}
-
-.toast.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-}
-
-/* ============================================================
-   EMPTY STATES AND LOADING
-   ============================================================ */
-
-.loading-placeholder,
-.movie-empty,
-.empty-state {
-  min-height: 100px;
-  padding: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px dashed rgba(255,255,255,.12);
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
-  text-align: center;
-}
-
-.empty-state {
-  grid-column: 1 / -1;
-}
-
-/* ============================================================
-   DESKTOP EXPERIENCE
-   ============================================================ */
-
-@media (min-width: 1100px) {
-  :root {
-    --nav-height: 0px;
-  }
-
-  .app-shell {
-    padding-bottom: 0;
-  }
-
-  .app-header {
-    padding-left: max(var(--page-padding), calc((100vw - 1600px)/2));
-    padding-right: max(var(--page-padding), calc((100vw - 1600px)/2));
-  }
-
-  .cinema-hero {
-    min-height: 570px;
-    height: min(54vw, 700px);
-    max-height: 700px;
-  }
-
-  .hero-content {
-    padding-left: clamp(75px, 9vw, 150px);
-  }
-
-  .category-section,
-  .movie-section {
-    padding-left: clamp(50px, 6vw, 100px);
-    padding-right: clamp(50px, 6vw, 100px);
-  }
-
-  .movie-row:not(.continue-row):not(.trending-top-ten) {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    overflow: visible;
-    gap: 25px 20px;
-  }
-
-  .trending-top-ten {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 32px 27px;
-  }
-
-  .continue-row {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(250px, 320px);
-    overflow-x: auto;
-  }
-
-  .movie-card:hover {
-    z-index: 4;
-  }
-
-  .editorial-banner {
-    min-height: 340px;
-    margin-left: clamp(50px, 6vw, 100px);
-    margin-right: clamp(50px, 6vw, 100px);
-  }
-
-  .bottom-navigation {
-    position: relative;
-    inset: auto;
-    min-height: 58px;
-    border-top: 1px solid rgba(255,255,255,.055);
-    background: #080a12;
-    gap: 55px;
-  }
-
-  .nav-item {
-    min-height: 45px;
-    flex-direction: row;
-    gap: 9px;
-  }
-
-  .nav-item svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  .nav-item span {
+    min-width: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: #8e96a6;
     font-size: 10px;
-  }
-
-  .toast {
-    bottom: 25px;
-  }
+    font-weight: 600;
+    transition: var(--transition);
 }
 
-/* ============================================================
-   LARGE DESKTOP
-   ============================================================ */
+.nav-item.active,
+.nav-item:hover {
+    color: var(--gold);
+}
+
+.nav-item .nav-icon {
+    font-size: 19px;
+}
+
+
+/* =========================================================
+   16. TOAST
+========================================================= */
+
+#toast {
+    position: fixed;
+    left: 50%;
+    bottom: 90px;
+    z-index: 110000;
+    max-width: calc(100% - 35px);
+    padding: 12px 19px;
+    border: 1px solid rgba(214,173,88,.25);
+    border-radius: 9px;
+    background: #171d2a;
+    color: white;
+    font-size: 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 15px);
+    transition: var(--transition);
+}
+
+#toast.show,
+#toast.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+
+/* =========================================================
+   17. EMPTY STATES
+========================================================= */
+
+.empty-state {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 45px 20px;
+    border: 1px dashed rgba(255,255,255,.13);
+    border-radius: 12px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.empty-state h3 {
+    margin-bottom: 8px;
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+}
+
+.empty-state button {
+    margin-top: 15px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--gold);
+    color: #080a10;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   18. ANIMATIONS
+========================================================= */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================================
+   19. LARGE DESKTOP
+========================================================= */
 
 @media (min-width: 1500px) {
-  .app-content {
-    max-width: 1900px;
-  }
+    .app-main {
+        max-width: 1600px;
+    }
 
-  .movie-row:not(.continue-row):not(.trending-top-ten) {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
+    #trendingMovies,
+    #latestMovies {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
 
-  .trending-top-ten {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
+    #trendingMovies.trending-top-ten {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
 
-  .movie-info h3 {
-    font-size: 14px;
-  }
+    .cinema-hero {
+        min-height: 680px;
+    }
 }
 
-/* ============================================================
-   TABLET
-   ============================================================ */
 
-@media (min-width: 700px) and (max-width: 1099px) {
-  .cinema-hero {
-    min-height: 470px;
-    height: 58vw;
-  }
+/* =========================================================
+   20. TABLET
+========================================================= */
 
-  .hero-content {
-    width: 85%;
-  }
+@media (max-width: 1050px) {
+    #trendingMovies,
+    #latestMovies,
+    #searchResults {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 21px 14px;
+    }
 
-  .movie-row:not(.continue-row):not(.trending-top-ten) {
-    grid-auto-columns: 175px;
-  }
+    #trendingMovies.trending-top-ten {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 
-  .trending-top-ten {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px 20px;
-  }
+    .cinema-hero {
+        min-height: 510px;
+        height: 60vw;
+    }
 
-  .ranked-movie-card {
-    padding-left: 24px;
-  }
-
-  .trending-rank {
-    font-size: 85px;
-  }
-
-  .player-stage {
-    width: 96%;
-  }
+    .hero-content {
+        width: 70%;
+    }
 }
 
-/* ============================================================
-   MOBILE
-   ============================================================ */
-
-@media (max-width: 699px) {
-  :root {
-    --header-height: 64px;
-    --nav-height: 68px;
-    --page-padding: 18px;
-  }
-
-  body {
-    font-size: 13px;
-  }
-
-  .app-header {
-    padding: 0 16px;
-  }
-
-  .brand {
-    gap: 8px;
-  }
-
-  .brand-logo {
-    width: 35px;
-    height: 35px;
-  }
-
-  .brand-name {
-    font-size: 15px;
-  }
-
-  .header-actions {
-    gap: 8px;
-  }
-
-  .icon-btn {
-    width: 36px;
-    height: 36px;
-  }
-
-  .icon-btn svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .profile-avatar {
-    width: 36px;
-    height: 36px;
-  }
-
-  .cinema-hero {
-    min-height: 495px;
-    height: 72vh;
-    max-height: 650px;
-    align-items: flex-end;
-  }
-
-  .hero-background {
-    background:
-      linear-gradient(0deg,
-        #080a12 0%,
-        rgba(8,10,18,.88) 35%,
-        rgba(8,10,18,.25) 100%),
-      linear-gradient(90deg, rgba(8,10,18,.5), transparent);
-    background-position: center;
-    background-size: cover;
-  }
-
-  .hero-content {
-    width: 100%;
-    padding: 35px 21px 40px;
-  }
-
-  .hero-eyebrow {
-    margin-bottom: 19px;
-    font-size: 8px;
-    letter-spacing: 1.6px;
-  }
-
-  .hero-brand-label {
-    font-size: 9px;
-    letter-spacing: 1.8px;
-  }
-
-  .hero-content h1 {
-    max-width: 420px;
-    font-size: clamp(41px, 11vw, 59px);
-    letter-spacing: -2px;
-    line-height: 1.02;
-  }
-
-  .hero-description {
-    max-width: 350px;
-    margin-top: 15px;
-    font-size: 12px;
-    line-height: 1.75;
-  }
-
-  .hero-actions {
-    gap: 9px;
-    margin-top: 22px;
-  }
-
-  .btn-primary,
-  .btn-secondary {
-    min-height: 43px;
-    padding: 0 16px;
-    font-size: 11px;
-  }
-
-  .hero-bottom-label {
-    margin-top: 30px;
-    font-size: 7px;
-    gap: 7px;
-  }
-
-  .hero-bottom-line {
-    width: 16px;
-  }
-
-  .hero-side-text {
-    display: none;
-  }
-
-  .category-section,
-  .movie-section {
-    padding: 27px 17px 5px;
-  }
-
-  .section-heading {
-    margin-bottom: 15px;
-  }
-
-  .section-heading h2 {
-    font-size: 21px;
-  }
-
-  .section-kicker {
-    font-size: 8px;
-    letter-spacing: 1.6px;
-  }
-
-  .category-list {
-    gap: 8px;
-  }
-
-  .category-pill {
-    min-height: 35px;
-    padding: 0 15px;
-    font-size: 10px;
-  }
-
-  .movie-row {
-    grid-auto-columns: 137px;
-    gap: 12px;
-    padding-bottom: 17px;
-  }
-
-  .movie-poster {
-    border-radius: 8px;
-  }
-
-  .movie-info {
-    padding-top: 8px;
-  }
-
-  .movie-info h3 {
-    font-size: 11px;
-  }
-
-  .movie-info p {
-    font-size: 9px;
-  }
-
-  .movie-save-btn {
-    width: 28px;
-    height: 28px;
-    right: 6px;
-    bottom: 6px;
-    font-size: 14px;
-  }
-
-  .movie-play-overlay {
-    display: none;
-  }
-
-  /* Top 10 mobile layout */
-  .trending-top-ten {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: row;
-    gap: 22px 15px;
-    overflow: visible;
-    padding: 6px 3px 22px;
-  }
-
-  .ranked-movie-card {
-    padding-left: 23px;
-  }
-
-  .ranked-movie-card .movie-poster {
-    border-radius: 7px;
-  }
-
-  .ranked-movie-card .movie-poster img {
-    width: calc(100% - 18px);
-    border-radius: 7px;
-  }
-
-  .trending-rank {
-    left: -23px;
-    bottom: -7px;
-    font-size: clamp(65px, 17vw, 90px);
-    letter-spacing: -5px;
-    -webkit-text-stroke-width: 1.5px;
-  }
-
-  .ranked-movie-card .movie-info h3 {
-    font-size: 11px;
-  }
-
-  .continue-row {
-    grid-auto-columns: 245px;
-  }
-
-  .continue-card img {
-    height: 112px;
-  }
-
-  .editorial-banner {
-    min-height: 255px;
-    margin: 31px 17px 10px;
-    padding: 27px 23px;
-    border-radius: 10px;
-  }
-
-  .editorial-content h2 {
-    font-size: 30px;
-  }
-
-  .editorial-content p {
-    font-size: 11px;
-  }
-
-  .editorial-banner::after {
-    right: -6%;
-    font-size: 150px;
-  }
-
-  .app-footer {
-    margin-top: 35px;
-    padding: 27px 18px 22px;
-  }
-
-  .app-footer img {
-    width: 54px;
-    height: 54px;
-  }
-
-  /* Search mobile */
-  .search-panel {
-    padding: 25px 18px;
-  }
-
-  .search-header {
-    margin-top: 45px;
-  }
-
-  .search-header h2 {
-    font-size: 31px;
-    padding-right: 30px;
-  }
-
-  .search-input-wrap {
-    height: 51px;
-  }
-
-  .search-results {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 17px 12px;
-  }
-
-  /* Details mobile */
-  .detail-backdrop-wrap {
-    height: 55vh;
-    min-height: 310px;
-  }
-
-  .detail-topbar {
-    height: 64px;
-  }
-
-  .detail-content {
-    padding: 110px 20px 55px;
-  }
-
-  .detail-content h2 {
-    font-size: 39px;
-    letter-spacing: -1.4px;
-  }
-
-  .detail-description {
-    font-size: 12px;
-  }
-
-  .detail-actions {
-    gap: 8px;
-  }
-
-  .detail-actions .btn-primary,
-  .detail-actions .btn-secondary {
-    min-height: 42px;
-    padding: 0 13px;
-    font-size: 10px;
-  }
-
-  /* Player mobile */
-  .player-header {
-    min-height: 61px;
-    padding: 8px 13px;
-    gap: 11px;
-  }
-
-  .player-close {
-    width: 35px;
-    height: 35px;
-  }
-
-  .player-brand {
-    font-size: 12px;
-  }
-
-  .player-title {
-    max-width: 65vw;
-    font-size: 10px;
-  }
-
-  .player-header-mark {
-    font-size: 8px;
-    letter-spacing: 1px;
-  }
-
-  .player-stage {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    min-height: 210px;
-    max-height: 65vh;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .player-footer {
-    width: 100%;
-    padding: 15px 17px;
-    margin: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .player-footer p {
-    font-size: 10px;
-  }
-
-  .thaj-player-promotion {
-    width: calc(100% - 30px);
-    margin: 7px auto 15px;
-    padding: 13px;
-    gap: 9px;
-  }
-
-  .thaj-player-promotion span {
-    width: 100%;
-    font-size: 10px;
-  }
-
-  .thaj-player-promotion strong {
-    font-size: 11px;
-  }
-
-  .thaj-player-promotion a {
-    font-size: 8px;
-    padding: 8px 10px;
-  }
-
-  .thaj-player-message h3 {
-    font-size: 18px;
-  }
-
-  .thaj-player-message p {
-    font-size: 11px;
-  }
-
-  /* Bottom navigation */
-  .bottom-navigation {
-    justify-content: space-around;
-    gap: 0;
-    padding-left: 7px;
-    padding-right: 7px;
-  }
-
-  .nav-item {
-    min-width: 57px;
-  }
-
-  .nav-item svg {
-    width: 19px;
-    height: 19px;
-  }
-
-  .nav-item span {
-    font-size: 9px;
-  }
-
-  .toast {
-    bottom: calc(var(--nav-height) + 17px);
-    font-size: 11px;
-  }
+
+/* =========================================================
+   21. MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+    :root {
+        --header-height: 62px;
+    }
+
+    .app-header {
+        height: var(--header-height);
+        padding: 0 16px;
+        gap: 10px;
+    }
+
+    .brand {
+        gap: 8px;
+    }
+
+    .brand img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand-name {
+        font-size: 16px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    #searchOpen,
+    #notificationBtn,
+    #profileBtn {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+
+    .cinema-hero {
+        min-height: 520px;
+        height: 76vh;
+        height: 76svh;
+        max-height: 690px;
+        align-items: flex-end;
+    }
+
+    .hero-background {
+        background-position: center top;
+    }
+
+    .cinema-hero::before {
+        background:
+            linear-gradient(0deg,
+                rgba(5,7,13,1) 0%,
+                rgba(5,7,13,.94) 23%,
+                rgba(5,7,13,.35) 65%,
+                rgba(5,7,13,.12) 100%);
+    }
+
+    .hero-content {
+        width: 100%;
+        padding: 30px 22px 72px;
+    }
+
+    .hero-content h1,
+    #heroTitle {
+        max-width: 100%;
+        font-size: clamp(34px, 9vw, 48px);
+        letter-spacing: -1.2px;
+    }
+
+    .hero-content p,
+    #heroDescription {
+        max-width: 95%;
+        font-size: 13px;
+        line-height: 1.7;
+        -webkit-line-clamp: 3;
+    }
+
+    .hero-slider-controls {
+        right: 22px;
+        bottom: 27px;
+    }
+
+    .content-section {
+        padding: 25px 17px;
+    }
+
+    .section-heading {
+        margin-bottom: 17px;
+    }
+
+    .section-heading h2,
+    .content-section h2 {
+        font-size: 21px;
+    }
+
+    #categoryList {
+        gap: 8px;
+    }
+
+    #categoryList button {
+        padding: 9px 15px;
+        font-size: 11px;
+    }
+
+    #trendingMovies,
+    #latestMovies,
+    #searchResults {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px 11px;
+    }
+
+    #trendingMovies.trending-top-ten {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 21px 10px;
+    }
+
+    .ranked-movie-card {
+        padding-left: 10px;
+    }
+
+    .trending-rank {
+        bottom: 24px;
+        left: -4px;
+        font-size: clamp(55px, 15vw, 78px);
+        -webkit-text-stroke-width: 1.5px;
+    }
+
+    .movie-poster {
+        border-radius: 8px;
+    }
+
+    .movie-card-info {
+        padding-top: 8px;
+    }
+
+    .movie-card-info h3 {
+        font-size: 11px;
+    }
+
+    .movie-card-info p {
+        font-size: 10px;
+    }
+
+    .movie-save-button {
+        top: 6px;
+        right: 6px;
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+    }
+
+    .movie-play-button {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+    }
+
+    #continueWatchingMovies .movie-card,
+    #recentlyWatchedMovies .movie-card {
+        flex-basis: 145px;
+        width: 145px;
+    }
+
+    #editorialBanner,
+    .editorial-banner {
+        margin: 18px 17px;
+        padding: 27px 22px;
+        border-radius: 15px;
+    }
+
+    #editorialBanner h2,
+    .editorial-banner h2 {
+        font-size: 24px;
+    }
+
+    .app-footer {
+        padding-bottom: 100px;
+    }
+
+    .bottom-nav {
+        min-height: 65px;
+    }
+
+    #movieSearch {
+        width: 100%;
+        margin-top: 75px;
+        font-size: 15px;
+    }
+
+    #searchPanel {
+        padding: 25px 17px;
+    }
+
+    .detail-info {
+        padding: 175px 23px 27px;
+    }
+
+    #detailDescription {
+        font-size: 13px;
+    }
+
+    /* FULLSCREEN PHONE PLAYER */
+
+    #videoPlayer {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    #playerStage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        aspect-ratio: auto;
+    }
+
+    #videoFrame,
+    #playerStage video,
+    #playerStage .thaj-direct-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        object-fit: contain;
+    }
+
+    #playerTitle {
+        top: max(13px, env(safe-area-inset-top));
+        left: 15px;
+        max-width: calc(100% - 90px);
+        font-size: 13px;
+    }
+
+    #playerClose {
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        width: 39px;
+        height: 39px;
+    }
+
+    .thaj-player-promotion,
+    .thaj-player-footer {
+        display: none !important;
+    }
+
+    .thaj-player-message {
+        padding: 22px;
+    }
+
+    .thaj-player-message h3 {
+        font-size: 22px;
+    }
 }
 
-/* ============================================================
-   SMALL PHONES
-   ============================================================ */
 
-@media (max-width: 370px) {
-  .brand-name {
-    font-size: 13px;
-  }
+/* =========================================================
+   22. SMALL PHONES
+========================================================= */
 
-  .header-actions {
-    gap: 5px;
-  }
+@media (max-width: 390px) {
+    .brand-name {
+        font-size: 14px;
+    }
 
-  .icon-btn {
-    width: 33px;
-    height: 33px;
-  }
+    .header-actions {
+        gap: 5px;
+    }
 
-  .profile-avatar {
-    width: 33px;
-    height: 33px;
-  }
+    #searchOpen,
+    #notificationBtn,
+    #profileBtn {
+        width: 33px;
+        height: 33px;
+    }
 
-  .movie-row {
-    grid-auto-columns: 125px;
-  }
+    .cinema-hero {
+        min-height: 485px;
+    }
 
-  .trending-top-ten {
-    gap: 18px 11px;
-  }
+    .hero-content {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
 
-  .ranked-movie-card {
-    padding-left: 19px;
-  }
+    .hero-content h1,
+    #heroTitle {
+        font-size: 33px;
+    }
 
-  .trending-rank {
-    left: -19px;
-    font-size: 62px;
-  }
+    #trendingMovies,
+    #latestMovies,
+    #searchResults {
+        gap: 18px 9px;
+    }
 
-  .hero-content h1 {
-    font-size: 39px;
-  }
+    #trendingMovies.trending-top-ten {
+        gap: 19px 8px;
+    }
+
+    .ranked-movie-card {
+        padding-left: 8px;
+    }
+
+    .trending-rank {
+        font-size: 53px;
+    }
+
+    #exploreBtn,
+    #heroWatchlistBtn {
+        min-height: 43px;
+        padding: 0 15px;
+        font-size: 11px;
+    }
 }
 
-/* ============================================================
-   ACCESSIBILITY AND PERFORMANCE
-   ============================================================ */
+
+/* =========================================================
+   23. LANDSCAPE MOBILE PLAYER
+========================================================= */
+
+@media (max-width: 900px) and (orientation: landscape) {
+    #videoPlayer,
+    #playerStage {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    #playerTitle {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    #playerClose {
+        top: 8px;
+        right: 10px;
+    }
+}
+
+
+/* =========================================================
+   24. REDUCED MOTION
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
-
-@media (hover: none) {
-  .movie-play-overlay {
-    display: none;
-  }
-
-  .movie-card:hover {
-    transform: none;
-  }
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 }
