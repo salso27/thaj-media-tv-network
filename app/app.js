@@ -10,7 +10,7 @@
 "use strict";
 
 /* =========================================================
-   01. CONFIGURATION
+   01. CONFIGURATION 
 ========================================================= */
 
 const SUPABASE_URL = "https://oebqdjbmemppmurcyufr.supabase.co";
