@@ -1,7 +1,8 @@
+
 /* =========================================================
    THAJ_MEDIA TV APP
    PREMIUM CINEMATIC DESIGN SYSTEM
-   VERSION 9.0
+   VERSION 10.0
 ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
@@ -82,8 +83,9 @@ img {
 }
 
 .loader-logo {
-    width: 100px;
-    height: 100px;
+    width: 100px !important;
+    height: 100px !important;
+    max-width: 100px !important;
     object-fit: contain;
 }
 
@@ -149,9 +151,12 @@ header {
 }
 
 .app-brand img {
-    width: 43px;
-    height: 43px;
+    width: 43px !important;
+    height: 43px !important;
+    max-width: 43px !important;
+    min-width: 43px;
     object-fit: contain;
+    flex: 0 0 43px;
 }
 
 .brand-text {
@@ -565,8 +570,8 @@ main {
 }
 
 /* =========================================================
-   TRENDING TOP 5
-   LARGE OUTLINED RANK LEFT OF POSTER
+   TRENDING TOP 5 - PREMIUM METALLIC RANKING
+   Scoped only to #trendingMovies
 ========================================================= */
 
 #trendingMovies.trending-top-ten {
@@ -608,29 +613,51 @@ main {
 #trendingMovies .trending-poster-wrap {
     width: 100%;
     display: grid;
-    grid-template-columns: 62px minmax(0,1fr);
+    grid-template-columns: 68px minmax(0,1fr);
     align-items: end;
     gap: 4px;
     overflow: visible;
+    position: relative;
 }
 
 #trendingMovies .trending-rank {
-    position: static;
+    position: relative;
     grid-column: 1;
     grid-row: 1;
     z-index: 2;
-    display: block;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
     align-self: end;
-    color: #090b12;
+    width: 68px;
+    min-width: 68px;
+    color: transparent;
     font-family: 'Outfit', sans-serif;
     font-size: clamp(90px,9vw,126px);
     font-weight: 900;
     font-style: italic;
     line-height: .78;
     letter-spacing: -9px;
-    -webkit-text-stroke: 2px #b9bdc8;
-    text-shadow: 0 5px 12px rgba(0,0,0,.9);
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 2px #c4c9d1;
+    text-shadow:
+        2px 3px 0 rgba(255,255,255,.12),
+        5px 7px 12px rgba(0,0,0,.85);
     pointer-events: none;
+}
+
+/* Gold metallic number for first position */
+#trendingMovies .ranked-movie-card:first-child .trending-rank {
+    -webkit-text-stroke: 2.5px #e9bd62;
+    text-shadow:
+        0 0 8px rgba(232,185,85,.35),
+        3px 5px 0 rgba(120,78,18,.4),
+        6px 9px 16px rgba(0,0,0,.9);
+}
+
+/* Silver metallic numbers for positions 2-5 */
+#trendingMovies .ranked-movie-card:not(:first-child) .trending-rank {
+    -webkit-text-stroke: 2px #c4c9d1;
 }
 
 #trendingMovies .trending-poster {
@@ -642,7 +669,10 @@ main {
     overflow: hidden;
     border-radius: 10px;
     background: #151c2b;
-    box-shadow: 0 12px 28px rgba(0,0,0,.38);
+    box-shadow:
+        0 12px 28px rgba(0,0,0,.38),
+        0 0 0 1px rgba(255,255,255,.07);
+    transition: transform .35s ease, box-shadow .35s ease;
 }
 
 #trendingMovies .trending-poster img {
@@ -657,14 +687,20 @@ main {
     transition: transform .4s ease;
 }
 
+#trendingMovies .ranked-movie-card:hover .trending-poster {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(0,0,0,.6);
+}
+
 #trendingMovies .ranked-movie-card:hover .trending-poster img {
     transform: scale(1.045);
 }
 
 #trendingMovies .trending-card-info {
-    width: calc(100% - 66px);
-    margin-left: 66px;
+    width: calc(100% - 72px);
+    margin-left: 72px;
     padding: 10px 0 0;
+    text-align: left;
 }
 
 #trendingMovies .trending-card-info h3 {
@@ -882,9 +918,12 @@ footer {
 }
 
 .footer-brand img {
-    width: 30px;
-    height: 30px;
+    width: 30px !important;
+    height: 30px !important;
+    max-width: 30px !important;
+    min-width: 30px;
     object-fit: contain;
+    flex: 0 0 30px;
 }
 
 .footer-brand strong {
@@ -985,16 +1024,18 @@ footer {
     }
 
     #trendingMovies .trending-poster-wrap {
-        grid-template-columns: 56px minmax(0,1fr);
+        grid-template-columns: 62px minmax(0,1fr);
     }
 
     #trendingMovies .trending-rank {
+        width: 62px;
+        min-width: 62px;
         font-size: 105px;
     }
 
     #trendingMovies .trending-card-info {
-        width: calc(100% - 60px);
-        margin-left: 60px;
+        width: calc(100% - 66px);
+        margin-left: 66px;
     }
 
     .movie-card {
@@ -1021,8 +1062,11 @@ footer {
     }
 
     .app-brand img {
-        width: 36px;
-        height: 36px;
+        width: 36px !important;
+        height: 36px !important;
+        max-width: 36px !important;
+        min-width: 36px;
+        flex-basis: 36px;
     }
 
     .brand-text strong {
@@ -1140,19 +1184,25 @@ footer {
     }
 
     #trendingMovies .trending-poster-wrap {
-        grid-template-columns: 53px minmax(0,1fr);
+        grid-template-columns: 57px minmax(0,1fr);
         gap: 3px;
     }
 
     #trendingMovies .trending-rank {
+        width: 57px;
+        min-width: 57px;
         font-size: 94px;
         letter-spacing: -7px;
         -webkit-text-stroke-width: 1.7px;
     }
 
+    #trendingMovies .ranked-movie-card:first-child .trending-rank {
+        -webkit-text-stroke-width: 2px;
+    }
+
     #trendingMovies .trending-card-info {
-        width: calc(100% - 56px);
-        margin-left: 56px;
+        width: calc(100% - 60px);
+        margin-left: 60px;
         padding-top: 8px;
     }
 
@@ -1194,16 +1244,18 @@ footer {
     }
 
     #trendingMovies .trending-poster-wrap {
-        grid-template-columns: 49px minmax(0,1fr);
+        grid-template-columns: 53px minmax(0,1fr);
     }
 
     #trendingMovies .trending-rank {
+        width: 53px;
+        min-width: 53px;
         font-size: 86px;
     }
 
     #trendingMovies .trending-card-info {
-        width: calc(100% - 52px);
-        margin-left: 52px;
+        width: calc(100% - 56px);
+        margin-left: 56px;
     }
 
     .movie-card {
@@ -1247,132 +1299,5 @@ footer {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
-    }
-}
-
-/* =====================================================
-   THAJ_MEDIA — TRENDING TOP 5 PREMIUM RANKING
-   V10 | Metallic Outline Numbers
-===================================================== */
-
-.trending-poster-wrap {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    overflow: visible !important;
-    position: relative;
-}
-
-.trending-rank {
-    position: relative !important;
-    flex: 0 0 76px !important;
-    width: 76px !important;
-    min-width: 76px !important;
-    height: auto !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-
-    font-family: Impact, "Arial Black", sans-serif !important;
-    font-size: clamp(76px, 9vw, 116px) !important;
-    font-weight: 900 !important;
-    font-style: italic !important;
-    line-height: 0.9 !important;
-    letter-spacing: -7px !important;
-
-    color: transparent !important;
-    -webkit-text-fill-color: transparent !important;
-    -webkit-text-stroke: 2px #b8b8b8 !important;
-
-    text-shadow:
-        2px 3px 0 rgba(255,255,255,.12),
-        5px 7px 12px rgba(0,0,0,.85) !important;
-
-    z-index: 2 !important;
-    pointer-events: none !important;
-}
-
-/* Gold treatment for number one */
-.trending-card:nth-child(1) .trending-rank {
-    -webkit-text-stroke: 2.5px #e9bd62 !important;
-    text-shadow:
-        0 0 8px rgba(232,185,85,.35),
-        3px 5px 0 rgba(120,78,18,.4),
-        6px 9px 16px rgba(0,0,0,.9) !important;
-}
-
-/* Metallic silver for remaining ranks */
-.trending-card:nth-child(n+2) .trending-rank {
-    -webkit-text-stroke: 2px #c4c9d1 !important;
-}
-
-/* Poster */
-.trending-poster {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    width: 100% !important;
-    aspect-ratio: 2 / 3 !important;
-    object-fit: cover !important;
-    border-radius: 12px !important;
-    position: relative !important;
-    z-index: 1 !important;
-
-    box-shadow:
-        0 8px 22px rgba(0,0,0,.4),
-        0 0 0 1px rgba(255,255,255,.08) !important;
-
-    transition: transform .35s ease, box-shadow .35s ease !important;
-}
-
-.trending-card:hover .trending-poster {
-    transform: translateY(-5px) scale(1.025) !important;
-    box-shadow: 0 14px 30px rgba(0,0,0,.6) !important;
-}
-
-/* Movie information */
-.trending-card-info {
-    padding: 12px 4px 0 !important;
-    text-align: left !important;
-}
-
-.trending-card-info h3 {
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    line-height: 1.4 !important;
-    color: #f5f5f5 !important;
-}
-
-.trending-card-info p {
-    font-size: 11px !important;
-    color: #a6a6a6 !important;
-}
-
-/* Mobile adjustments */
-@media (max-width: 600px) {
-    .trending-poster-wrap {
-        gap: 3px !important;
-    }
-
-    .trending-rank {
-        flex-basis: 57px !important;
-        width: 57px !important;
-        min-width: 57px !important;
-        font-size: 76px !important;
-        letter-spacing: -5px !important;
-        -webkit-text-stroke-width: 1.7px !important;
-    }
-
-    .trending-card:nth-child(1) .trending-rank {
-        -webkit-text-stroke-width: 2px !important;
-    }
-
-    .trending-poster {
-        border-radius: 9px !important;
-    }
-
-    .trending-card-info h3 {
-        font-size: 12px !important;
     }
 }
