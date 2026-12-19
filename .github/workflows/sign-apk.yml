@@ -1,3 +1,4 @@
+
 name: Sign ThaJ_Media TV APK
 
 on:
@@ -5,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   sign:
@@ -20,41 +22,66 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install stable Android Build Tools
+      - name: Install Android Build Tools
         shell: bash
         run: |
           set -e
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          SDKMANAGER="$(find "$ANDROID_HOME" -name sdkmanager -type f | head -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --channel=0 "build-tools;35.0.0"
+          "$SDKMANAGER" "build-tools;35.0.0"
           echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
 
-      - name: Generate or restore signing key
+      - name: Restore previous signing key or generate one
         env:
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           set -e
+
           if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Missing signing passwords"
+            echo "Signing passwords are missing."
             exit 1
           fi
 
-          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
-            echo "A saved keystore must be restored using a protected secret."
-            exit 1
+          PREVIOUS_RUN="$(gh run list \
+            --workflow sign-apk.yml \
+            --branch main \
+            --status success \
+            --limit 10 \
+            --json databaseId \
+            --jq '.[0].databaseId // empty')"
+
+          RESTORED=false
+
+          if [ -n "$PREVIOUS_RUN" ]; then
+            mkdir -p previous-key
+            if gh run download "$PREVIOUS_RUN" \
+              --name ThaJ-Media-Signing-Key \
+              --dir previous-key; then
+
+              openssl enc -d -aes-256-cbc -pbkdf2 \
+                -in previous-key/thajmedia-keystore.enc \
+                -out thajmedia.jks \
+                -pass env:STORE_PASSWORD
+
+              RESTORED=true
+            fi
           fi
 
-          keytool -genkeypair -v \
-            -keystore thajmedia.jks \
-            -alias thajmedia \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass "$STORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            -dname "CN=ThaJ_Media TV, O=ThaJ_Media, C=TZ"
+          if [ "$RESTORED" = false ]; then
+            keytool -genkeypair -v \
+              -keystore thajmedia.jks \
+              -alias thajmedia \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$STORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -dname "CN=ThaJ_Media TV, O=ThaJ_Media, C=TZ"
+          fi
 
       - name: Sign APK
         env:
@@ -74,7 +101,7 @@ jobs:
 
           apksigner verify --verbose ThaJ_Media_signed.apk
 
-      - name: Encrypt signing key for backup
+      - name: Encrypt signing key backup
         env:
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
@@ -83,11 +110,16 @@ jobs:
             -out thajmedia-keystore.enc \
             -pass env:STORE_PASSWORD
 
-      - name: Upload APK and encrypted key backup
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: ThaJ-Media-Signed-Package
-          path: |
-            ThaJ_Media_signed.apk
-            thajmedia-keystore.enc
+          name: ThaJ-Media-Signed-APK
+          path: ThaJ_Media_signed.apk
           retention-days: 30
+
+      - name: Upload signing key backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThaJ-Media-Signing-Key
+          path: thajmedia-keystore.enc
+          retention-days: 90
