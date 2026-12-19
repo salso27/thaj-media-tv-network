@@ -1,15 +1,18 @@
 
-name: Sign ThaJ_Media APK
+name: Sign ThaJ_Media TV APK
 
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   sign:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download APK
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -18,11 +21,60 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Prepare APK
-        run: |
-          mkdir -p apk-output
-          echo "Upload your unsigned APK as thajmedia-unsigned.apk in the repository root."
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Check APK
+      - name: Install Android Build Tools
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Prepare signing key
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$STORE_PASSWORD" ] || [ -z "$PRIVATE_KEY_PASSWORD" ]; then
+            echo "Signing passwords are missing"
+            exit 1
+          fi
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > thajmedia.jks
+          else
+            keytool -genkeypair -v \
+              -keystore thajmedia.jks \
+              -alias thajmedia \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$STORE_PASSWORD" \
+              -keypass "$PRIVATE_KEY_PASSWORD" \
+              -dname "CN=ThaJ_Media TV, OU=Media, O=ThaJ_Media, L=Arusha, ST=Arusha, C=TZ"
+          fi
+
+      - name: Sign APK
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           test -f thajmedia-unsigned.apk
+
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks thajmedia.jks \
+            --ks-key-alias thajmedia \
+            --ks-pass env:STORE_PASSWORD \
+            --key-pass env:PRIVATE_KEY_PASSWORD \
+            --out thajmedia-signed.apk \
+            thajmedia-unsigned.apk
+
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify \
+            --verbose thajmedia-signed.apk
+
+      - name: Upload signed APK and signing key
+        uses: actions/upload-artifact@v4
+        with:
+          name: thajmedia-signing-package
+          path: |
+            thajmedia-signed.apk
+            thajmedia.jks
+          retention-days: 30
