@@ -1,116 +1,279 @@
 
-/* ThaJ_Media TV - Christmas 2026
-   Temporary Christmas experience
-*/
+/* =========================================================
+   ThaJ_Media TV - CHRISTMAS 2026
+   Premium Dark + Gold Christmas Experience
+   No Snowfall | Admin Featured Movies Integration
+   Temporary Theme: Ends 28 December 2026
+   ========================================================= */
 
 (() => {
-  // Christmas theme ends on 28 December 2026,
-  // Tanzania time (UTC+3).
-  const expiryDate = new Date("2026-12-28T00:00:00+03:00");
+  "use strict";
 
-  if (new Date() >= expiryDate) return;
+  const EXPIRY_DATE = new Date("2026-12-28T00:00:00+03:00");
 
-  function startChristmas() {
-    if (document.getElementById("thaj-christmas")) return;
+  if (new Date() >= EXPIRY_DATE) return;
 
-    // Main Christmas layer
-    const layer = document.createElement("div");
-    layer.id = "thaj-christmas";
-    layer.setAttribute("aria-hidden", "true");
-    document.body.appendChild(layer);
+  const COLLECTION_ID = "thaj-christmas-collection";
 
-    // Christmas banner
+  function createBanner() {
+    if (document.querySelector(".thaj-christmas-banner")) return;
+
     const banner = document.createElement("div");
     banner.className = "thaj-christmas-banner";
-    banner.innerHTML =
-      ' <span>✦ MERRY CHRISTMAS 2026 ✦</span> ' +
-      ' — Entertainment Without Borders ';
+
+    banner.innerHTML = `
+      <span class="thaj-banner-star">✦</span>
+      <span>MERRY CHRISTMAS 2026</span>
+      <span class="thaj-banner-divider">|</span>
+      <span>Entertainment Without Borders</span>
+      <span class="thaj-banner-star">✦</span>
+    `;
+
     document.body.prepend(banner);
+  }
 
-    // Snowfall
-    for (let i = 0; i < 24; i++) {
-      const snow = document.createElement("span");
-      snow.className = "thaj-snow";
-      snow.textContent = "❄";
+  function createDecorations() {
+    document.body.classList.add("thaj-christmas-active");
 
-      snow.style.left = Math.random() * 100 + "%";
-      snow.style.animationDuration = (7 + Math.random() * 10) + "s";
-      snow.style.animationDelay = (-Math.random() * 15) + "s";
-      snow.style.fontSize = (10 + Math.random() * 14) + "px";
+    if (document.getElementById("thaj-christmas")) return;
 
-      layer.appendChild(snow);
+    const decoration = document.createElement("div");
+    decoration.id = "thaj-christmas";
+    decoration.setAttribute("aria-hidden", "true");
+
+    decoration.innerHTML = `
+      <div class="thaj-festive-corner thaj-corner-left">
+        <span>✦</span>
+      </div>
+      <div class="thaj-festive-corner thaj-corner-right">
+        <span>✦</span>
+      </div>
+    `;
+
+    document.body.appendChild(decoration);
+  }
+
+  function findFeaturedSection() {
+    const headings = document.querySelectorAll("h1, h2, h3, h4");
+
+    for (const heading of headings) {
+      const text = heading.textContent.trim().toLowerCase();
+
+      if (text.includes("featured movie")) {
+        return heading.closest("section") ||
+               heading.parentElement?.parentElement;
+      }
     }
 
-    // Christmas gift button
+    return null;
+  }
+
+  function createCollection() {
+    if (document.getElementById(COLLECTION_ID)) return;
+
+    const featuredSection = findFeaturedSection();
+    if (!featuredSection) return;
+
+    const section = document.createElement("section");
+    section.id = COLLECTION_ID;
+    section.className = "thaj-christmas-collection";
+
+    section.innerHTML = `
+      <div class="thaj-christmas-heading">
+        <div class="thaj-christmas-eyebrow">
+          <span>✦</span> SEASONAL SPECIAL <span>✦</span>
+        </div>
+
+        <h2>CHRISTMAS COLLECTION</h2>
+
+        <p>
+          Celebrate the season with our handpicked
+          entertainment selection.
+        </p>
+      </div>
+
+      <div class="thaj-christmas-grid" id="thaj-christmas-grid">
+        <div class="thaj-christmas-loading">
+          Preparing your Christmas collection...
+        </div>
+      </div>
+    `;
+
+    featuredSection.insertAdjacentElement("afterend", section);
+  }
+
+  function getFeaturedMovies() {
+    const movies = Array.isArray(window.allMovies)
+      ? window.allMovies
+      : [];
+
+    return movies.filter(movie =>
+      movie &&
+      (movie.featured === true ||
+       movie.featured === "true" ||
+       movie.featured === 1)
+    );
+  }
+
+  function renderCollection() {
+    const grid = document.getElementById("thaj-christmas-grid");
+    if (!grid) return;
+
+    const movies = getFeaturedMovies();
+
+    if (!movies.length) {
+      grid.innerHTML = `
+        <div class="thaj-christmas-empty">
+          <span>🎄</span>
+          <p>Our Christmas collection is being prepared.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const signature = movies.map(movie => movie.id).join("|");
+
+    if (grid.dataset.signature === signature) return;
+
+    grid.dataset.signature = signature;
+
+    grid.innerHTML = movies.map(movie => {
+      const id = String(movie.id ?? "");
+      const title = escapeHTML(movie.title || "Untitled Movie");
+      const category = escapeHTML(movie.category || "Entertainment");
+      const poster = safePoster(movie.poster_url);
+
+      return `
+        <article
+          class="movie-card thaj-christmas-card"
+          data-movie-id="${escapeHTML(id)}"
+          tabindex="0"
+          role="button"
+          aria-label="Watch ${title}"
+        >
+          <div class="movie-card-poster">
+            <img
+              src="${escapeHTML(poster)}"
+              alt="${title}"
+              loading="lazy"
+            >
+            <div class="thaj-christmas-card-overlay">
+              <span>✦ CHRISTMAS PICK ✦</span>
+            </div>
+          </div>
+
+          <div class="movie-card-info">
+            <h3>${title}</h3>
+            <p>${category}</p>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function safePoster(url) {
+    if (!url) return "assets/logo.webp";
+
+    try {
+      const parsed = new URL(url, window.location.origin);
+
+      if (["http:", "https:"].includes(parsed.protocol)) {
+        return parsed.href;
+      }
+    } catch (_) {}
+
+    return "assets/logo.webp";
+  }
+
+  function createGiftButton() {
+    if (document.querySelector(".thaj-gift")) return;
+
     const gift = document.createElement("button");
     gift.className = "thaj-gift";
     gift.type = "button";
     gift.textContent = "🎁";
     gift.setAttribute("aria-label", "Christmas greeting");
+
     document.body.appendChild(gift);
 
-    // Greeting popup
-    gift.addEventListener("click", () => {
-      if (document.getElementById("thaj-christmas-popup")) return;
+    gift.addEventListener("click", showGreeting);
+  }
 
-      const popup = document.createElement("div");
-      popup.id = "thaj-christmas-popup";
+  function showGreeting() {
+    if (document.getElementById("thaj-christmas-popup")) return;
 
-      popup.style.cssText = `
-        position: fixed;
-        inset: 0;
-        z-index: 10000;
-        display: grid;
-        place-items: center;
-        padding: 20px;
-        background: rgba(0,0,0,.78);
-        backdrop-filter: blur(8px);
-      `;
+    const popup = document.createElement("div");
+    popup.id = "thaj-christmas-popup";
+    popup.className = "thaj-christmas-popup";
 
-      popup.innerHTML = `
-        <div style="
-          width: min(420px, 100%);
-          padding: 32px 24px;
-          text-align: center;
-          color: #f8e9c5;
-          background: linear-gradient(145deg,#101827,#292014);
-          border: 1px solid #d8b66c;
-          border-radius: 18px;
-          box-shadow: 0 15px 60px rgba(0,0,0,.5);
-        ">
-          <div style="font-size:42px">🎄</div>
-          <h2 style="color:#e7c477;margin:14px 0">
-            Merry Christmas!
-          </h2>
-          <p style="line-height:1.7">
-            ThaJ_Media TV wishes you joy, peace
-            and unforgettable entertainment this Christmas.
-          </p>
-          <p style="color:#e7c477;font-weight:bold">
-            Entertainment Without Borders
-          </p>
-          <button id="thaj-close-popup" style="
-            margin-top:12px;
-            padding:11px 26px;
-            border:1px solid #d8b66c;
-            border-radius:30px;
-            background:#d8b66c;
-            color:#101827;
-            font-weight:bold;
-            cursor:pointer;
-          ">Continue Watching</button>
+    popup.innerHTML = `
+      <div class="thaj-christmas-message">
+        <div class="thaj-popup-decoration">🎄</div>
+
+        <div class="thaj-popup-label">
+          THAJ_MEDIA TV NETWORK
         </div>
-      `;
 
-      document.body.appendChild(popup);
+        <h2>Merry Christmas!</h2>
 
-      document.getElementById("thaj-close-popup")
-        .addEventListener("click", () => popup.remove());
+        <p>
+          Wishing you joy, peace and unforgettable
+          entertainment this Christmas season.
+        </p>
 
-      popup.addEventListener("click", (event) => {
-        if (event.target === popup) popup.remove();
-      });
+        <div class="thaj-popup-tagline">
+          Entertainment Without Borders
+        </div>
+
+        <button type="button" id="thaj-close-popup">
+          Continue Watching
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(popup);
+
+    popup.querySelector("#thaj-close-popup")
+      .addEventListener("click", () => popup.remove());
+
+    popup.addEventListener("click", event => {
+      if (event.target === popup) popup.remove();
     });
+  }
+
+  function startChristmas() {
+    createBanner();
+    createDecorations();
+    createCollection();
+    createGiftButton();
+
+    // Wait for Supabase movies to load.
+    renderCollection();
+
+    // Also refresh when Featured movies change.
+    window.setInterval(() => {
+      if (new Date() >= EXPIRY_DATE) {
+        document.body.classList.remove("thaj-christmas-active");
+        document.querySelector(".thaj-christmas-banner")?.remove();
+        document.getElementById("thaj-christmas")?.remove();
+        document.getElementById(COLLECTION_ID)?.remove();
+        document.querySelector(".thaj-gift")?.remove();
+        return;
+      }
+
+      createCollection();
+      renderCollection();
+    }, 1500);
   }
 
   if (document.readyState === "loading") {
