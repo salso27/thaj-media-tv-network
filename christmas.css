@@ -1,0 +1,82 @@
+
+/* ThaJ_Media TV - Christmas 2026 */
+/* Temporary premium dark + gold theme */
+
+#thaj-christmas {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.thaj-snow {
+  position: absolute;
+  top: -15px;
+  color: #f8e9c5;
+  opacity: 0.8;
+  animation: thajSnowfall linear infinite;
+  text-shadow: 0 0 8px #d8b66c;
+}
+
+@keyframes thajSnowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(35px, 110vh, 0) rotate(360deg);
+  }
+}
+
+.thaj-christmas-banner {
+  position: relative;
+  z-index: 10;
+  padding: 13px 16px;
+  text-align: center;
+  color: #f8e9c5;
+  background: linear-gradient(
+    110deg,
+    #101827,
+    #302311,
+    #101827
+  );
+  border-bottom: 1px solid rgba(218, 180, 100, .55);
+  font-size: 13px;
+  letter-spacing: 1.2px;
+}
+
+.thaj-christmas-banner span {
+  color: #e7c477;
+  font-weight: 700;
+}
+
+.thaj-gift {
+  position: fixed;
+  z-index: 9999;
+  bottom: 22px;
+  right: 20px;
+  pointer-events: auto;
+  border: 1px solid #d8b66c;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  background: #171b22;
+  color: #e8c879;
+  font-size: 25px;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(216,182,108,.25);
+  animation: thajGiftGlow 2s infinite alternate;
+}
+
+@keyframes thajGiftGlow {
+  from { box-shadow: 0 0 8px rgba(216,182,108,.2); }
+  to { box-shadow: 0 0 25px rgba(216,182,108,.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thaj-snow,
+  .thaj-gift {
+    animation: none !important;
+  }
+}
