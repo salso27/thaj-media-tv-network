@@ -1,82 +1,428 @@
 
-/* ThaJ_Media TV - Christmas 2026 */
-/* Temporary premium dark + gold theme */
+/* =========================================================
+   THAJ_MEDIA TV - CHRISTMAS 2026
+   Premium Dark + Gold Christmas Design
+   No Snowfall
+   ========================================================= */
+
+:root {
+  --xmas-gold: #d8b66c;
+  --xmas-gold-light: #f5dfa4;
+  --xmas-green: #173b2b;
+  --xmas-red: #7d252c;
+  --xmas-dark: #090d12;
+  --xmas-cream: #f8ecd0;
+}
+
+/* Main Christmas theme */
+
+body.thaj-christmas-active {
+  --christmas-accent: var(--xmas-gold);
+}
+
+body.thaj-christmas-active::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  opacity: .08;
+  background:
+    radial-gradient(ellipse at 0 0, #b28b45 0, transparent 35%),
+    radial-gradient(ellipse at 100% 100%, #174b32 0, transparent 35%);
+}
+
+/* Christmas banner */
+
+.thaj-christmas-banner {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background:
+    linear-gradient(105deg,
+      #10251c,
+      #171b1a 35%,
+      #302411 70%,
+      #10251c);
+  color: var(--xmas-cream);
+  border-bottom: 1px solid rgba(216,182,108,.55);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-align: center;
+}
+
+.thaj-christmas-banner span:nth-child(2) {
+  color: var(--xmas-gold-light);
+  font-weight: 800;
+}
+
+.thaj-banner-star {
+  color: var(--xmas-gold);
+  animation: xmasStarGlow 2.5s ease-in-out infinite alternate;
+}
+
+.thaj-banner-divider {
+  opacity: .45;
+}
+
+/* Festive decorative layer */
 
 #thaj-christmas {
   position: fixed;
   inset: 0;
-  z-index: 9998;
-  pointer-events: none;
+  z-index: 9991;
   overflow: hidden;
-  font-family: inherit;
+  pointer-events: none;
 }
 
-.thaj-snow {
+.thaj-festive-corner {
   position: absolute;
-  top: -15px;
-  color: #f8e9c5;
-  opacity: 0.8;
-  animation: thajSnowfall linear infinite;
-  text-shadow: 0 0 8px #d8b66c;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  opacity: .65;
 }
 
-@keyframes thajSnowfall {
-  0% {
-    transform: translate3d(0, -10vh, 0) rotate(0deg);
-  }
-  100% {
-    transform: translate3d(35px, 110vh, 0) rotate(360deg);
-  }
+.thaj-corner-left {
+  left: 0;
+  background:
+    radial-gradient(ellipse at top left,
+      rgba(29,83,52,.55),
+      transparent 70%);
+  border-top: 2px solid rgba(216,182,108,.3);
 }
 
-.thaj-christmas-banner {
+.thaj-corner-right {
+  right: 0;
+  background:
+    radial-gradient(ellipse at top right,
+      rgba(125,37,44,.35),
+      transparent 70%);
+  border-top: 2px solid rgba(216,182,108,.3);
+}
+
+.thaj-festive-corner span {
+  position: absolute;
+  top: 18px;
+  color: var(--xmas-gold);
+  font-size: 28px;
+  text-shadow: 0 0 15px rgba(216,182,108,.6);
+}
+
+.thaj-corner-left span {
+  left: 20px;
+}
+
+.thaj-corner-right span {
+  right: 20px;
+}
+
+/* Christmas Collection */
+
+.thaj-christmas-collection {
   position: relative;
-  z-index: 10;
-  padding: 13px 16px;
-  text-align: center;
-  color: #f8e9c5;
-  background: linear-gradient(
-    110deg,
-    #101827,
-    #302311,
-    #101827
-  );
-  border-bottom: 1px solid rgba(218, 180, 100, .55);
-  font-size: 13px;
-  letter-spacing: 1.2px;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 55px auto;
+  padding: 55px 5%;
+  background:
+    radial-gradient(ellipse at 50% 0,
+      rgba(35,73,48,.45),
+      transparent 65%),
+    linear-gradient(145deg,#101912,#0b1010 55%,#17120b);
+  border-top: 1px solid rgba(216,182,108,.3);
+  border-bottom: 1px solid rgba(216,182,108,.3);
 }
 
-.thaj-christmas-banner span {
-  color: #e7c477;
-  font-weight: 700;
+.thaj-christmas-collection::before,
+.thaj-christmas-collection::after {
+  content: "✦";
+  position: absolute;
+  color: rgba(216,182,108,.15);
+  font-size: 100px;
+  z-index: -1;
 }
+
+.thaj-christmas-collection::before {
+  top: 5px;
+  left: 3%;
+}
+
+.thaj-christmas-collection::after {
+  bottom: 5px;
+  right: 3%;
+}
+
+.thaj-christmas-heading {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 38px;
+}
+
+.thaj-christmas-eyebrow {
+  color: var(--xmas-gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  margin-bottom: 13px;
+}
+
+.thaj-christmas-heading h2 {
+  color: var(--xmas-gold-light);
+  font-size: clamp(25px,4vw,42px);
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0 0 14px;
+  text-shadow: 0 0 25px rgba(216,182,108,.15);
+}
+
+.thaj-christmas-heading p {
+  color: #c4c0b4;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Movie grid */
+
+.thaj-christmas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(165px,1fr));
+  gap: 23px;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.thaj-christmas-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(216,182,108,.18);
+  border-radius: 10px;
+  background: #111812;
+  transition:
+    transform .35s ease,
+    border-color .35s ease,
+    box-shadow .35s ease;
+  cursor: pointer;
+}
+
+.thaj-christmas-card:hover {
+  transform: translateY(-7px);
+  border-color: var(--xmas-gold);
+  box-shadow: 0 15px 35px rgba(0,0,0,.4);
+}
+
+.thaj-christmas-card .movie-card-poster {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2/3;
+}
+
+.thaj-christmas-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.thaj-christmas-card:hover img {
+  transform: scale(1.06);
+}
+
+.thaj-christmas-card-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 7px 10px;
+  background: linear-gradient(110deg,#173b2b,#302411);
+  border: 1px solid rgba(216,182,108,.65);
+  border-radius: 3px;
+  color: var(--xmas-gold-light);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.thaj-christmas-card .movie-card-info {
+  padding: 13px;
+}
+
+.thaj-christmas-card .movie-card-info h3 {
+  color: #f3e8d0;
+  font-size: 13px;
+  margin: 0 0 7px;
+}
+
+.thaj-christmas-card .movie-card-info p {
+  color: var(--xmas-gold);
+  font-size: 11px;
+  margin: 0;
+}
+
+/* Empty and loading states */
+
+.thaj-christmas-empty,
+.thaj-christmas-loading {
+  grid-column: 1/-1;
+  padding: 35px 15px;
+  text-align: center;
+  color: #d5c9ae;
+}
+
+.thaj-christmas-empty span {
+  display: block;
+  font-size: 35px;
+  margin-bottom: 10px;
+}
+
+/* Gift button */
 
 .thaj-gift {
   position: fixed;
-  z-index: 9999;
+  z-index: 9995;
+  right: 22px;
   bottom: 22px;
-  right: 20px;
-  pointer-events: auto;
-  border: 1px solid #d8b66c;
+  width: 55px;
+  height: 55px;
+  border: 1px solid var(--xmas-gold);
   border-radius: 50%;
-  width: 52px;
-  height: 52px;
-  background: #171b22;
-  color: #e8c879;
+  background: linear-gradient(145deg,#173b2b,#171b16);
+  color: white;
   font-size: 25px;
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(216,182,108,.25);
-  animation: thajGiftGlow 2s infinite alternate;
+  box-shadow: 0 5px 25px rgba(0,0,0,.4);
+  animation: xmasGiftGlow 2.5s infinite alternate;
 }
 
-@keyframes thajGiftGlow {
+/* Greeting popup */
+
+.thaj-christmas-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0,0,0,.82);
+  backdrop-filter: blur(9px);
+}
+
+.thaj-christmas-message {
+  width: min(430px,100%);
+  padding: 38px 25px;
+  text-align: center;
+  color: var(--xmas-cream);
+  background:
+    radial-gradient(ellipse at top,#25422d,transparent 65%),
+    linear-gradient(145deg,#101912,#211a10);
+  border: 1px solid var(--xmas-gold);
+  border-radius: 15px;
+  box-shadow: 0 20px 70px rgba(0,0,0,.65);
+}
+
+.thaj-popup-decoration {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.thaj-popup-label {
+  color: var(--xmas-gold);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.thaj-christmas-message h2 {
+  color: var(--xmas-gold-light);
+  font-size: 30px;
+  margin: 15px 0;
+}
+
+.thaj-christmas-message p {
+  color: #ded6c5;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.thaj-popup-tagline {
+  color: var(--xmas-gold);
+  font-weight: 800;
+  margin: 20px 0;
+}
+
+.thaj-christmas-message button {
+  padding: 12px 25px;
+  border: 1px solid var(--xmas-gold);
+  border-radius: 30px;
+  background: var(--xmas-gold);
+  color: #101912;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Animations */
+
+@keyframes xmasStarGlow {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+@keyframes xmasGiftGlow {
   from { box-shadow: 0 0 8px rgba(216,182,108,.2); }
-  to { box-shadow: 0 0 25px rgba(216,182,108,.65); }
+  to { box-shadow: 0 0 23px rgba(216,182,108,.55); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .thaj-snow,
+/* Mobile */
+
+@media(max-width:600px) {
+  .thaj-christmas-banner {
+    gap: 6px;
+    padding: 10px 8px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .thaj-christmas-collection {
+    margin: 35px auto;
+    padding: 40px 15px;
+  }
+
+  .thaj-christmas-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 13px;
+  }
+
+  .thaj-christmas-card .movie-card-info {
+    padding: 10px;
+  }
+
   .thaj-gift {
+    width: 48px;
+    height: 48px;
+    right: 14px;
+    bottom: 15px;
+  }
+
+  .thaj-festive-corner {
+    width: 85px;
+    height: 85px;
+  }
+}
+
+/* Accessibility */
+
+@media(prefers-reduced-motion:reduce) {
+  .thaj-gift,
+  .thaj-banner-star {
     animation: none !important;
+  }
+
+  .thaj-christmas-card,
+  .thaj-christmas-card img {
+    transition: none !important;
   }
 }
