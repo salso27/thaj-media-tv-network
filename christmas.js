@@ -1,18 +1,33 @@
 
-/* ThaJ_Media TV - Christmas 2026
-   Premium Christmas Collection
-   Featured Movies from Admin
+/* =========================================================
+   THAJ_MEDIA TV NETWORK
+   CHRISTMAS 2026 - PREMIUM EXPERIENCE
+   Christmas Collection at Homepage Top
+   Admin Featured Movies Integration
    No Snowfall
-*/
+   Temporary Theme - Tanzania Time (UTC+3)
+   ========================================================= */
 
 (() => {
   "use strict";
 
-  const EXPIRY = new Date("2026-12-28T00:00:00+03:00");
+  /* =======================================================
+     1. SETTINGS
+     ======================================================= */
 
-  if (new Date() >= EXPIRY) return;
+  const EXPIRY_DATE = new Date("2026-12-28T00:00:00+03:00");
 
   const COLLECTION_ID = "thaj-christmas-collection";
+  const GRID_ID = "thaj-christmas-grid";
+
+  let refreshInterval = null;
+
+  if (new Date() >= EXPIRY_DATE) return;
+
+
+  /* =======================================================
+     2. HTML SECURITY HELPER
+     ======================================================= */
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -24,200 +39,450 @@
     })[char]);
   }
 
+
+  /* =======================================================
+     3. FEATURED MOVIES FROM ADMIN
+     ======================================================= */
+
   function isFeatured(movie) {
-    return movie?.featured === true ||
-      movie?.featured === "true" ||
-      movie?.featured === 1;
+    if (!movie) return false;
+
+    return (
+      movie.featured === true ||
+      movie.featured === "true" ||
+      movie.featured === 1 ||
+      movie.is_featured === true ||
+      movie.is_featured === "true" ||
+      movie.is_featured === 1
+    );
   }
 
-  function getMovies() {
-    return Array.isArray(window.allMovies)
-      ? window.allMovies.filter(isFeatured)
+  function getFeaturedMovies() {
+    const movies = Array.isArray(window.allMovies)
+      ? window.allMovies
       : [];
+
+    return movies.filter(isFeatured);
   }
 
-  function createBanner() {
-    if (document.querySelector(".thaj-christmas-banner")) return;
+
+  /* =======================================================
+     4. CHRISTMAS BANNER
+     ======================================================= */
+
+  function createChristmasBanner() {
+    if (document.querySelector(".thaj-christmas-banner")) {
+      return;
+    }
 
     const banner = document.createElement("div");
+
     banner.className = "thaj-christmas-banner";
+
     banner.innerHTML = `
-      <span>✦</span>
+      <span class="thaj-banner-star">✦</span>
+
       <strong>MERRY CHRISTMAS 2026</strong>
-      <span>— Entertainment Without Borders —</span>
-      <span>✦</span>
+
+      <span class="thaj-banner-divider">|</span>
+
+      <span>Entertainment Without Borders</span>
+
+      <span class="thaj-banner-star">✦</span>
     `;
 
     document.body.prepend(banner);
   }
 
-  function createCollection() {
-    if (document.getElementById(COLLECTION_ID)) return;
 
-    const featuredSection = document.getElementById("featuredMovie");
+  /* =======================================================
+     5. FESTIVE DECORATIONS
+     ======================================================= */
 
-    if (!featuredSection) {
-      console.error("Christmas: #featuredMovie section not found.");
+  function createChristmasDecorations() {
+    document.body.classList.add("thaj-christmas-active");
+
+    if (document.getElementById("thaj-christmas")) {
       return;
     }
 
-    const section = document.createElement("section");
-    section.id = COLLECTION_ID;
-    section.className = "thaj-christmas-collection";
+    const decoration = document.createElement("div");
 
-    section.innerHTML = `
-      <div class="thaj-christmas-heading">
-        <span class="thaj-christmas-eyebrow">
-          ✦ SEASONAL SPECIAL ✦
-        </span>
-        <h2>CHRISTMAS COLLECTION</h2>
-        <p>Celebrate the season with our featured entertainment.</p>
+    decoration.id = "thaj-christmas";
+
+    decoration.setAttribute("aria-hidden", "true");
+
+    decoration.innerHTML = `
+      <div class="thaj-festive-corner thaj-corner-left">
+        <span>✦</span>
       </div>
 
-      <div class="thaj-christmas-grid" id="thaj-christmas-grid">
-        <p class="thaj-christmas-loading">
-          Preparing your Christmas collection...
-        </p>
+      <div class="thaj-festive-corner thaj-corner-right">
+        <span>✦</span>
       </div>
     `;
 
-    featuredSection.insertAdjacentElement("afterend", section);
+    document.body.appendChild(decoration);
   }
 
-  function renderCollection() {
-    const grid = document.getElementById("thaj-christmas-grid");
-    if (!grid) return;
 
-    const movies = getMovies();
+  /* =======================================================
+     6. CHRISTMAS COLLECTION
+     Appears immediately below the Christmas banner
+     ======================================================= */
 
-    if (!movies.length) {
-      grid.innerHTML = `
-        <div class="thaj-christmas-empty">
-          <span>🎄</span>
-          <p>No featured movies available yet.</p>
-          <small>Select movies as Featured in your Admin dashboard.</small>
-        </div>
-      `;
+  function createChristmasCollection() {
+    if (document.getElementById(COLLECTION_ID)) {
       return;
     }
 
-    const signature = movies.map(movie => movie.id).join("|");
+    const collection = document.createElement("section");
 
-    if (grid.dataset.signature === signature) return;
+    collection.id = COLLECTION_ID;
+
+    collection.className = "thaj-christmas-collection";
+
+    collection.innerHTML = `
+      <div class="thaj-christmas-heading">
+
+        <div class="thaj-christmas-eyebrow">
+          ✦ SEASONAL SPECIAL ✦
+        </div>
+
+        <h2>CHRISTMAS COLLECTION</h2>
+
+        <p>
+          Celebrate the season with our handpicked
+          entertainment selection.
+        </p>
+
+      </div>
+
+      <div
+        class="thaj-christmas-grid"
+        id="${GRID_ID}"
+      >
+        <div class="thaj-christmas-loading">
+          Preparing your Christmas collection...
+        </div>
+      </div>
+    `;
+
+    /*
+       IMPORTANT:
+       Place the collection directly after
+       the Christmas banner, at the top of the homepage.
+    */
+
+    const banner = document.querySelector(
+      ".thaj-christmas-banner"
+    );
+
+    if (banner) {
+      banner.insertAdjacentElement("afterend", collection);
+    } else {
+      document.body.prepend(collection);
+    }
+  }
+
+
+  /* =======================================================
+     7. MOVIE POSTER URL
+     ======================================================= */
+
+  function getSafePoster(movie) {
+    const fallback = "assets/logo.jpeg";
+
+    if (!movie?.poster_url) {
+      return fallback;
+    }
+
+    try {
+      const url = new URL(
+        movie.poster_url,
+        window.location.origin
+      );
+
+      if (
+        url.protocol === "https:" ||
+        url.protocol === "http:"
+      ) {
+        return url.href;
+      }
+
+    } catch (error) {
+      return fallback;
+    }
+
+    return fallback;
+  }
+
+
+  /* =======================================================
+     8. RENDER CHRISTMAS MOVIES
+     ======================================================= */
+
+  function renderChristmasMovies() {
+    const grid = document.getElementById(GRID_ID);
+
+    if (!grid) return;
+
+    const movies = getFeaturedMovies();
+
+    if (movies.length === 0) {
+      grid.dataset.signature = "";
+
+      grid.innerHTML = `
+        <div class="thaj-christmas-empty">
+
+          <span>🎄</span>
+
+          <p>
+            Our Christmas collection is being prepared.
+          </p>
+
+          <small>
+            Select movies as Featured in your Admin dashboard.
+          </small>
+
+        </div>
+      `;
+
+      return;
+    }
+
+    const signature = movies
+      .map(movie => String(movie.id))
+      .join("|");
+
+    if (grid.dataset.signature === signature) {
+      return;
+    }
+
     grid.dataset.signature = signature;
 
     grid.innerHTML = movies.map(movie => {
-      const id = escapeHTML(movie.id);
-      const title = escapeHTML(movie.title || "Untitled Movie");
-      const category = escapeHTML(movie.category || "Entertainment");
 
-      let poster = "assets/logo.jpeg";
+      const movieID = escapeHTML(movie.id);
 
-      try {
-        const url = new URL(movie.poster_url, window.location.href);
-        if (["http:", "https:"].includes(url.protocol)) {
-          poster = url.href;
-        }
-      } catch (_) {}
+      const title = escapeHTML(
+        movie.title || "Untitled Movie"
+      );
+
+      const category = escapeHTML(
+        movie.category || "Entertainment"
+      );
+
+      const poster = escapeHTML(
+        getSafePoster(movie)
+      );
 
       return `
-        <article class="movie-card thaj-christmas-card"
-          data-movie-id="${id}" tabindex="0" role="button">
+        <article
+          class="movie-card thaj-christmas-card"
+          data-movie-id="${movieID}"
+          tabindex="0"
+          role="button"
+          aria-label="Watch ${title}"
+        >
 
-          <div class="movie-poster-wrap">
-            <img class="movie-poster"
-              src="${escapeHTML(poster)}"
+          <div class="movie-card-poster">
+
+            <img
+              src="${poster}"
               alt="${title}"
-              loading="lazy">
+              loading="lazy"
+              onerror="this.onerror=null;this.src='assets/logo.jpeg';"
+            >
 
-            <span class="thaj-christmas-ribbon">
-              ✦ CHRISTMAS PICK
-            </span>
+            <div class="thaj-christmas-card-overlay">
+              ✦ CHRISTMAS PICK ✦
+            </div>
 
-            <div class="movie-poster-hover">▶</div>
           </div>
 
-          <div class="movie-card-meta">
-            <span>${category}</span>
-            <span>WATCH ↗</span>
+          <div class="movie-card-info">
+
+            <h3>${title}</h3>
+
+            <p>${category}</p>
+
           </div>
 
-          <h3 class="thaj-christmas-title">${title}</h3>
         </article>
       `;
+
     }).join("");
   }
 
-  function createGift() {
-    if (document.querySelector(".thaj-gift")) return;
+
+  /* =======================================================
+     9. CHRISTMAS GIFT BUTTON
+     ======================================================= */
+
+  function createGiftButton() {
+    if (document.querySelector(".thaj-gift")) {
+      return;
+    }
 
     const gift = document.createElement("button");
-    gift.className = "thaj-gift";
-    gift.type = "button";
-    gift.textContent = "🎁";
-    gift.setAttribute("aria-label", "Christmas greeting");
 
-    gift.addEventListener("click", showGreeting);
+    gift.className = "thaj-gift";
+
+    gift.type = "button";
+
+    gift.textContent = "🎁";
+
+    gift.setAttribute(
+      "aria-label",
+      "Open Christmas greeting"
+    );
+
+    gift.addEventListener("click", showChristmasGreeting);
+
     document.body.appendChild(gift);
   }
 
-  function showGreeting() {
-    if (document.getElementById("thaj-christmas-popup")) return;
+
+  /* =======================================================
+     10. CHRISTMAS GREETING POPUP
+     ======================================================= */
+
+  function showChristmasGreeting() {
+    if (document.getElementById("thaj-christmas-popup")) {
+      return;
+    }
 
     const popup = document.createElement("div");
+
     popup.id = "thaj-christmas-popup";
+
     popup.className = "thaj-christmas-popup";
 
     popup.innerHTML = `
       <div class="thaj-christmas-message">
-        <div class="thaj-popup-decoration">🎄</div>
-        <span>THAJ_MEDIA TV NETWORK</span>
+
+        <div class="thaj-popup-decoration">
+          🎄
+        </div>
+
+        <div class="thaj-popup-label">
+          THAJ_MEDIA TV NETWORK
+        </div>
+
         <h2>Merry Christmas!</h2>
+
         <p>
-          Wishing you joy, peace and unforgettable
-          entertainment this Christmas season.
+          ThaJ_Media TV wishes you joy, peace
+          and unforgettable entertainment
+          this Christmas season.
         </p>
-        <strong>Entertainment Without Borders</strong>
-        <button type="button">Continue Watching</button>
+
+        <div class="thaj-popup-tagline">
+          Entertainment Without Borders
+        </div>
+
+        <button type="button" id="thaj-close-popup">
+          Continue Watching
+        </button>
+
       </div>
     `;
 
     document.body.appendChild(popup);
 
-    popup.querySelector("button").addEventListener("click", () => {
-      popup.remove();
-    });
+    popup.querySelector("#thaj-close-popup")
+      .addEventListener("click", () => {
+        popup.remove();
+      });
 
     popup.addEventListener("click", event => {
-      if (event.target === popup) popup.remove();
+      if (event.target === popup) {
+        popup.remove();
+      }
     });
   }
 
-  function start() {
-    if (new Date() >= EXPIRY) return;
 
-    document.body.classList.add("thaj-christmas-active");
+  /* =======================================================
+     11. AUTOMATIC CHRISTMAS THEME EXPIRY
+     ======================================================= */
 
-    createBanner();
-    createCollection();
-    createGift();
-    renderCollection();
+  function removeChristmasExperience() {
+    document.body.classList.remove("thaj-christmas-active");
 
-    // Wait for the Supabase movie list and refresh Featured selections.
-    const refresh = window.setInterval(() => {
-      if (new Date() >= EXPIRY) {
-        clearInterval(refresh);
+    document.querySelector(".thaj-christmas-banner")?.remove();
+
+    document.getElementById("thaj-christmas")?.remove();
+
+    document.getElementById(COLLECTION_ID)?.remove();
+
+    document.querySelector(".thaj-gift")?.remove();
+
+    document.getElementById("thaj-christmas-popup")?.remove();
+
+    if (refreshInterval) {
+      clearInterval(refreshInterval);
+      refreshInterval = null;
+    }
+  }
+
+
+  /* =======================================================
+     12. INITIALIZE CHRISTMAS EXPERIENCE
+     ======================================================= */
+
+  function startChristmasExperience() {
+    if (new Date() >= EXPIRY_DATE) {
+      return;
+    }
+
+    createChristmasBanner();
+
+    createChristmasDecorations();
+
+    createChristmasCollection();
+
+    createGiftButton();
+
+    renderChristmasMovies();
+
+
+    /*
+       Refresh collection when the Supabase movie
+       list becomes available or Featured selections change.
+    */
+
+    refreshInterval = window.setInterval(() => {
+
+      if (new Date() >= EXPIRY_DATE) {
+        removeChristmasExperience();
         return;
       }
 
-      createCollection();
-      renderCollection();
-    }, 1000);
+      createChristmasCollection();
+
+      renderChristmasMovies();
+
+    }, 2000);
   }
 
+
+  /* =======================================================
+     13. PAGE READY
+     ======================================================= */
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      startChristmasExperience
+    );
+
   } else {
-    start();
+
+    startChristmasExperience();
+
   }
+
 })();
