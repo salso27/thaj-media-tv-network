@@ -1,10 +1,10 @@
 
 /* =====================================================
-   THAJ_MEDIA TV NETWORK
+   THAJ_MEDIA TV APP
    SERVICE WORKER — NEW YEAR 2027 UPDATE
    ===================================================== */
 
-const CACHE_NAME = "thaj-media-tv-v3";
+const CACHE_NAME = "thaj-media-tv-v4";
 const CACHE_PREFIX = "thaj-media-tv-";
 
 const APP_FILES = [
@@ -12,12 +12,12 @@ const APP_FILES = [
   "./index.html",
   "./manifest.json",
   "./style.css",
-  "./script.js",
+  "./app.js",
   "./newyear.css",
   "./newyear.js"
 ];
 
-// INSTALL
+/* INSTALL */
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -34,23 +34,25 @@ self.addEventListener("install", event => {
   );
 });
 
-// ACTIVATE
+/* ACTIVATE */
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith(CACHE_PREFIX) &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
-      ))
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key =>
+              key.startsWith(CACHE_PREFIX) &&
+              key !== CACHE_NAME
+            )
+            .map(key => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
-// FETCH
+/* FETCH */
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -66,7 +68,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // WEBSITE NAVIGATION
+  /* HTML: NETWORK FIRST */
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -80,23 +82,23 @@ self.addEventListener("fetch", event => {
 
           return response;
         })
-        .catch(async () => {
-          return await caches.match("./index.html") ||
-            new Response(
-              "ThaJ_Media is offline. Please reconnect to the internet.",
-              {
-                headers: {
-                  "Content-Type": "text/plain"
-                }
+        .catch(async () =>
+          await caches.match("./index.html") ||
+          new Response(
+            "ThaJ_Media is offline. Please reconnect to the internet.",
+            {
+              headers: {
+                "Content-Type": "text/plain"
               }
-            );
-        })
+            }
+          )
+        )
     );
 
     return;
   }
 
-  // APP ASSETS
+  /* ASSETS: CACHE FIRST */
   event.respondWith(
     caches.match(request)
       .then(async cached => {
