@@ -6,7 +6,6 @@
    ===================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-
   document.body.classList.add("newyear-active");
 
   // 1. NEW YEAR CELEBRATION BANNER
@@ -53,20 +52,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 2. COUNTDOWN TO 2027
-  function updateCountdown() {
-    const target = new Date("2027-01-01T00:00:00+03:00").getTime();
-    const distance = target - Date.now();
+  // 2. COUNTDOWN TO 2027 — TANZANIA TIME
+  const targetDate = new Date("2027-01-01T00:00:00+03:00").getTime();
 
+  function updateCountdown() {
+    const distance = targetDate - Date.now();
     const countdown = document.getElementById("newyearCountdown");
     const message = document.getElementById("nyMessage");
 
     if (distance <= 0) {
-      if (countdown) {
+      if (countdown && !countdown.querySelector(".ny-celebration")) {
         countdown.innerHTML = `
-          <div class="ny-celebration">
-            WELCOME TO 2027!
-          </div>
+          <div class="ny-celebration">WELCOME TO 2027!</div>
         `;
       }
 
@@ -94,11 +91,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   updateCountdown();
-  setInterval(updateCountdown, 1000);
+  const countdownTimer = setInterval(updateCountdown, 1000);
 
   // 3. FIREWORKS CANVAS
   const canvas = document.createElement("canvas");
   canvas.id = "newyearFireworks";
+  canvas.setAttribute("aria-hidden", "true");
 
   Object.assign(canvas.style, {
     position: "fixed",
@@ -106,21 +104,33 @@ document.addEventListener("DOMContentLoaded", () => {
     width: "100%",
     height: "100%",
     pointerEvents: "none",
-    zIndex: "9997"
+    zIndex: "2",
+    opacity: "0.65",
+    mixBlendMode: "screen"
   });
 
   document.body.appendChild(canvas);
 
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: true });
 
-  if (!ctx) return;
+  if (!ctx) {
+    clearInterval(countdownTimer);
+    canvas.remove();
+    return;
+  }
 
   let width = 0;
   let height = 0;
+  let pixelRatio = 1;
+
   let fireworks = [];
   let particles = [];
   let lastLaunch = 0;
-  let animationFrame;
+  let animationFrame = null;
+  let isRunning = false;
+
+  const MAX_PARTICLES = 850;
+  const MAX_FIREWORKS = 4;
 
   const colors = [
     "#ffd76a",
@@ -130,39 +140,44 @@ document.addEventListener("DOMContentLoaded", () => {
     "#ffffff"
   ];
 
+  // Resize canvas safely
   function resizeCanvas() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
     width = window.innerWidth;
     height = window.innerHeight;
 
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
 
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   }
 
   resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("resize", resizeCanvas, { passive: true });
 
-  // Create a firework rocket
+  // 4. LAUNCH ROCKET
   function launchFirework() {
+    if (fireworks.length >= MAX_FIREWORKS) return;
+
     fireworks.push({
-      x: width * (0.15 + Math.random() * 0.7),
+      x: width * (0.12 + Math.random() * 0.76),
       y: height + 10,
-      targetY: height * (0.12 + Math.random() * 0.38),
-      speed: 5 + Math.random() * 3,
+      targetY: height * (0.12 + Math.random() * 0.40),
+      speed: 4.5 + Math.random() * 2.5,
       color: colors[Math.floor(Math.random() * colors.length)]
     });
   }
 
-  // Explode into golden particles
+  // 5. FIREWORK EXPLOSION
   function explode(x, y, color) {
-    const amount = 55 + Math.floor(Math.random() * 35);
+    const amount = 45 + Math.floor(Math.random() * 25);
 
     for (let i = 0; i < amount; i++) {
+      if (particles.length >= MAX_PARTICLES) break;
+
       const angle = Math.random() * Math.PI * 2;
-      const speed = 1.2 + Math.random() * 4.2;
+      const speed = 1.2 + Math.random() * 3.8;
 
       particles.push({
         x,
@@ -170,47 +185,62 @@ document.addEventListener("DOMContentLoaded", () => {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         alpha: 1,
-        radius: 1 + Math.random() * 2.2,
+        radius: 1 + Math.random() * 1.8,
         color,
-        gravity: 0.035 + Math.random() * 0.025
+        gravity: 0.025 + Math.random() * 0.025,
+        decay: 0.010 + Math.random() * 0.009
       });
     }
   }
 
-  // Fireworks animation
+  // 6. ANIMATION LOOP
   function animate(timestamp) {
+    if (!isRunning || document.hidden) return;
+
     ctx.clearRect(0, 0, width, height);
 
-    if (!document.hidden && timestamp - lastLaunch > 850) {
+    if (timestamp - lastLaunch > 1100) {
       launchFirework();
       lastLaunch = timestamp;
     }
 
-    fireworks.forEach((rocket, index) => {
+    // Update rockets backwards to avoid skipping items
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const rocket = fireworks[i];
+
       rocket.y -= rocket.speed;
 
       ctx.beginPath();
       ctx.arc(rocket.x, rocket.y, 2, 0, Math.PI * 2);
       ctx.fillStyle = rocket.color;
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 10;
       ctx.shadowColor = rocket.color;
       ctx.fill();
-      ctx.shadowBlur = 0;
 
       if (rocket.y <= rocket.targetY) {
         explode(rocket.x, rocket.y, rocket.color);
-        fireworks.splice(index, 1);
+        fireworks.splice(i, 1);
       }
-    });
+    }
 
-    particles.forEach((particle, index) => {
+    // Update particles backwards
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const particle = particles[i];
+
       particle.x += particle.vx;
       particle.y += particle.vy;
       particle.vy += particle.gravity;
-      particle.vx *= 0.99;
-      particle.alpha -= 0.012;
 
-      ctx.globalAlpha = Math.max(0, particle.alpha);
+      particle.vx *= 0.99;
+      particle.vy *= 0.99;
+      particle.alpha -= particle.decay;
+
+      if (particle.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      ctx.globalAlpha = particle.alpha;
       ctx.beginPath();
       ctx.arc(
         particle.x,
@@ -221,41 +251,53 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       ctx.fillStyle = particle.color;
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 6;
       ctx.shadowColor = particle.color;
       ctx.fill();
-
-      if (particle.alpha <= 0) {
-        particles.splice(index, 1);
-      }
-    });
+    }
 
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
 
-    if (!document.hidden) {
-      animationFrame = requestAnimationFrame(animate);
-    }
+    animationFrame = requestAnimationFrame(animate);
   }
 
-  // Respect reduced-motion settings
+  // 7. START AND STOP ANIMATION
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
-  if (!reducedMotion) {
+  function startFireworks() {
+    if (reducedMotion || isRunning || document.hidden) return;
+
+    isRunning = true;
+    lastLaunch = 0;
     animationFrame = requestAnimationFrame(animate);
+  }
+
+  function stopFireworks() {
+    isRunning = false;
+
+    if (animationFrame !== null) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    }
+
+    fireworks = [];
+    particles = [];
+
+    ctx.clearRect(0, 0, width, height);
+  }
+
+  if (!reducedMotion) {
+    startFireworks();
   }
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      cancelAnimationFrame(animationFrame);
-      fireworks = [];
-      particles = [];
-      ctx.clearRect(0, 0, width, height);
-    } else if (!reducedMotion) {
-      animationFrame = requestAnimationFrame(animate);
+      stopFireworks();
+    } else {
+      startFireworks();
     }
   });
-
 });
