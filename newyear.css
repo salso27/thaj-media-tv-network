@@ -266,3 +266,494 @@ body.newyear-active {
     animation: none;
   }
 }
+
+/* =========================================================
+   THAJ_MEDIA TV NETWORK
+   NEW YEAR 2027 — FULL WEBSITE GOLD THEME
+   Temporary visual package
+   ========================================================= */
+
+/* 1. GOLD DESIGN SYSTEM */
+:root {
+  --blue: #d6ad55;
+  --cyan: #ffe2a0;
+  --purple: #a97832;
+  --gradient: linear-gradient(110deg, #ffe6a3, #c18a32, #fff0c2);
+  --line: rgba(220, 176, 85, .20);
+  --glass: rgba(220, 176, 85, .045);
+}
+
+/* 2. GLOBAL BACKGROUND */
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(174, 124, 43, .09), transparent 45%),
+    #080808;
+  color: #f8f3e8;
+}
+
+::selection {
+  background: #d6ad55;
+  color: #080808;
+}
+
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#ffe2a0, #a97832);
+}
+
+/* 3. HEADER AND NAVIGATION */
+.site-header.scrolled {
+  background: rgba(8, 8, 8, .94);
+  border-bottom-color: rgba(214, 173, 85, .3);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .45);
+}
+
+.brand small,
+.main-nav a:hover,
+.main-nav .nav-highlight,
+.section-kicker,
+.section-side-note,
+.eyebrow,
+.text-link {
+  color: #e5bd70;
+}
+
+.main-nav .nav-highlight {
+  border-color: rgba(214, 173, 85, .55);
+}
+
+.menu-toggle span {
+  background: #f1d18b;
+}
+
+/* 4. BUTTONS */
+.btn-primary {
+  color: #171006;
+  background: linear-gradient(110deg, #ffe6a3, #c18a32);
+  box-shadow: 0 8px 30px rgba(193, 138, 50, .18);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 12px 35px rgba(193, 138, 50, .35);
+}
+
+.btn-outline:hover {
+  border-color: #d6ad55;
+  background: rgba(214, 173, 85, .10);
+}
+
+/* 5. HERO */
+.hero-background {
+  background:
+    radial-gradient(ellipse at 80% 35%, rgba(190, 137, 48, .19), transparent 45%),
+    radial-gradient(ellipse at 15% 90%, rgba(120, 77, 25, .12), transparent 40%),
+    linear-gradient(120deg, #080808, #17120a 60%, #090909);
+}
+
+.hero-grid-pattern {
+  background-image:
+    linear-gradient(rgba(255, 220, 150, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 220, 150, .045) 1px, transparent 1px);
+}
+
+.orb-one {
+  background: #d6ad55;
+}
+
+.orb-two {
+  background: #8d6328;
+}
+
+.hero-visual-frame {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 226, 160, .85),
+    rgba(169, 120, 50, .12),
+    rgba(255, 255, 255, .08)
+  );
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .55);
+}
+
+.hero-visual-inner {
+  background:
+    radial-gradient(circle at 75% 20%, rgba(214, 173, 85, .30), transparent 35%),
+    radial-gradient(circle at 20% 80%, rgba(169, 120, 50, .22), transparent 40%),
+    linear-gradient(135deg, #30230f, #0b0906 65%);
+}
+
+.hero-visual-label,
+.hero-visual-title span,
+.hero-floating-card .floating-icon {
+  color: #f3cf83;
+}
+
+.status-dot,
+.clock-indicator {
+  background: #e8bf70;
+  box-shadow: 0 0 12px #d6ad55;
+}
+
+/* 6. MARQUEE */
+.marquee-section {
+  background: linear-gradient(90deg, #100d07, #211708, #100d07);
+  border-color: rgba(214, 173, 85, .25);
+}
+
+.marquee-track i {
+  color: #e8bf70;
+}
+
+/* 7. INTRO AND STATS */
+.intro-section,
+.featured-section,
+.culture-section {
+  background: #090909;
+}
+
+.stat-card strong {
+  color: #e6bd70;
+}
+
+/* 8. CATEGORIES */
+.categories-section {
+  background: linear-gradient(180deg, #0b0a08, #151007);
+}
+
+.category-card {
+  background: linear-gradient(
+    145deg,
+    rgba(214, 173, 85, .075),
+    rgba(255, 255, 255, .012)
+  );
+  border-color: rgba(214, 173, 85, .18);
+}
+
+.category-card::before {
+  background: #d6ad55;
+}
+
+.category-card:hover {
+  border-color: rgba(255, 218, 145, .65);
+  background: rgba(214, 173, 85, .09);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, .28);
+}
+
+.category-symbol,
+.category-arrow {
+  color: #e9c47d;
+}
+
+/* 9. FEATURED MOVIE */
+.featured-movie {
+  border-color: rgba(214, 173, 85, .28);
+  background:
+    radial-gradient(circle at 85% 30%, rgba(214, 173, 85, .16), transparent 35%),
+    linear-gradient(110deg, #21180b, #0c0b08);
+}
+
+.placeholder-orbit {
+  border-color: #d6ad55;
+}
+
+.placeholder-orbit::after {
+  background: #ffe2a0;
+  box-shadow: 0 0 15px #d6ad55;
+}
+
+/* 10. MOVIE LIBRARY */
+.movies-section {
+  background: linear-gradient(180deg, #100e0a, #0b0a08);
+}
+
+.movie-search {
+  background: rgba(214, 173, 85, .045);
+  border-color: rgba(214, 173, 85, .23);
+}
+
+.movie-search span {
+  color: #e8bf70;
+}
+
+.movie-filters .filter-btn {
+  border-color: rgba(214, 173, 85, .22);
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: rgba(214, 173, 85, .13);
+  border-color: #c99b49;
+  color: #ffe2a0;
+}
+
+.filter-select-wrap select {
+  background: #17120a;
+  border-color: rgba(214, 173, 85, .25);
+}
+
+.movie-poster-wrap {
+  background: #17120a;
+  border-color: rgba(214, 173, 85, .15);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .22);
+}
+
+.movie-card:hover .movie-poster-wrap {
+  border-color: rgba(255, 218, 145, .65);
+  box-shadow: 0 15px 40px rgba(173, 124, 43, .16);
+}
+
+.movie-card-category {
+  color: #ffe2a0;
+  border-color: rgba(214, 173, 85, .4);
+  background: rgba(18, 13, 6, .88);
+}
+
+.watchlist-btn.saved {
+  background: #d6ad55;
+  color: #100c05;
+}
+
+.movie-card-hover span {
+  border-color: #ffe2a0;
+  color: #ffe2a0;
+}
+
+.no-results {
+  border-color: rgba(214, 173, 85, .3);
+}
+
+.no-results > span {
+  color: #e8bf70;
+}
+
+/* 11. HORIZONTAL MOVIE COLLECTIONS */
+.movie-rows-section {
+  background: #090909;
+}
+
+.row-controls button {
+  border-color: rgba(214, 173, 85, .25);
+}
+
+.row-controls button:hover {
+  background: #d6ad55;
+  color: #100c05;
+}
+
+/* 12. STORIES */
+.stories-section {
+  background: linear-gradient(180deg, #100e0a, #171108);
+}
+
+.story-card {
+  background: #17120a;
+  border-color: rgba(214, 173, 85, .18);
+}
+
+.story-card:hover {
+  border-color: rgba(255, 218, 145, .6);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, .28);
+}
+
+.story-card-content span {
+  color: #e8bf70;
+}
+
+/* 13. CULTURE */
+.culture-visual-card {
+  border-color: rgba(214, 173, 85, .25);
+}
+
+.culture-card-one {
+  background:
+    radial-gradient(circle at 70% 30%, #8c672e, transparent 40%),
+    linear-gradient(135deg, #463216, #10100d);
+}
+
+.culture-card-two {
+  background:
+    radial-gradient(circle at 30% 20%, #8a642e, transparent 40%),
+    linear-gradient(135deg, #493317, #11100c);
+}
+
+.culture-card-three {
+  background:
+    radial-gradient(circle at 70% 20%, #92703a, transparent 40%),
+    linear-gradient(135deg, #3c2c15, #10100c);
+}
+
+/* 14. NEWS */
+.news-section {
+  background: #100e0a;
+}
+
+.news-placeholder {
+  background: rgba(214, 173, 85, .035);
+  border-color: rgba(214, 173, 85, .2);
+}
+
+.news-placeholder span {
+  color: #e8bf70;
+}
+
+/* 15. FOUNDER */
+.founder-section {
+  background:
+    radial-gradient(ellipse at 85% 30%, rgba(173, 124, 43, .12), transparent 45%),
+    #0b0906;
+}
+
+.founder-backdrop {
+  background: radial-gradient(circle, rgba(214, 173, 85, .17), transparent 70%);
+}
+
+.founder-heading h2 span,
+.founder-label,
+.founder-details h2 span,
+.founder-signature strong {
+  color: #e8bf70;
+}
+
+.founder-image-wrap {
+  border-color: rgba(214, 173, 85, .45);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+}
+
+/* 16. REQUEST SECTION */
+.request-section {
+  background: linear-gradient(120deg, #211708, #0d0b07);
+}
+
+.request-form {
+  background: rgba(214, 173, 85, .035);
+  border-color: rgba(214, 173, 85, .22);
+}
+
+.request-form input:focus,
+.request-form select:focus,
+.request-form textarea:focus {
+  border-color: #d6ad55;
+}
+
+.request-fee {
+  border-left-color: #d6ad55;
+}
+
+.request-fee strong {
+  color: #e8bf70;
+}
+
+/* 17. CONTACT STRIP */
+.contact-strip {
+  background: linear-gradient(100deg, #4a3214, #211707, #3a2810);
+  border-color: rgba(255, 226, 160, .25);
+}
+
+.contact-strip h2 span {
+  color: #ffe2a0;
+}
+
+/* 18. FOOTER */
+.site-footer {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(173, 124, 43, .10), transparent 50%),
+    #060606;
+  border-top: 1px solid rgba(214, 173, 85, .2);
+}
+
+.footer-column a:hover,
+.back-to-top {
+  color: #e8bf70;
+}
+
+/* 19. MOVIE AND STORY MODALS
+   Keep player and modal functionality unchanged. */
+.modal-overlay {
+  background: rgba(0, 0, 0, .90);
+}
+
+.modal-panel {
+  background: #110e08;
+  border-color: rgba(214, 173, 85, .3);
+}
+
+.modal-category,
+.story-introduction {
+  color: #e8bf70;
+}
+
+.modal-close {
+  border-color: rgba(214, 173, 85, .35);
+}
+
+.story-full-content {
+  color: #d4c9b2;
+}
+
+/* 20. NOTIFICATION AND CLOCK */
+.movie-notification {
+  background: rgba(20, 15, 8, .96);
+  border-color: rgba(214, 173, 85, .4);
+}
+
+.notification-icon {
+  color: #e8bf70;
+}
+
+.floating-clock {
+  background: rgba(15, 12, 7, .92);
+  border-color: rgba(214, 173, 85, .3);
+  color: #e8d5ad;
+}
+
+/* 21. NEW YEAR SECTION FINISHING DETAILS */
+.section-pad {
+  position: relative;
+}
+
+.section-heading h2,
+.row-heading h2 {
+  text-shadow: 0 3px 25px rgba(214, 173, 85, .06);
+}
+
+.section-heading h2 span,
+.row-heading h2 span,
+.intro-content h2 span,
+.culture-copy h2 span,
+.founder-details h2 span,
+.request-copy h2 span,
+.contact-strip h2 span {
+  background: linear-gradient(110deg, #fff0c2, #d6ad55, #a97832);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* 22. MOBILE NAVIGATION */
+@media (max-width: 700px) {
+  .main-nav {
+    background: rgba(8, 8, 8, .98);
+    border-bottom-color: rgba(214, 173, 85, .3);
+  }
+
+  .main-nav a {
+    border-bottom-color: rgba(214, 173, 85, .10);
+  }
+
+  .hero-background {
+    background:
+      radial-gradient(ellipse at 80% 30%, rgba(190, 137, 48, .16), transparent 45%),
+      linear-gradient(120deg, #080808, #151008);
+  }
+}
+
+/* 23. REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb,
+  .marquee-track,
+  .placeholder-orbit {
+    animation: none !important;
+  }
+}
