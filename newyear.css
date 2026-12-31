@@ -1,0 +1,170 @@
+
+/* ==================================================
+   THAJ_MEDIA TV NETWORK
+   NEW YEAR 2027 - TEMPORARY PREMIUM THEME
+   Black + Gold | Fireworks | Golden Particles
+   ================================================== */
+
+:root {
+  --ny-gold: #d8ad55;
+  --ny-light-gold: #ffe6a3;
+  --ny-black: #080808;
+}
+
+body.newyear-active {
+  background-color: var(--ny-black);
+}
+
+/* Golden announcement banner */
+.newyear-banner {
+  position: relative;
+  width: 100%;
+  padding: 18px 15px;
+  text-align: center;
+  color: var(--ny-light-gold);
+  background: linear-gradient(110deg, #080808, #30200b, #080808);
+  border-top: 1px solid rgba(216,173,85,.5);
+  border-bottom: 1px solid rgba(216,173,85,.5);
+  overflow: hidden;
+  z-index: 5;
+}
+
+.newyear-banner h2 {
+  margin: 0 0 7px;
+  color: var(--ny-light-gold);
+  font-size: clamp(20px, 4vw, 34px);
+  letter-spacing: 2px;
+  font-weight: 800;
+  text-shadow: 0 0 15px rgba(255,215,120,.45);
+}
+
+.newyear-banner p {
+  margin: 0;
+  color: #f4e4c2;
+  font-size: 14px;
+}
+
+/* Gold countdown */
+.newyear-countdown {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.newyear-countdown .time-box {
+  min-width: 65px;
+  padding: 10px;
+  border: 1px solid rgba(216,173,85,.55);
+  border-radius: 10px;
+  background: rgba(0,0,0,.55);
+}
+
+.newyear-countdown strong {
+  display: block;
+  color: var(--ny-light-gold);
+  font-size: 24px;
+}
+
+.newyear-countdown span {
+  display: block;
+  color: #d4c5a7;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* New Year collection */
+.newyear-section {
+  position: relative;
+  margin: 30px auto;
+  padding: 25px 18px;
+  border-top: 1px solid rgba(216,173,85,.35);
+  border-bottom: 1px solid rgba(216,173,85,.35);
+  background:
+    radial-gradient(ellipse at top, rgba(160,112,35,.15), transparent 65%),
+    #090909;
+  overflow: hidden;
+}
+
+.newyear-section h2 {
+  color: var(--ny-light-gold);
+  text-align: center;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.newyear-section .section-subtitle {
+  color: #c8b995;
+  text-align: center;
+}
+
+/* Gold decorative particles */
+.newyear-particle {
+  position: fixed;
+  top: -15px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffd978;
+  box-shadow: 0 0 9px 2px rgba(255,204,90,.7);
+  pointer-events: none;
+  z-index: 9999;
+  animation: newyear-fall linear forwards;
+}
+
+@keyframes newyear-fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Gold highlight for special buttons */
+.newyear-highlight {
+  color: #080808 !important;
+  background: linear-gradient(135deg, #f8df9c, #b88732) !important;
+  border: 1px solid #f8df9c !important;
+  box-shadow: 0 0 16px rgba(216,173,85,.25);
+}
+
+/* Welcome message */
+.newyear-welcome {
+  color: var(--ny-light-gold);
+  text-align: center;
+  padding: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+  .newyear-banner {
+    padding: 15px 10px;
+  }
+
+  .newyear-countdown {
+    gap: 7px;
+  }
+
+  .newyear-countdown .time-box {
+    min-width: 58px;
+    padding: 8px 5px;
+  }
+
+  .newyear-countdown strong {
+    font-size: 20px;
+  }
+
+  .newyear-section {
+    padding: 20px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newyear-particle {
+    animation: none;
+    display: none;
+  }
+}
