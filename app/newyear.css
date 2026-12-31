@@ -1,0 +1,237 @@
+
+/* =====================================================
+   THAJ_MEDIA TV APP — NEW YEAR 2027
+   PREMIUM BLACK & GOLD THEME
+   ===================================================== */
+
+:root {
+  --ny-gold: #e8c46a;
+  --ny-gold-light: #ffe6a0;
+  --ny-gold-dark: #9d762b;
+  --ny-black: #080808;
+  --ny-panel: #15120c;
+}
+
+/* APP THEME */
+body[data-theme="dark"] {
+  background: var(--ny-black);
+}
+
+/* GOLD HEADER */
+.app-header {
+  border-bottom: 1px solid rgba(232,196,106,.28) !important;
+  background: rgba(8,8,8,.96) !important;
+}
+
+.brand-name span,
+.hero-brand-label span,
+.player-brand span {
+  color: var(--ny-gold) !important;
+}
+
+/* NEW YEAR BANNER */
+.ny-banner {
+  position: relative;
+  overflow: hidden;
+  margin: 14px 14px 22px;
+  padding: 25px 18px;
+  border: 1px solid rgba(232,196,106,.55);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(232,196,106,.2), transparent 40%),
+    linear-gradient(135deg,#211908,#090909 65%);
+  text-align: center;
+  box-shadow: 0 8px 35px rgba(0,0,0,.4);
+}
+
+.ny-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255,230,160,.08) 50%,
+    transparent 80%
+  );
+}
+
+.ny-label {
+  position: relative;
+  color: var(--ny-gold-light);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.ny-year {
+  position: relative;
+  margin: 5px 0;
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(58px, 17vw, 92px);
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--ny-gold-light);
+  text-shadow:
+    0 0 12px rgba(232,196,106,.4),
+    0 0 35px rgba(232,196,106,.2);
+  animation: nyGlow 3s ease-in-out infinite alternate;
+}
+
+.ny-message {
+  position: relative;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.ny-countdown {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.ny-time-unit {
+  min-width: 58px;
+  padding: 9px 5px;
+  border: 1px solid rgba(232,196,106,.35);
+  border-radius: 10px;
+  background: rgba(0,0,0,.45);
+}
+
+.ny-time-number {
+  display: block;
+  color: var(--ny-gold-light);
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-time-label {
+  display: block;
+  margin-top: 3px;
+  color: #c5b58e;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.ny-welcome {
+  position: relative;
+  display: none;
+  margin-top: 13px;
+  color: var(--ny-gold-light);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  animation: nyWelcome 1.5s ease-in-out infinite alternate;
+}
+
+.ny-banner.ny-arrived .ny-countdown {
+  display: none;
+}
+
+.ny-banner.ny-arrived .ny-welcome {
+  display: block;
+}
+
+/* SECTION HEADINGS */
+.section-kicker {
+  color: var(--ny-gold) !important;
+}
+
+.section-heading h2 {
+  color: #fff;
+}
+
+/* GOLD BUTTONS */
+.btn-primary {
+  background: linear-gradient(135deg,#f5d98d,#b58a35) !important;
+  color: #171006 !important;
+  border: 1px solid var(--ny-gold-light) !important;
+  box-shadow: 0 5px 20px rgba(181,138,53,.2);
+}
+
+.btn-secondary {
+  border-color: rgba(232,196,106,.55) !important;
+}
+
+/* CATEGORY PILLS */
+.category-pill.active {
+  background: linear-gradient(135deg,#e8c46a,#a47a2e) !important;
+  color: #100d06 !important;
+}
+
+/* NAVIGATION */
+.bottom-navigation {
+  border-top: 1px solid rgba(232,196,106,.3) !important;
+  background: rgba(8,8,8,.97) !important;
+}
+
+.nav-item.active {
+  color: var(--ny-gold-light) !important;
+}
+
+.nav-item.active svg {
+  stroke: var(--ny-gold-light) !important;
+}
+
+/* CINEMA DETAILS */
+.detail-topbar,
+.player-header {
+  border-bottom: 1px solid rgba(232,196,106,.25);
+}
+
+.player-footer-label,
+.thaj-player-footer {
+  color: var(--ny-gold-light) !important;
+}
+
+/* FOOTER */
+.app-footer {
+  border-top: 1px solid rgba(232,196,106,.2);
+}
+
+.app-footer span {
+  color: var(--ny-gold);
+}
+
+/* FIREWORKS CANVAS */
+#nyFireworksCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ANIMATIONS */
+@keyframes nyGlow {
+  from {
+    text-shadow: 0 0 10px rgba(232,196,106,.25);
+  }
+  to {
+    text-shadow:
+      0 0 18px rgba(232,196,106,.65),
+      0 0 40px rgba(232,196,106,.25);
+  }
+}
+
+@keyframes nyWelcome {
+  from { opacity: .75; }
+  to { opacity: 1; }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+  .ny-year,
+  .ny-welcome {
+    animation: none;
+  }
+}
