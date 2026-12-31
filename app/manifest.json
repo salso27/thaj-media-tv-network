@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#080a12",
-  "theme_color": "#080a12",
+  "background_color": "#080808",
+  "theme_color": "#D4AF37",
   "categories": [
     "entertainment",
     "video",
