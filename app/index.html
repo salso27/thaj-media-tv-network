@@ -9,7 +9,7 @@
 
   <meta name="description" content="Discover and watch extraordinary movies and series from around the world on ThaJ_Media TV.">
   <meta name="application-name" content="ThaJ_Media TV">
-  <meta name="theme-color" content="#080a12">
+  <meta name="theme-color" content="#D4AF37">
   <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +28,11 @@
 
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
+  <!-- MAIN APP STYLES -->
   <link rel="stylesheet" href="./style.css">
+
+  <!-- NEW YEAR 2027 STYLES -->
+  <link rel="stylesheet" href="./newyear.css">
 </head>
 
 <body data-theme="dark">
@@ -417,51 +421,53 @@
   <!-- APP LOGIC -->
   <script src="./app.js"></script>
 
+  <!-- NEW YEAR 2027 EXPERIENCE -->
+  <script src="./newyear.js"></script>
+
   <!-- FOOTER YEAR -->
   <script>
     document.getElementById("footerYear").textContent =
       new Date().getFullYear();
   </script>
 
+  <!-- PWA SERVICE WORKER -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async () => {
+        try {
+          const registration = await navigator.serviceWorker.register(
+            "./service-worker.js",
+            { scope: "./" }
+          );
 
-<!-- PWA SERVICE WORKER -->
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", async () => {
-      try {
-        const registration = await navigator.serviceWorker.register(
-          "./service-worker.js",
-          { scope: "./" }
-        );
+          console.log(
+            "ThaJ_Media Service Worker registered:",
+            registration.scope
+          );
 
-        console.log(
-          "ThaJ_Media Service Worker registered:",
-          registration.scope
-        );
+          await registration.update();
 
-        // Check for new app updates
-        await registration.update();
+          let refreshing = false;
 
-        // Reload when a new service worker takes control
-        let refreshing = false;
+          navigator.serviceWorker.addEventListener(
+            "controllerchange",
+            () => {
+              if (refreshing) return;
 
-        navigator.serviceWorker.addEventListener(
-          "controllerchange",
-          () => {
-            if (refreshing) return;
+              refreshing = true;
+              window.location.reload();
+            }
+          );
 
-            refreshing = true;
-            window.location.reload();
-          }
-        );
+        } catch (error) {
+          console.error(
+            "ThaJ_Media Service Worker registration failed:",
+            error
+          );
+        }
+      });
+    }
+  </script>
 
-      } catch (error) {
-        console.error(
-          "ThaJ_Media Service Worker registration failed:",
-          error
-        );
-      }
-    });
-  }
-</script>
-
+</body>
+</html>
